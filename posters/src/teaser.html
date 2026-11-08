@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LEAP v5 teaser</title>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Familjen+Grotesk:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+:root{--ink:#14295A;--ink-soft:#3E5080;--sun:#F5B51E;--paper:#fff}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{background:linear-gradient(#DDF3EC 0%,#C6E9DF 34%,#B3E0D3 70%,#A2D6C7 100%);color:var(--ink);font-family:'Familjen Grotesk',sans-serif;position:relative}
+.bagel{font-family:'Bagel Fat One',sans-serif;font-weight:400}
+svg.art{position:absolute;inset:0;width:1080px;height:1350px}
+.top{position:absolute;left:72px;right:72px;top:62px;display:flex;justify-content:space-between;align-items:center}
+.top img{height:64px}
+.chip{border:3px solid var(--ink);border-radius:999px;padding:10px 24px;font-weight:700;font-size:29px;background:var(--paper);box-shadow:5px 5px 0 var(--ink)}
+h1{position:absolute;left:62px;top:168px;font-size:250px;line-height:.82;text-shadow:10px 10px 0 var(--sun)}
+h1 small{font-size:.44em;vertical-align:.98em;margin-left:16px;text-shadow:5px 5px 0 var(--sun)}
+.slogan{position:absolute;left:72px;top:398px;font-size:76px;line-height:1}
+.card{position:absolute;right:60px;bottom:66px;width:500px;background:var(--paper);border:4px solid var(--ink);border-radius:32px;box-shadow:11px 11px 0 var(--ink);padding:30px 34px 32px}
+.card .k{font-size:26px;font-weight:600;color:var(--ink-soft)}
+.card .date{font-size:66px;line-height:1;margin:6px 0 18px}
+.card .what{font-size:30px;font-weight:700;line-height:1.25}
+/* story (1080x1920): keep content inside Instagram's safe zone (~250px top and bottom) */
+html.story,html.story body{height:1920px}
+.story svg.art{height:1920px}
+.story .top{top:232px}
+.story h1{top:338px}
+.story .slogan{top:572px}
+.story .card{left:60px;right:60px;width:auto;bottom:262px;padding:34px 40px 36px}
+.story .card .date{font-size:88px}
+.story .card .k,.story .card .what{font-size:32px}
+.tag{position:absolute;font-weight:700;font-size:26px;background:var(--ink);color:#fff;border-radius:999px;padding:6px 16px}
+.logos{display:flex;align-items:center;gap:20px}
+.logos i{width:2.5px;height:52px;background:#14295A;opacity:.25;border-radius:2px}
+.top img.college{height:104px;border-radius:50%;box-shadow:0 0 0 3px #14295A,4px 4px 0 3px #14295A}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="frogArt" stroke="#14295A" stroke-width="2.6" stroke-linejoin="round">
+      <ellipse cx="-21" cy="17" rx="8" ry="13" transform="rotate(-35 -21 17)" fill="#5FAE2E"/>
+      <ellipse cx="21" cy="17" rx="8" ry="13" transform="rotate(35 21 17)" fill="#5FAE2E"/>
+      <ellipse cx="-19" cy="-6" rx="5" ry="8" transform="rotate(30 -19 -6)" fill="#5FAE2E"/>
+      <ellipse cx="19" cy="-6" rx="5" ry="8" transform="rotate(-30 19 -6)" fill="#5FAE2E"/>
+      <ellipse cx="0" cy="4" rx="19" ry="22" fill="#8BD346"/>
+      <circle cx="-6" cy="12" r="3" fill="#5FAE2E" stroke="none"/>
+      <circle cx="6" cy="17" r="2.4" fill="#5FAE2E" stroke="none"/>
+      <circle cx="5" cy="7" r="1.8" fill="#5FAE2E" stroke="none"/>
+      <circle cx="-10" cy="-15" r="8.5" fill="#8BD346"/>
+      <circle cx="10" cy="-15" r="8.5" fill="#8BD346"/>
+      <circle cx="-10" cy="-16" r="5" fill="#fff" stroke-width="1.6"/>
+      <circle cx="10" cy="-16" r="5" fill="#fff" stroke-width="1.6"/>
+      <circle cx="-9" cy="-17" r="2.4" fill="#14295A" stroke="none"/>
+      <circle cx="11" cy="-17" r="2.4" fill="#14295A" stroke="none"/>
+      <path d="M-6 -4 Q0 1 6 -4" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="-12" cy="-4" r="2.6" fill="#F59CB8" stroke="none"/>
+      <circle cx="12" cy="-4" r="2.6" fill="#F59CB8" stroke="none"/>
+    </g>
+  </defs>
+</svg>
+
+<svg class="art" viewBox="0 0 1080 1350" id="art"></svg>
+
+<div class="top"><span class="logos"><img src="logo.png" alt="Code for Community"><i></i><img class="college" src="cgitr.png" alt="CGITR"></span><span class="chip">Coming soon</span></div>
+<h1 class="bagel">LEAP<small>v5</small></h1>
+<p class="slogan bagel">Take a Leap</p>
+<div class="card">
+  <div class="k">30 days of DSA, one problem a day</div>
+  <div class="date bagel">15 November</div>
+  <div class="what">Thirty pads stand between you and the finish.</div>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a = {}, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); p && p.appendChild(n); return n; };
+const s = document.getElementById('art');
+const story = new URLSearchParams(location.search).has('story');
+if (story){ document.documentElement.classList.add('story'); s.setAttribute('viewBox', '0 0 1080 1920'); }
+
+// winding route from pad 1 (near, bottom-left) back to pad 30 (far, top-right), smoothed with Catmull-Rom
+const W = [[255,1165],[540,900],[860,830],[640,760],[330,700],[470,630],[760,585],[890,545],[905,515]];
+if (story) W.forEach(w => w[1] = 745 + (w[1] - 515) * 0.75);  // horizon below the slogan, pad 1 above the card
+const pts = [];
+for (let i = 0; i < W.length - 1; i++){
+  const p0 = W[Math.max(i-1,0)], p1 = W[i], p2 = W[i+1], p3 = W[Math.min(i+2, W.length-1)];
+  for (let k = 0; k < 200; k++){ const t = k/200, t2 = t*t, t3 = t2*t;
+    pts.push([0,1].map(j => .5*((2*p1[j]) + (-p0[j]+p2[j])*t + (2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2 + (-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3))); }
+}
+pts.push(W[W.length-1]);
+const N = pts.length - 1, len = [0];
+for (let i = 1; i <= N; i++) len.push(len[i-1] + Math.hypot(pts[i][0]-pts[i-1][0], (pts[i][1]-pts[i-1][1]) * 2)); // vertical steps count double: perspective
+const L = len[N];
+const at = d => { let i = len.findIndex(v => v >= d); if (i < 0) i = N; return {p: pts[i], t: len[i]/L}; };
+const R = t => 120 * Math.pow(1 - t, 2.1) + 9;   // pads shrink with distance
+
+// space pads by their size, then scale so exactly 30 fit the route
+let ds = [0];
+for (let it = 0; it < 10; it++){
+  const prev = ds; ds = [0];
+  for (let i = 1; i < 30; i++){ const r0 = R(at(prev[i-1] ?? ds[i-1]).t); ds.push(ds[i-1] + 2.2 * r0); }
+  const k = L / ds[29]; ds = ds.map(v => v * k);
+}
+const pads = ds.map(d => { const {p, t} = at(d); return {x: p[0], y: p[1], r: R(t)}; });
+
+// faint dotted route
+let route = `M${pads[0].x} ${pads[0].y}`;
+for (let i = 1; i < 30; i++) route += `L${pads[i].x} ${pads[i].y}`;
+el('path', {d:route, fill:'none', stroke:'#fff', 'stroke-width':5, 'stroke-linecap':'round', 'stroke-linejoin':'round', 'stroke-dasharray':'1 18', opacity:.8}, s);
+
+function pad(x, y, r, rot){
+  const g = el('g', {transform:`translate(${x} ${y}) scale(1 .5)`}, s), a = .34;
+  const h = el('g', {transform:`rotate(${rot})`}, g);
+  el('path', {d:`M0 0L${r*Math.cos(a)} ${r*Math.sin(a)}A${r} ${r} 0 1 1 ${r*Math.cos(-a)} ${r*Math.sin(-a)}Z`, fill:'#3F9A4A', stroke:'#2E7A38', 'stroke-width':Math.max(2, r/11), 'stroke-linejoin':'round'}, h);
+  if (r > 22) for (const v of [-2.2,-1.1,0.9,2.0,3.0]) el('path', {d:`M0 0L${r*.78*Math.cos(v)} ${r*.78*Math.sin(v)}`, stroke:'#58B65F', 'stroke-width':r/16, 'stroke-linecap':'round'}, h);
+}
+// story: decorative pads in the top and bottom strips that Instagram's UI covers, so the frame never looks empty
+if (story){
+  [[150,1835,120,40],[930,1800,86,160],[560,1890,60,250],[990,130,74,300],[90,90,46,80]].forEach(([x,y,r,rot]) => {
+    pad(x, y, r, rot);
+    el('ellipse', {cx:x, cy:y, rx:r*1.3, ry:r*.65, fill:'none', stroke:'#fff', 'stroke-width':4, opacity:.5}, s);
+  });
+}
+// draw far to near so near pads overlap far ones
+for (let i = 29; i >= 0; i--) pad(pads[i].x, pads[i].y, pads[i].r, (i*71) % 360);
+
+// ripples around pad 1, where the frog just pushed off
+[1.25, 1.55].forEach((m, i) => el('ellipse', {cx:pads[0].x, cy:pads[0].y, rx:pads[0].r*m, ry:pads[0].r*m*.5, fill:'none', stroke:'#fff', 'stroke-width':5 - i*1.5, opacity:.8 - i*.3}, s));
+
+// flag on pad 30
+const f = pads[29];
+el('path', {d:`M${f.x} ${f.y}V${f.y-46}`, stroke:'#14295A', 'stroke-width':4, 'stroke-linecap':'round'}, s);
+el('path', {d:`M${f.x+2} ${f.y-46}h26l-7 9 7 9h-26z`, fill:'#E8452A', stroke:'#14295A', 'stroke-width':2.5, 'stroke-linejoin':'round'}, s);
+
+// frog mid-leap from pad 1 toward pad 2
+const a = pads[0], b = pads[1];
+const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+const ang = Math.atan2((b.y - a.y), b.x - a.x) * 180 / Math.PI + 90;
+const fx = mx, fy = my - 240;   // apex of the jump
+el('path', {d:`M${a.x} ${a.y - 14} Q${mx} ${my - 480} ${b.x} ${b.y - 10}`, fill:'none', stroke:'#fff', 'stroke-width':7, 'stroke-linecap':'round', 'stroke-dasharray':'1 20'}, s);
+el('ellipse', {cx:mx, cy:my + 8, rx:70, ry:18, fill:'#0E3B3A', opacity:.15}, s);
+const fg = el('g', {transform:`translate(${fx} ${fy}) rotate(${ang}) scale(2.9)`}, s);
+el('use', {href:'#frogArt'}, fg);
+
+// labels for the first and last pad
+const lab = (txt, x, y) => { const d = document.createElement('div'); d.className = 'tag'; d.textContent = txt; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d); };
+lab('Day 1', a.x - 46, a.y + a.r*.5 + 14);
+lab('Day 30', f.x + 34, f.y - 50);
+</script>
+</body>
+</html>
