@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>LEAP v5 · Never coded before? (arcade)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Press Start 2P"; src: url("assets/fonts/ps2p.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "VT323"; src: url("assets/fonts/vt323.woff2") format("woff2"); font-weight: 400; }
+      /* LEAP Arcade: night-purple CRT, neon lime frog, magenta + cyan + coin yellow */
+      :root { --night: #140a33; --deep: #0b0620; --lime: #9bff4a; --pink: #ff3da5; --cyan: #3df2ff; --coin: #ffd23d; --white: #f4f1ff; --mute: #8f86c2; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--night); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; color: var(--white); font-family: "Press Start 2P", monospace;
+        background: radial-gradient(120% 70% at 50% 40%, #241458 0%, #140a33 55%, #0b0620 100%); }
+      .px { font-family: "Press Start 2P", monospace; line-height: 1.25; }
+      .vt { font-family: "VT323", monospace; line-height: 1; }
+      .glow { text-shadow: -4px 0 var(--pink), 4px 0 var(--cyan), 0 0 22px rgba(155, 255, 74, .45); }
+      .scene { position: absolute; inset: 0; }
+      .center { position: absolute; left: 60px; right: 60px; text-align: center; }
+      svg.sprite { shape-rendering: crispEdges; display: block; }
+      #stars, #scan, #vignette { position: absolute; inset: 0; pointer-events: none; }
+      #scan { background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 3px, transparent 3px 6px); z-index: 60; }
+      #vignette { background: radial-gradient(110% 80% at 50% 50%, transparent 60%, rgba(0,0,0,.55) 100%); z-index: 61; }
+
+      /* HUD */
+      #hud { position: absolute; left: 60px; right: 60px; top: 180px; display: flex; justify-content: space-between; font-size: 28px; z-index: 50; }
+      #hud .lbl { color: var(--pink); }
+      #hud b { font-weight: 400; color: var(--white); }
+      #hud .brand { color: var(--lime); }
+
+      /* water strip with pixel pads at the bottom (decoration under the app's caption area) */
+      #water { position: absolute; left: 0; right: 0; top: 1470px; bottom: 0; background: repeating-linear-gradient(0deg, #1b1050 0 24px, #20135d 24px 48px); border-top: 8px solid #2e1d7a; }
+
+      /* screen 1: title */
+      #t-q { top: 330px; font-size: 104px; line-height: 1.22; }
+      #t-q .l { color: var(--lime); }
+      #t-frog { position: absolute; left: 380px; top: 820px; }
+      #t-start { top: 1170px; font-size: 44px; color: var(--coin); }
+
+      /* screen 2: select */
+      #s-title { top: 320px; font-size: 52px; color: var(--cyan); }
+      .opt { position: absolute; left: 100px; width: 880px; height: 132px; border: 6px solid var(--mute); background: #1c1048; display: flex; align-items: center; gap: 26px; padding: 0 30px; font-size: 34px; color: var(--mute); box-shadow: 8px 8px 0 var(--deep); }
+      .opt .ico { width: 72px; height: 72px; flex: none; }
+      .opt .tick { margin-left: auto; color: inherit; font-size: 40px; opacity: 0; }
+      #o1 { top: 450px; } #o2 { top: 610px; } #o3 { top: 770px; } #o4 { top: 930px; }
+      #o1-hl, .hl { position: absolute; left: 100px; width: 880px; height: 132px; border: 6px solid var(--lime); box-shadow: 0 0 26px rgba(155,255,74,.6), inset 0 0 18px rgba(155,255,74,.25); pointer-events: none; }
+      #cursor { position: absolute; left: 40px; font-size: 48px; color: var(--pink); }
+      #s-good { top: 1130px; font-size: 46px; color: var(--coin); }
+      #s-sub { top: 1210px; font-size: 76px; color: var(--white); }
+
+      /* screen 3: player stats */
+      #p-head { position: absolute; left: 100px; right: 100px; top: 320px; display: flex; align-items: center; gap: 40px; }
+      #p-head .who { font-size: 34px; color: var(--pink); }
+      #p-head .cls { font-size: 52px; color: var(--lime); margin-top: 18px; }
+      .stat { position: absolute; left: 100px; right: 100px; display: flex; flex-direction: column; align-items: flex-start; }
+      .tw { display: inline-block; white-space: nowrap; }
+      .stat .k { font-family: "VT323", monospace; font-size: 62px; color: var(--mute); white-space: nowrap; display: inline-block; }
+      .stat .v { font-size: 46px; display: inline-block; margin-top: 8px; }
+      #st1 { top: 610px; } #st2 { top: 790px; } #st3 { top: 970px; } #st4 { top: 1150px; }
+
+      /* screen 3b: how to play */
+      #h-title { top: 320px; font-size: 56px; color: var(--cyan); }
+      .ctl { position: absolute; left: 100px; right: 100px; display: flex; align-items: center; gap: 34px; }
+      .ctl .btn { width: 116px; height: 116px; flex: none; border-radius: 50%; border: 7px solid var(--deep); display: grid; place-items: center; font-size: 44px; color: var(--deep); box-shadow: 0 10px 0 rgba(0,0,0,.55), inset 0 -8px 0 rgba(0,0,0,.18); }
+      .ctl .d { font-size: 60px; color: var(--white); }
+      #c1 { top: 520px; } #c2 { top: 740px; } #c3 { top: 960px; }
+      #h-foot { top: 1200px; font-size: 30px; color: var(--mute); }
+
+      /* screen 4: level map */
+      #m-title { top: 320px; font-size: 52px; color: var(--coin); line-height: 1.35; }
+      .pad { position: absolute; }
+      .daylbl { position: absolute; width: 160px; text-align: center; font-size: 30px; color: var(--mute); }
+      #m-dots { position: absolute; left: 690px; top: 806px; font-size: 40px; color: var(--mute); }
+      #m-frog { position: absolute; left: 70px; top: 650px; }
+      #xp { position: absolute; left: 100px; width: 880px; top: 1010px; height: 64px; border: 6px solid var(--white); background: var(--deep); }
+      #xp-fill { position: absolute; left: 6px; top: 6px; bottom: 6px; width: 856px; background: repeating-linear-gradient(90deg, var(--lime) 0 26px, #6fd62c 26px 32px); transform-origin: left center; }
+      #xp-lbl { position: absolute; left: 100px; right: 100px; top: 1100px; display: flex; justify-content: space-between; font-size: 30px; }
+      #xp-lbl .a { color: var(--lime); }
+      #m-up { top: 1190px; font-size: 72px; color: var(--white); }
+      #m-up span { color: var(--lime); }
+      #lvl { top: 520px; font-size: 64px; color: var(--pink); }
+
+      /* screen 5: insert coin */
+      #e-pre { top: 320px; font-size: 44px; color: var(--cyan); }
+      #e-date { top: 410px; font-size: 92px; color: var(--lime); }
+      #e-time { top: 540px; font-size: 90px; color: var(--white); }
+      #e-coin { position: absolute; left: 70px; right: 70px; top: 680px; height: 150px; border: 8px solid var(--coin); background: #2a1a05; display: flex; align-items: center; justify-content: center; gap: 26px; white-space: nowrap;
+        font-size: 40px; color: var(--coin); box-shadow: 0 0 30px rgba(255,210,61,.45), 10px 10px 0 var(--deep); }
+      #e-cta { top: 900px; font-size: 40px; color: var(--pink); }
+      #e-logos { position: absolute; left: 230px; right: 230px; top: 1030px; height: 150px; background: #fff; border: 6px solid var(--white); box-shadow: 8px 8px 0 var(--deep); display: flex; align-items: center; justify-content: center; gap: 34px; }
+      #e-logos img.club { height: 86px; }
+      #e-logos i { width: 4px; height: 84px; background: #14295a; opacity: .3; }
+      #e-logos img.college { width: 104px; height: 104px; border-radius: 50%; border: 5px solid #14295a; }
+      #e-free { top: 1230px; font-size: 64px; color: var(--white); }
+
+      /* pixel wipe between screens */
+      #wipe { position: absolute; left: 0; right: 0; top: 250px; bottom: 0; display: grid; grid-template-columns: repeat(12, 90px); grid-template-rows: repeat(19, 90px); z-index: 40; pointer-events: none; }
+      #wipe i { background: var(--deep); border: 3px solid #241458; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="32" data-width="1080" data-height="1920">
+      <svg id="stars" viewBox="0 0 1080 1920" aria-hidden="true"></svg>
+      <div id="water" aria-hidden="true">
+        <svg id="wpad1" class="sprite" style="position:absolute;left:70px;top:150px"></svg>
+        <svg id="wpad2" class="sprite" style="position:absolute;left:760px;top:250px"></svg>
+        <svg id="wpad3" class="sprite" style="position:absolute;left:420px;top:330px"></svg>
+      </div>
+      <div id="hud"><span><span class="lbl">1UP </span><b id="score">000000</b></span><span class="brand">LEAP v5</span></div>
+
+      <!-- 1 · title screen (frame 0 is the hook) -->
+      <div id="s1" class="scene clip" data-start="0" data-duration="4.5" data-track-index="1" data-track-kind="graphics">
+        <div id="t-q" class="center px glow">NEVER<br />CODED<br /><span class="l">BEFORE?</span></div>
+        <svg id="t-frog" class="sprite" aria-hidden="true"></svg>
+        <div id="t-start" class="center px"><span id="t-arrow">▶ </span>PRESS START</div>
+      </div>
+
+      <!-- 2 · select your player -->
+      <div id="s2" class="scene clip" data-start="4.5" data-duration="7.5" data-track-index="2" data-track-kind="graphics">
+        <div id="s-title" class="center px">SELECT PLAYER</div>
+        <div id="o1" class="opt px"><svg id="o1-ico" class="ico sprite" aria-hidden="true"></svg><span>NEVER CODED BEFORE</span><span id="o1-tick" class="tick">✓</span></div>
+        <div id="o2" class="opt px"><svg id="o2-ico" class="ico sprite" aria-hidden="true"></svg><span>KNOW A LANGUAGE</span></div>
+        <div id="o3" class="opt px"><svg id="o3-ico" class="ico sprite" aria-hidden="true"></svg><span>SOLVED A FEW</span></div>
+        <div id="o4" class="opt px"><svg id="o4-ico" class="ico sprite" aria-hidden="true"></svg><span>SOLVE DAILY</span></div>
+        <div id="hl" class="hl" style="top:930px"></div>
+        <div id="cursor" class="px" style="top:972px">▶</div>
+        <div id="s-good" class="center px">GOOD CHOICE!</div>
+        <div id="s-sub" class="center vt"><span class="tw">Week 1 starts from zero.</span></div>
+      </div>
+
+      <!-- 3 · player stats -->
+      <div id="s3" class="scene clip" data-start="12" data-duration="7.2" data-track-index="3" data-track-kind="graphics">
+        <div id="p-head"><svg id="p-frog" class="sprite" aria-hidden="true"></svg><div><div class="who px">PLAYER 1</div><div class="cls px">TADPOLE</div></div></div>
+        <div id="st1" class="stat"><span class="k">&gt; experience needed</span><span id="v1" class="v px" style="color:var(--lime)">ZERO</span></div>
+        <div id="st2" class="stat"><span class="k">&gt; laptop</span><span id="v2" class="v px" style="color:var(--cyan)">PHONE IS ENOUGH</span></div>
+        <div id="st3" class="stat"><span class="k">&gt; entry fee</span><span id="v3" class="v px" style="color:var(--coin)">FREE</span></div>
+        <div id="st4" class="stat"><span class="k">&gt; missed a day?</span><span id="v4" class="v px" style="color:var(--pink)">STILL COUNTS</span></div>
+      </div>
+
+      <!-- 3b · how to play -->
+      <div id="s3b" class="scene clip" data-start="19.2" data-duration="4.8" data-track-index="6" data-track-kind="graphics">
+        <div id="h-title" class="center px glow">HOW TO PLAY</div>
+        <div id="c1" class="ctl"><span class="btn px" style="background:var(--lime)">A</span><span class="d vt"><span class="tw">New level daily, 6 AM</span></span></div>
+        <div id="c2" class="ctl"><span class="btn px" style="background:var(--cyan)">B</span><span class="d vt"><span class="tw">Code in your browser</span></span></div>
+        <div id="c3" class="ctl"><span class="btn px" style="background:var(--pink)">C</span><span class="d vt"><span class="tw">Keep your streak alive</span></span></div>
+        <div id="h-foot" class="center px">NO DOWNLOADS NEEDED</div>
+      </div>
+
+      <!-- 4 · level map: 30 days = 30 levels -->
+      <div id="s4" class="scene clip" data-start="24" data-duration="4.5" data-track-index="4" data-track-kind="graphics">
+        <div id="m-title" class="center px">30 DAYS =<br />30 LEVELS</div>
+        <svg id="pd1" class="pad sprite" style="left:70px;top:800px" aria-hidden="true"></svg>
+        <svg id="pd2" class="pad sprite" style="left:235px;top:800px" aria-hidden="true"></svg>
+        <svg id="pd3" class="pad sprite" style="left:400px;top:800px" aria-hidden="true"></svg>
+        <svg id="pd4" class="pad sprite" style="left:565px;top:800px" aria-hidden="true"></svg>
+        <svg id="pd30" class="pad sprite" style="left:810px;top:780px" aria-hidden="true"></svg>
+        <div class="daylbl px" style="left:62px;top:900px">D1</div><div class="daylbl px" style="left:227px;top:900px">D2</div>
+        <div class="daylbl px" style="left:392px;top:900px">D3</div><div class="daylbl px" style="left:557px;top:900px">D4</div>
+        <div class="daylbl px" style="left:830px;top:900px;color:var(--coin)">D30</div>
+        <div id="m-dots" class="px">···</div>
+        <svg id="m-frog" class="sprite" aria-hidden="true"></svg>
+        <div id="lvl" class="center px glow">LEVEL UP!</div>
+        <div id="xp"><div id="xp-fill"></div></div>
+        <div id="xp-lbl" class="px"><span class="a">XP</span><span id="xp-day">DAY 1/30</span></div>
+        <div id="m-up" class="center vt"><span class="tw">Tadpole <span>→ Frog</span></span></div>
+      </div>
+
+      <!-- 5 · insert coin -->
+      <div id="s5" class="scene clip" data-start="28.5" data-duration="3.5" data-track-index="5" data-track-kind="graphics">
+        <div id="e-pre" class="center px">GAME STARTS</div>
+        <div id="e-date" class="center px glow">SUN 15 NOV</div>
+        <div id="e-time" class="center vt"><span class="tw">6:00 AM</span></div>
+        <div id="e-coin" class="px"><svg id="coin" class="sprite" aria-hidden="true"></svg>INSERT COIN: FREE</div>
+        <div id="e-cta" class="center px"><span id="e-arrow">▶ </span>REGISTER · LINK IN BIO</div>
+        <div id="e-logos"><img class="club" src="assets/logo.png" alt="Code for Community" /><i></i><img class="college" src="assets/cgitr.png" alt="CGIT Raipur" /></div>
+      </div>
+
+      <div id="wipe" aria-hidden="true" data-layout-ignore></div>
+      <div id="scan" aria-hidden="true" data-layout-ignore></div>
+      <div id="vignette" aria-hidden="true" data-layout-ignore></div>
+      <audio id="sound" class="clip" src="assets/sound.wav" data-start="0" data-duration="32" data-track-index="9" data-volume="1"></audio>
+    </div>
+
+    <script>
+      // ---------- pixel sprites (drawn once from character maps; deterministic) ----------
+      const PAL = { K: "#0b0620", G: "#9bff4a", D: "#4fb52a", W: "#ffffff", R: "#ff6fb5", Y: "#ffd23d", O: "#e09a12", B: "#3df2ff" };
+      const FROG = [
+        "..KKK......KKK..",
+        ".KWWWK....KWWWK.",
+        ".KWKWKKKKKKWKWK.",
+        ".KWWWGGGGGGWWWK.",
+        "..KGGGGGGGGGGK..",
+        ".KGGRGGGGGGRGGK.",
+        ".KGGGKGGGGKGGGK.",
+        ".KGGGGKKKKGGGGK.",
+        "KGDGGGGGGGGGGDGK",
+        "KGDDGGGGGGGGDDGK",
+        "KGGDDGGGGGGDDGGK",
+        ".KGGGGGGGGGGGGK.",
+        "KGGKKGGGGGGKKGGK",
+        "KKK..KKKKKK..KKK",
+      ];
+      const PAD = [
+        "...KKKKKK...",
+        ".KKGGGGGGKK.",
+        "KGGGGGGGGGGK",
+        "KGDGGGGGGDGK",
+        ".KKGGGGGGKK.",
+        "...KKKKKK...",
+      ];
+      const COIN = ["..KKKK..", ".KYYYYK.", "KYYOOYYK", "KYOYYOYK", "KYOYYOYK", "KYYOOYYK", ".KYYYYK.", "..KKKK.."];
+      const EGG = ["..KKKK..", ".KGGGGK.", "KGGGGGGK", "KGGDGGGK", "KGGGGGGK", ".KGGGGK.", "..KKKK.."];
+      const BOLT = [".....KK.", "....KBK.", "...KBK..", "..KBBBK.", ".KBBBK..", "..KBK...", ".KBK....", ".KK....."];
+      const STAR = ["...K...", "..KYK..", "KKYYYKK", ".KYYYK.", "KYK.KYK", "K.....K"];
+      function draw(id, map, px) {
+        const el = document.getElementById(id), w = map[0].length, h = map.length;
+        el.setAttribute("viewBox", `0 0 ${w} ${h}`); el.setAttribute("width", w * px); el.setAttribute("height", h * px);
+        let r = "";
+        map.forEach((row, y) => [...row].forEach((c, x) => { if (PAL[c]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[c]}"/>`; }));
+        el.innerHTML = r;
+      }
+      draw("t-frog", FROG, 20); draw("p-frog", FROG, 12); draw("m-frog", FROG, 9); draw("o1-ico", FROG, 4.5);
+      draw("o2-ico", EGG, 9); draw("o3-ico", BOLT, 9); draw("o4-ico", STAR, 10);
+      ["pd1", "pd2", "pd3", "pd4"].forEach(id => draw(id, PAD, 12)); draw("pd30", PAD, 16);
+      ["wpad1", "wpad2", "wpad3"].forEach((id, i) => draw(id, PAD, [14, 11, 9][i]));
+      draw("coin", COIN, 9);
+      // seeded stars
+      let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      let st = ""; for (let i = 0; i < 70; i++) { const s = rnd() < .2 ? 8 : 4; st += `<rect x="${Math.round(rnd() * 1070)}" y="${Math.round(250 + rnd() * 1200)}" width="${s}" height="${s}" fill="${["#ffffff", "#3df2ff", "#ff3da5", "#ffd23d"][i % 4]}" opacity="${(.25 + rnd() * .5).toFixed(2)}"/>`; }
+      document.getElementById("stars").innerHTML = st;
+      // wipe cells
+      const W = document.getElementById("wipe"); for (let i = 0; i < 12 * 19; i++) W.appendChild(document.createElement("i"));
+
+      // ---------- timeline (32 s, unhurried: every line gets read) ----------
+      const tl = gsap.timeline({ paused: true });
+      const cells = "#wipe i";
+      tl.set(cells, { scale: 0 }, 0);
+      const wipe = (mid) => {   // cover by mid, uncover after
+        tl.to(cells, { scale: 1, duration: 0.08, ease: "none", stagger: { amount: 0.36, from: "edges", grid: [19, 12] } }, mid - 0.44);
+        tl.to(cells, { scale: 0, duration: 0.08, ease: "none", stagger: { amount: 0.36, from: "center", grid: [19, 12] } }, mid + 0.02);
+      };
+      const blink = (sel, from, to, period = 0.4) => { for (let t = from, on = true; t < to; t += period / 2, on = !on) tl.set(sel, { opacity: on ? 1 : 0 }, t); tl.set(sel, { opacity: 1 }, to); };
+      const score = (val, at) => tl.set("#score", { textContent: String(val).padStart(6, "0") }, at);
+      const popIn = (sel, at, d = 0.45) => tl.fromTo(sel, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: d, ease: "back.out(2)", immediateRender: false }, at);
+      const RATE = 0.05; // seconds per typed character
+      const typeIn = (sel, at, chars, rate = RATE) => tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: chars * rate, ease: `steps(${chars})`, immediateRender: false }, at);
+      const hide = (sels) => tl.set(sels, { opacity: 0 }, 0);
+
+      // 1 · title (0–4.5): bobbing frog, blinking PRESS START, then it gets pressed
+      tl.fromTo("#t-frog", { y: 0 }, { keyframes: { y: [0, -12, 0, -12, 0, -12, 0, -12, 0, -12, 0] }, duration: 3.3, ease: "steps(10)" }, 0);
+      blink("#t-arrow", 0.3, 3.3, 0.6);
+      tl.to("#t-start", { color: "#ffffff", textShadow: "0 0 26px #ffd23d", duration: 0.05 }, 3.4);
+      tl.to("#t-start", { scale: 1.12, duration: 0.15, yoyo: true, repeat: 1, ease: "power2.out" }, 3.4);
+      tl.to("#t-frog", { keyframes: { y: [0, -150, 0], scaleY: [1, 1.12, 1] }, duration: 0.6, ease: "power2.out" }, 3.42);
+      score(100, 3.4);
+      wipe(4.5);
+
+      // 2 · select player (4.5–12): cursor climbs to NEVER CODED BEFORE, selects it
+      const rows = [930, 770, 610, 450];
+      hide(["#s-good", "#s-sub"]);
+      [5.8, 6.6, 7.4].forEach((t, i) => {
+        tl.to("#cursor", { y: rows[i + 1] - 930, duration: 0.18, ease: "steps(3)" }, t);
+        tl.to("#hl", { y: rows[i + 1] - 930, duration: 0.18, ease: "steps(3)" }, t);
+      });
+      tl.set("#o1", { background: "#9bff4a", color: "#0b0620", borderColor: "#0b0620" }, 8.2);
+      tl.set("#o1-tick", { opacity: 1 }, 8.2);
+      [8.35, 8.6, 8.85].forEach(t => { // flash the colours, keep the words on screen
+        tl.set("#o1", { background: "#1c1048", color: "#9bff4a" }, t);
+        tl.set("#o1", { background: "#9bff4a", color: "#0b0620" }, t + 0.12);
+      });
+      tl.to(["#o2", "#o3", "#o4"], { opacity: 0.35, duration: 0.3 }, 8.4);
+      score(1000, 8.2);
+      tl.set("#s-good", { opacity: 1 }, 9.2);
+      tl.fromTo("#s-good", { scale: 1.4 }, { scale: 1, duration: 0.35, ease: "back.out(2)", immediateRender: false }, 9.2);
+      tl.set("#s-sub", { opacity: 1 }, 9.7);
+      typeIn("#s-sub .tw", 9.7, 24);
+      wipe(12.0);
+
+      // 3 · stats (12–19.2): each label types in, then its value stamps on
+      tl.fromTo("#p-frog", { y: 0 }, { keyframes: { y: [0, -10, 0, -10, 0, -10, 0, -10, 0, -10, 0, -10, 0] }, duration: 6.6, ease: "steps(12)", immediateRender: false }, 12.2);
+      [["#st1", "#v1", 12.5, 20], ["#st2", "#v2", 14.1, 9], ["#st3", "#v3", 15.7, 11], ["#st4", "#v4", 17.3, 16]].forEach(([row, v, at, n], i) => {
+        hide(row); tl.set(row, { opacity: 1 }, at);
+        typeIn(`${row} .k`, at, n);
+        popIn(v, at + n * RATE + 0.15);
+        score(1000 + (i + 1) * 2500, at + n * RATE + 0.15);
+      });
+      wipe(19.2);
+
+      // 3b · how to play (19.2–24): three arcade buttons, one rule each
+      hide(["#c1", "#c2", "#c3", "#h-foot"]);
+      popIn("#h-title", 19.45);
+      [["#c1", 19.9, 21], ["#c2", 20.95, 20], ["#c3", 22.0, 22]].forEach(([row, at, n]) => {
+        tl.set(row, { opacity: 1 }, at);
+        popIn(`${row} .btn`, at, 0.4);
+        typeIn(`${row} .tw`, at + 0.2, n, 0.035);
+      });
+      tl.set("#h-foot", { opacity: 1 }, 22.9);
+      typeIn("#h-foot", 22.9, 19, 0.02);
+      score(16000, 22.0);
+      wipe(24.0);
+
+      // 4 · level map (24–28.5): hop D1→D4, one big leap to D30, LEVEL UP
+      const hopX = [0, 165, 330, 495];
+      tl.set("#xp-fill", { scaleX: 1 / 30 }, 0);
+      hide(["#lvl", "#m-up"]);
+      [24.4, 24.85, 25.3].forEach((t, i) => {
+        tl.to("#m-frog", { x: hopX[i + 1], duration: 0.4, ease: "none" }, t);
+        tl.to("#m-frog", { keyframes: { y: [0, -90, 0] }, duration: 0.4, ease: "power1.inOut" }, t);
+        tl.to("#xp-fill", { scaleX: (i + 2) / 30, duration: 0.2, ease: "steps(2)" }, t + 0.32);
+        tl.set("#xp-day", { textContent: `DAY ${i + 2}/30` }, t + 0.4);
+      });
+      tl.to("#m-frog", { x: 755, duration: 0.8, ease: "none" }, 25.8);
+      tl.to("#m-frog", { keyframes: { y: [0, -150, -40] }, duration: 0.8, ease: "power1.inOut" }, 25.8);
+      tl.to("#xp-fill", { scaleX: 1, duration: 0.8, ease: "steps(14)" }, 25.8);
+      tl.set("#xp-day", { textContent: "DAY 30/30" }, 26.6);
+      tl.set("#lvl", { opacity: 1 }, 26.6);
+      tl.fromTo("#lvl", { scale: 0.5 }, { scale: 1, duration: 0.35, ease: "back.out(3)", immediateRender: false }, 26.6);
+      tl.set("#m-up", { opacity: 1 }, 26.75);
+      typeIn("#m-up .tw", 26.75, 15);
+      score(30000, 26.6);
+      wipe(28.5);
+
+      // 5 · insert coin (28.5–32), held at the end
+      hide(["#e-date", "#e-time", "#e-coin", "#e-cta", "#e-logos"]);
+      popIn("#e-date", 28.75, 0.35);
+      tl.set("#e-time", { opacity: 1 }, 28.95);
+      typeIn("#e-time .tw", 28.95, 7);
+      popIn("#e-coin", 29.2);
+      tl.fromTo("#coin", { scaleX: 1 }, { keyframes: { scaleX: [1, 0.2, 1, 0.2, 1] }, duration: 0.8, ease: "steps(8)", immediateRender: false }, 29.3);
+      tl.set("#e-cta", { opacity: 1 }, 29.45);
+      blink("#e-arrow", 29.8, 31.9, 0.7);
+      tl.fromTo("#e-logos", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, 29.65);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

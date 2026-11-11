@@ -1,0 +1,44 @@
+#!/bin/bash
+# Runs INSIDE the Judge0 sandbox (language 89, "multi-file program"), shipped as the file `run`.
+# stdin: first line "LANG TL_MS MEM_MB MODE(submit|run)", then the participant's source code
+# (Judge0 doesn't pass command-line arguments to multi-file programs)
+# tests/NNN.in = input, tests/NNN.h = sha256 of the whitespace-normalised expected output ("-" = custom input, no check).
+# Only hashes are in the box, so a program that snoops the filesystem can't read expected answers.
+# Prints one line per test: VERDICT CPU_MS STDOUT_B64 STDERR_B64   ("-" for empty). Compile failure: "CE 0 - <b64 log>".
+read -r L TL MEM MODE
+cat > src
+G=/usr/local/gcc-9.2.0
+export LD_LIBRARY_PATH=$G/lib64
+VLIM=$((MEM * 1024))
+case $L in
+  cpp)  mv src main.cpp;  C=($G/bin/g++ -O2 -std=c++17 -o a.out main.cpp); R=(./a.out) ;;
+  c)    mv src main.c;    C=($G/bin/gcc -O2 -std=c11 -o a.out main.c -lm); R=(./a.out) ;;
+  java) mv src Main.java; C=(/usr/local/openjdk13/bin/javac -J-Xmx256m Main.java); R=(/usr/local/openjdk13/bin/java -Xss64m -Xmx${MEM}m Main); VLIM=unlimited ;;
+  py)   mv src main.py;   C=(); R=(/usr/local/python-3.8.1/bin/python3 main.py); VLIM=$((MEM * 2048)) ;;
+  js)   mv src main.js;   C=(); R=(/usr/local/node-12.14.0/bin/node --stack-size=65500 main.js); VLIM=unlimited ;;
+  *)    echo "CE 0 - $(echo unknown language | base64 -w0)"; exit 0 ;;
+esac
+if [ ${#C[@]} -gt 0 ] && ! "${C[@]}" > ce.txt 2>&1; then
+  echo "CE 0 - $(head -c 3000 ce.txt | base64 -w0)"; exit 0
+fi
+HARD=$((TL * 3 / 1000 + 2))   # wall-clock cap in seconds; the verdict itself uses CPU time
+b64() { [ -s "$1" ] && head -c "$2" "$1" | base64 -w0 || echo -; }
+# CPU ms used by finished child processes so far, into $CPU. `times` must run in THIS shell: a pipe or $(...)
+# forks a subshell that has no children of its own. (bash's `time` keyword loses its report in this sandbox.)
+cpu() { times > tm.txt; CPU=$(awk 'NR == 2 { split($1, u, /[ms]/); split($2, s, /[ms]/); printf "%d", (u[1] * 60 + u[2] + s[1] * 60 + s[2]) * 1000 }' tm.txt); }
+for f in tests/*.in; do
+  t0=$(date +%s%N); cpu; c0=$CPU
+  ( ulimit -v $VLIM; exec timeout -s KILL $HARD "${R[@]}" < "$f" > out.txt 2> err.txt ) 2> /dev/null
+  rc=$?
+  wall=$(( ($(date +%s%N) - t0) / 1000000 ))
+  cpu; ms=$(( CPU - c0 ))
+  if [ "$ms" -gt "$TL" ] || [ "$wall" -ge $((HARD * 1000 - 50)) ]; then v=TLE
+  elif [ $rc -ne 0 ]; then v=RE
+  elif [ "$(cat "${f%.in}.h")" = "-" ]; then v=OK
+  elif [ "$(tr -s ' \t\r\n' '\n' < out.txt | awk NF | sha256sum | cut -c1-64)" = "$(cat "${f%.in}.h")" ]; then v=AC
+  else v=WA; fi
+  if [ "$MODE" = run ]; then echo "$v $ms $(b64 out.txt 4000) $(b64 err.txt 2000)"
+  else echo "$v $ms - $([ $v = RE ] && b64 err.txt 2000 || echo -)"; fi
+  [ "$MODE" = submit ] && [ $v != AC ] && break   # stop at the first failing test
+done
+exit 0

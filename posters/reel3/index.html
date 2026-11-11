@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>LEAP v5 · Monday se pakka</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Bagel Fat One"; src: url("assets/fonts/bagel.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "Familjen Grotesk"; src: url("assets/fonts/familjen.woff2") format("woff2"); font-weight: 400 700; }
+      @font-face { font-family: "Caveat"; src: url("assets/fonts/caveat.woff2") format("woff2"); font-weight: 700; }
+      :root {
+        --water: #bfe5db; --ink: #14295a; --ink-soft: #4a5b82; --sun: #f5b51e;
+        --red: #e8452a; --pad: #3f9a4a; --leaf: #8bd346; --paper: #ffffff;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--water); }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Familjen Grotesk", sans-serif; color: var(--ink); overflow: hidden; }
+      .bg { position: absolute; inset: 0; }
+      .scene { position: absolute; inset: 0; }
+      .bagel { font-family: "Bagel Fat One", sans-serif; font-weight: 400; }
+
+      /* calendar cards: stickers with ink outline + offset shadow */
+      .card { position: absolute; left: 130px; top: 470px; width: 820px; height: 640px; background: var(--paper);
+        border: 7px solid var(--ink); border-radius: 44px; box-shadow: 16px 18px 0 var(--ink); overflow: hidden; }
+      .card .head { height: 190px; background: var(--red); border-bottom: 7px solid var(--ink); display: flex; align-items: center; justify-content: center;
+        color: #fff; font-family: "Bagel Fat One", sans-serif; font-size: 124px; letter-spacing: .02em; }
+      .card .rings { position: absolute; top: -26px; left: 0; right: 0; display: flex; justify-content: space-around; padding: 0 150px; }
+      .card .rings i { width: 30px; height: 70px; border-radius: 15px; background: var(--ink); }
+      .card .body { position: relative; height: 443px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+      .card .note { font-family: "Caveat", cursive; font-weight: 700; font-size: 112px; line-height: 1; text-align: center; }
+      .card .yr { font-weight: 700; font-size: 44px; padding: 8px 30px; border: 5px solid var(--ink); border-radius: 999px; background: var(--water); }
+      .card svg.x { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+      .card svg.x path { fill: none; stroke: var(--red); stroke-width: 26; stroke-linecap: round; stroke-dasharray: 900; stroke-dashoffset: 900; opacity: .92; }
+
+      .label { position: absolute; left: 90px; right: 90px; text-align: center; }
+      #a-top { top: 250px; font-size: 64px; font-weight: 700; }
+      #a-count { top: 1200px; font-size: 52px; font-weight: 700; }
+      #a-count b { font-family: "Bagel Fat One", sans-serif; font-weight: 400; font-size: 88px; color: var(--red); display: inline-block; min-width: 210px; background: #fff; border: 6px solid var(--ink); border-radius: 28px; box-shadow: 6px 6px 0 var(--ink); padding: 0 18px; vertical-align: middle; }
+
+      #dim { background: rgba(20, 41, 90, .93); }
+      #dim-text { position: absolute; left: 80px; right: 80px; top: 780px; text-align: center; color: #fff; font-size: 104px; line-height: 1.05; }
+
+      #flash { background: #fff; }
+      .card.sunday .head { background: var(--pad); }
+      .card.sunday .note { font-family: "Bagel Fat One", sans-serif; font-weight: 400; font-size: 210px; }
+      .card.sunday .sub { font-weight: 700; font-size: 50px; color: var(--ink-soft); margin-top: -10px; }
+      #c-frog { position: absolute; left: 760px; top: 330px; width: 260px; height: 260px; }
+      #c-top { top: 250px; font-size: 98px; line-height: 1; }
+      #c-top span { color: var(--sun); -webkit-text-stroke: 6px var(--ink); paint-order: stroke; }
+      #c-bottom { top: 1200px; font-size: 104px; line-height: 1; }
+      #c-bottom .w { display: inline-block; }
+
+      #d-logo { position: absolute; left: 0; right: 0; top: 230px; text-align: center; font-size: 300px; line-height: .85; text-shadow: 14px 14px 0 var(--sun); }
+      #d-logo small { font-size: 120px; vertical-align: 1.05em; margin-left: 8px; text-shadow: 8px 8px 0 var(--sun); }
+      #d-slogan { top: 520px; font-size: 84px; }
+      #d-line { top: 640px; font-size: 52px; font-weight: 700; }
+      #d-chips { position: absolute; left: 90px; right: 90px; top: 760px; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+      #d-chips span { font-weight: 700; font-size: 46px; padding: 12px 34px; background: var(--paper); border: 6px solid var(--ink); border-radius: 999px; box-shadow: 6px 6px 0 var(--ink); }
+      #d-cta { position: absolute; left: 150px; right: 150px; top: 1000px; height: 130px; display: flex; align-items: center; justify-content: center; font-size: 56px; font-weight: 700;
+        background: var(--sun); border: 7px solid var(--ink); border-radius: 36px; box-shadow: 10px 10px 0 var(--ink); }
+      #d-logos { position: absolute; left: 0; right: 0; top: 1190px; display: flex; align-items: center; justify-content: center; gap: 34px; }
+      #d-logos img.club { height: 92px; }
+      #d-logos i { width: 4px; height: 90px; background: var(--ink); opacity: .3; border-radius: 2px; }
+      #d-logos img.college { width: 116px; height: 116px; border-radius: 50%; border: 6px solid var(--ink); background: #fff; }
+      .pad { position: absolute; width: 190px; height: 190px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1080" data-height="1920">
+      <!-- water with ink squiggles, the same ground as the site and posters -->
+      <svg class="bg" viewBox="0 0 1080 1920" aria-hidden="true">
+        <g fill="none" stroke="#14295A" stroke-opacity=".16" stroke-width="7" stroke-linecap="round">
+          <path d="M80 210q22-16 44 0t44 0t44 0" /><path d="M820 380q22-16 44 0t44 0t44 0" /><path d="M60 1240q22-16 44 0t44 0t44 0" />
+          <path d="M850 1370q22-16 44 0t44 0t44 0" /><path d="M120 1560q22-16 44 0t44 0t44 0" /><path d="M700 1680q22-16 44 0t44 0t44 0" />
+          <path d="M760 160q22-16 44 0t44 0t44 0" /><path d="M300 1800q22-16 44 0t44 0t44 0" />
+        </g>
+      </svg>
+
+      <!-- A · the excuse calendar (frame 0 is the hook) -->
+      <div id="sceneA" class="scene clip" data-start="0" data-duration="9.8" data-track-index="1" data-track-kind="graphics">
+        <div id="a-top" class="label">Me, every single week:</div>
+        <div id="card4" class="card" data-layout-allow-overlap>
+          <div class="head">MONDAY</div>
+          <div class="body"><div class="note">Placements<br />aa gaye...</div><div class="yr">Final year</div></div>
+        </div>
+        <div id="card3" class="card" data-layout-allow-overlap>
+          <div class="head">MONDAY</div>
+          <div class="body"><div class="note">Pakka pakka<br />pakka.</div><div class="yr">3rd year</div>
+            <svg class="x" viewBox="0 0 820 443"><path id="x3a" d="M120 70L700 380" /><path id="x3b" d="M700 70L120 380" /></svg></div>
+        </div>
+        <div id="card2" class="card" data-layout-allow-overlap>
+          <div class="head">MONDAY</div>
+          <div class="body"><div class="note">Is baar<br />pakka.</div><div class="yr">2nd year</div>
+            <svg class="x" viewBox="0 0 820 443"><path id="x2a" d="M120 70L700 380" /><path id="x2b" d="M700 70L120 380" /></svg></div>
+        </div>
+        <div id="card1" class="card" data-layout-allow-overlap>
+          <div class="head">MONDAY</div>
+          <div class="body"><div class="note">DSA start.<br />Pakka.</div><div class="yr">1st year</div>
+            <svg class="x" viewBox="0 0 820 443"><path id="x1a" d="M120 70L700 380" /><path id="x1b" d="M700 70L120 380" /></svg></div>
+        </div>
+        <div id="a-count" class="label">Mondays skipped: <b id="n0">0</b></div>
+      </div>
+
+      <!-- B · the beat before the drop -->
+      <div id="dim" class="scene clip" data-start="7.8" data-duration="2" data-track-index="2" data-track-kind="graphics">
+        <div id="dim-text" class="bagel">Still waiting<br />for Monday?</div>
+      </div>
+
+      <!-- C · the drop: it starts on a Sunday -->
+      <div id="sceneC" class="scene clip" data-start="9.8" data-duration="4.4" data-track-index="3" data-track-kind="graphics">
+        <div id="shake" class="scene">
+          <div id="c-top" class="label bagel">LEAP v5 starts <span>Sunday</span></div>
+          <div id="cardS" class="card sunday" data-layout-allow-overlap>
+            <div class="head">SUNDAY</div>
+            <div class="body"><div class="note">15 NOV</div><div class="sub">Day 1 · 6:00 AM</div></div>
+          </div>
+          <svg id="c-frog" viewBox="-40 -40 80 80" aria-hidden="true">
+            <g stroke="#14295A" stroke-width="2.6" stroke-linejoin="round">
+              <ellipse cx="-21" cy="17" rx="8" ry="13" transform="rotate(-35 -21 17)" fill="#5FAE2E" /><ellipse cx="21" cy="17" rx="8" ry="13" transform="rotate(35 21 17)" fill="#5FAE2E" />
+              <ellipse cx="-19" cy="-6" rx="5" ry="8" transform="rotate(30 -19 -6)" fill="#5FAE2E" /><ellipse cx="19" cy="-6" rx="5" ry="8" transform="rotate(-30 19 -6)" fill="#5FAE2E" />
+              <ellipse cx="0" cy="4" rx="19" ry="22" fill="#8BD346" /><circle cx="-6" cy="12" r="3" fill="#5FAE2E" stroke="none" /><circle cx="6" cy="17" r="2.4" fill="#5FAE2E" stroke="none" />
+              <circle cx="-10" cy="-15" r="8.5" fill="#8BD346" /><circle cx="10" cy="-15" r="8.5" fill="#8BD346" />
+              <circle cx="-10" cy="-16" r="5" fill="#fff" stroke-width="1.6" /><circle cx="10" cy="-16" r="5" fill="#fff" stroke-width="1.6" />
+              <circle cx="-9" cy="-17" r="2.4" fill="#14295A" stroke="none" /><circle cx="11" cy="-17" r="2.4" fill="#14295A" stroke="none" />
+              <path d="M-7 -5 Q0 3 7 -5" fill="none" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="-12" cy="-4" r="2.6" fill="#F59CB8" stroke="none" /><circle cx="12" cy="-4" r="2.6" fill="#F59CB8" stroke="none" />
+            </g>
+          </svg>
+          <div id="c-bottom" class="label bagel"><span class="w">No</span> <span class="w">more</span> <span class="w">Mondays.</span></div>
+        </div>
+      </div>
+      <div id="flash-fill" class="scene" style="background:#fff;opacity:0;z-index:50;pointer-events:none" data-layout-ignore></div>
+
+      <!-- D · end card -->
+      <div id="sceneD" class="scene clip" data-start="13.8" data-duration="6.2" data-track-index="5" data-track-kind="graphics">
+        <div id="d-wrap" class="scene">
+          <svg id="pad1" class="pad" style="left:-40px;top:1380px" viewBox="-50 -50 100 100" aria-hidden="true"><path transform="translate(4 5)" d="M0 0L43.5 15.4A46 46 0 1 1 43.5 -15.4Z" fill="#14295A" /><path d="M0 0L43.5 15.4A46 46 0 1 1 43.5 -15.4Z" fill="#8BD346" stroke="#14295A" stroke-width="3.4" /></svg>
+          <svg id="pad2" class="pad" style="left:880px;top:1420px" viewBox="-50 -50 100 100" aria-hidden="true"><g transform="rotate(130)"><path transform="translate(4 5)" d="M0 0L43.5 15.4A46 46 0 1 1 43.5 -15.4Z" fill="#14295A" /><path d="M0 0L43.5 15.4A46 46 0 1 1 43.5 -15.4Z" fill="#3F9A4A" stroke="#14295A" stroke-width="3.4" /></g></svg>
+          <svg id="pad3" class="pad" style="left:860px;top:90px;width:150px;height:150px" viewBox="-50 -50 100 100" aria-hidden="true"><g transform="rotate(250)"><path transform="translate(4 5)" d="M0 0L43.5 15.4A46 46 0 1 1 43.5 -15.4Z" fill="#14295A" /><path d="M0 0L43.5 15.4A46 46 0 1 1 43.5 -15.4Z" fill="#8BD346" stroke="#14295A" stroke-width="3.4" /></g></svg>
+          <div id="d-logo" class="bagel">LEAP<small>v5</small></div>
+          <div id="d-slogan" class="label bagel">Take a Leap</div>
+          <div id="d-line" class="label">30 days · one DSA problem a day</div>
+          <div id="d-chips"><span id="chip1">Free</span><span id="chip2">Beginners welcome</span><span id="chip3">Solve on your phone</span></div>
+          <div id="d-cta">Register now · link in bio</div>
+          <div id="d-logos"><img class="club" src="assets/logo.png" alt="Code for Community" /><i></i><img class="college" src="assets/cgitr.png" alt="CGIT Raipur" /></div>
+        </div>
+      </div>
+
+      <audio id="sound" class="clip" src="assets/sound.wav" data-start="0" data-duration="20" data-track-index="9" data-volume="1"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // ---------- A (0–7.8 s): each Monday is read, struck out, then flies off; the count climbs ----------
+      ["#card1", "#card2", "#card3", "#card4"].forEach(c => tl.set(c, { rotation: 0, x: 0, y: 0 }, 0));
+      const strike = (n, at, d) => {
+        tl.to(`#x${n}a`, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, at);
+        tl.to(`#x${n}b`, { strokeDashoffset: 0, duration: d, ease: "power2.inOut" }, at + d + 0.08);
+      };
+      const fly = (card, at, dir) =>
+        tl.to(card, { x: dir * 1150, y: -300, rotation: dir * 22, duration: 0.65, ease: "power2.in" }, at);
+      const counts = ["0", "52", "104", "156", "208"];
+      const bump = (i, at) => {
+        tl.set("#n0", { textContent: counts[i] }, at);
+        tl.fromTo("#n0", { scale: 1.4 }, { scale: 1, duration: 0.45, ease: "back.out(2.5)", immediateRender: false }, at);
+      };
+      strike(1, 1.3, 0.35); bump(1, 2.15); fly("#card1", 2.55, -1);
+      strike(2, 3.45, 0.3);  bump(2, 4.2);  fly("#card2", 4.55, 1);
+      strike(3, 5.35, 0.26); bump(3, 6.0);  fly("#card3", 6.3, -1);
+      bump(4, 6.95);
+      // final year: a slower panic wobble (deterministic keyframes, not a loop)
+      tl.to("#card4", { keyframes: { rotation: [0, -3, 3, -4, 4, -3, 3, -1, 0], x: [0, -10, 12, -14, 14, -10, 8, -3, 0] }, duration: 1.0, ease: "none" }, 6.75);
+
+      // ---------- B (7.8–9.8 s): the pause, held long enough to read ----------
+      tl.fromTo("#dim", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 7.8);
+      tl.fromTo("#dim-text", { opacity: 0, filter: "blur(8px)", scale: 1.06 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.4, ease: "power4.out" }, 7.95);
+
+      // ---------- C (9.8 s): the drop ----------
+      tl.set("#flash-fill", { opacity: 1 }, 9.8);
+      tl.to("#flash-fill", { opacity: 0, duration: 0.42, ease: "power2.out" }, 9.82);
+      tl.fromTo("#cardS", { scale: 0.55, rotation: 10, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.7, ease: "back.out(1.6)" }, 9.8);
+      tl.fromTo("#shake", { x: 0, y: 0 }, { keyframes: { x: [0, -20, 16, -12, 8, -4, 0], y: [0, 12, -10, 8, -5, 2, 0] }, duration: 0.5, ease: "none" }, 9.8);
+      tl.fromTo("#c-top", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 10.05);
+      // the frog drops onto the corner of the card and squashes on landing
+      tl.fromTo("#c-frog", { y: -760, rotation: -20, scaleX: 1, scaleY: 1 }, { y: 0, rotation: 8, duration: 0.5, ease: "power3.in" }, 10.15);
+      tl.to("#c-frog", { scaleX: 1.22, scaleY: 0.8, duration: 0.1, ease: "power1.out" }, 10.65);
+      tl.to("#c-frog", { scaleX: 1, scaleY: 1, rotation: 0, duration: 0.7, ease: "elastic.out(1, 0.45)" }, 10.75);
+      tl.fromTo("#c-bottom .w", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, stagger: 0.25, ease: "power2.out" }, 11.3);
+      // exit up as the end card arrives
+      tl.to("#shake", { y: -1400, duration: 0.6, ease: "power3.in" }, 13.55);
+
+      // ---------- D (13.8–20 s): end card, built up one piece at a time and held ----------
+      const pop = (sel, at, from = { scale: 0.6, opacity: 0 }) => tl.fromTo(sel, from, { scale: 1, opacity: 1, rotation: 0, duration: 0.55, ease: "back.out(1.8)" }, at);
+      tl.fromTo("#d-wrap", { y: 1500 }, { y: 0, duration: 0.8, ease: "expo.out" }, 13.8);
+      pop("#d-logo", 14.2, { scale: 0.8, opacity: 0 });
+      ["#pad1", "#pad2", "#pad3"].forEach((p, i) => pop(p, 14.4 + i * 0.2, { scale: 0, opacity: 0, rotation: -30 }));
+      tl.fromTo("#d-slogan", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 14.8);
+      tl.fromTo("#d-line", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 15.15);
+      ["#chip1", "#chip2", "#chip3"].forEach((c, i) => pop(c, 15.55 + i * 0.28));
+      pop("#d-cta", 16.6, { scale: 0.7, opacity: 0 });
+      tl.fromTo("#d-logos", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 17.1);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

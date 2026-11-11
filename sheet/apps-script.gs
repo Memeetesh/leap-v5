@@ -10,7 +10,7 @@ function doPost(e) {
     if (d.website) return json({ ok: true, id: 0 }); // honeypot: bots fill hidden field
     const email = String(d.email || '').trim().toLowerCase();
     const hr = String(d.hackerrank || '').trim();
-    if (!d.name || !/^\S+@\S+\.\S+$/.test(email) || !/^[6-9]\d{9}$/.test(d.phone) || !/^[A-Za-z0-9_.-]{2,50}$/.test(hr)) {
+    if (!d.name || !/^\S+@\S+\.\S+$/.test(email) || !/^[6-9]\d{9}$/.test(d.phone) || (hr && !/^[A-Za-z0-9_.-]{2,50}$/.test(hr))) {
       return json({ ok: false, error: 'invalid input' });
     }
 
@@ -31,12 +31,13 @@ function doPost(e) {
     const rows = sheet.getDataRange().getValues();
     for (let i = 1; i < rows.length; i++) {
       if (rows[i][3] === email) {
-        if (!rows[i][hrCol - 1]) sheet.getRange(i + 1, hrCol).setValue("'" + hr);
+        if (hr && !rows[i][hrCol - 1]) sheet.getRange(i + 1, hrCol).setValue("'" + hr);
         return json({ ok: true, id: rows[i][1], duplicate: true });
       }
     }
 
-    const id = rows.length; // header is row 1, so first participant gets 1
+    // the site's database assigns pass numbers now; row count is the fallback for direct posts
+    const id = Number(d.id) > 0 ? Number(d.id) : rows.length;
     // leading ' stops Sheets from treating values as formulas / numbers
     const vals = FIELDS.map(k => "'" + String(d[k] || '').trim().slice(0, 200));
     vals[1] = email;

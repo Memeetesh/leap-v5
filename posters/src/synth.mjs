@@ -5,7 +5,7 @@
 import { writeFileSync } from 'node:fs';
 const [reel, mode, outPath] = process.argv.slice(2);
 const music = mode === 'full';
-const SR = 44100, DUR = reel === '1' ? 16 : 18, N = Math.ceil(DUR * SR);
+const SR = 44100, DUR = { 1: 16, 2: 18, 3: 20, 4: 32 }[reel], N = Math.ceil(DUR * SR);
 const L = new Float32Array(N), R = new Float32Array(N);
 const TAU = Math.PI * 2;
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const noise = () => rnd() * 2 - 1;
@@ -86,6 +86,72 @@ if (reel === '1'){
   add(dhum(.8, 50, 110), 13.5, .8); add(sparkle(2400), 13.5, .5);
   add(whoosh(.6), 14.15, .22);
   masterFade(15.3);
+} else if (reel === '4'){
+  // "Never coded before?" arcade reel: 8-bit chiptune (square arps, triangle bass, noise hats) + game SFX
+  const SQ = (f0, d, { duty = .5, f1 = f0, vol = 1, dec = 6 } = {}) => make(d, (b, n) => { let ph = 0; for (let i = 0; i < n; i++){ const t = i / SR, x = i / n, f = f0 + (f1 - f0) * x; ph += f / SR; b[i] = ((ph % 1) < duty ? 1 : -1) * vol * Math.exp(-t * dec) * Math.min(1, (n - i) / (SR * .004)); } });
+  const TRI = (f, d, dec = 3) => make(d, (b, n) => { let ph = 0; for (let i = 0; i < n; i++){ ph += f / SR; const p = ph % 1; b[i] = (p < .5 ? 4 * p - 1 : 3 - 4 * p) * Math.exp(-i / SR * dec) * Math.min(1, (n - i) / (SR * .004)); } });
+  const NZ = (d, fc = 7000, dec = 40) => hp(make(d, (b, n) => { let v = 0; for (let i = 0; i < n; i++){ if (i % 6 === 0) v = noise(); b[i] = v * Math.exp(-i / SR * dec); } }), fc);
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const coin = t => { add(SQ(hz(83), .07, { vol: .5, dec: 0 }), t, .5); add(SQ(hz(88), .3, { vol: .5, dec: 7 }), t + .07, .5); };
+  const blip = (t, m = 76) => add(SQ(hz(m), .05, { duty: .25, vol: .5, dec: 20 }), t, .4);
+  const boing = (t, big) => add(SQ(big ? 180 : 260, big ? .6 : .28, { duty: .25, f1: big ? 1300 : 900, vol: .5, dec: big ? 2 : 6 }), t, .45);
+  const wipeS = t => add(lp(NZ(.4, 300, 6), 3000), t, .35);
+  const ticks = (t, n) => { for (let i = 0; i < n; i++) add(NZ(.02, 5000, 120), t + i * .035, .18); };
+  const stamp = (t, m) => { add(SQ(hz(m), .09, { duty: .5, vol: .5, dec: 14 }), t, .45); add(TRI(hz(m - 24), .15, 12), t, .5); };
+  const fanfare = (t, root) => [0, 4, 7, 12, 16, 19, 24].forEach((k, i) => add(SQ(hz(root + k), i === 6 ? .5 : .08, { duty: .5, vol: .45, dec: i === 6 ? 3 : 10 }), t + i * .06, .5));
+  // ---- music: 150 bpm, C - Am - F - G, one chord per bar ----
+  const BEAT = .4, CH = [[48, [60, 64, 67, 72]], [45, [57, 60, 64, 69]], [41, [53, 57, 60, 65]], [43, [55, 59, 62, 67]]];
+  const song = (t0, t1, g = 1) => {
+    for (let k = 0, t = t0; t < t1 - .01; k++, t += BEAT / 4){
+      const [bass, notes] = CH[Math.floor(k / 16) % 4], s16 = k % 16;
+      add(SQ(hz(notes[[0, 1, 2, 3, 2, 1][k % 6]] + 12), .09, { duty: .125, vol: .35, dec: 12 }), t, .5 * g, .2);
+      if (s16 % 4 === 0) add(TRI(hz(bass), .32, 4), t, .9 * g);
+      if (s16 % 4 === 2) add(TRI(hz(bass + 12), .14, 8), t, .5 * g);
+      if (s16 % 2 === 1) add(NZ(.04, 7000, 60), t, .22 * g, -.2);
+      if (s16 % 8 === 4) add(lp(NZ(.12, 800, 25), 4000), t, .45 * g);
+      if (s16 % 8 === 0) add(TRI(110, .08, 30), t, .7 * g);
+    }
+  };
+  if (music){
+    for (let k = 0; k < 33; k++) add(SQ(hz([72, 76, 79, 84][k % 4]), .09, { duty: .25, vol: .3, dec: 10 }), .05 + k * .1, .45);   // title jingle
+    add(TRI(hz(48), 3.4, .6), 0, .6);
+    song(4.5, 12, .9); song(12, 19.2, .7); song(19.2, 24, .8); song(24, 28.5, 1); song(28.5, 32, 1);
+  }
+  // ---- SFX ----
+  coin(3.4); boing(3.42, false);
+  [4.5, 12, 19.2, 24, 28.5].forEach(t => wipeS(t - .46));
+  [5.8, 6.6, 7.4].forEach(t => blip(t));
+  coin(8.2); [8.35, 8.6, 8.85].forEach(t => blip(t, 88));
+  stamp(9.2, 79); ticks(9.7, 24);
+  [[12.5, 20], [14.1, 9], [15.7, 11], [17.3, 16]].forEach(([t, n], i) => { ticks(t, n); stamp(t + n * .05 + .15, 72 + i * 3); });
+  stamp(19.45, 76);
+  [[19.9, 21], [20.95, 20], [22.0, 22]].forEach(([t, n], i) => { stamp(t, 79 + i * 2); ticks(t + .2, Math.round(n * .7)); });
+  [24.4, 24.85, 25.3].forEach(t => boing(t, false)); boing(25.8, true);
+  fanfare(26.6, 72); ticks(26.75, 15);
+  stamp(28.75, 79); ticks(28.95, 7); coin(29.2);
+  [29.8, 30.5, 31.2].forEach(t => blip(t, 81));
+  masterFade(31.0);
+} else if (reel === '3'){
+  // "Monday se pakka" (20 s): marker strikes, cards flying off, the count ticking up, a heartbeat pause, then the dhol drop on Sunday
+  water(0, 20, .25);
+  const scribble = d => { const b = make(d, (b, n) => { for (let i = 0; i < n; i++){ const t = i / SR; b[i] = noise() * (.6 + .4 * Math.sin(TAU * 38 * t)); } }); return fade(lp(hp(b, 900), 4200), .01, .05); };
+  if (music) tanpura(0, 7.9, .7);
+  [[1.3, .35], [3.45, .3], [5.35, .26]].forEach(([t, d]) => { add(scribble(d), t, .55, -.15); add(scribble(d), t + d + .08, .55, .15); });
+  [2.15, 4.2, 6.0, 6.95].forEach((t, i) => { add(plop(500 + i * 120, .16), t, .55); add(tick(2200 + i * 200), t, .3); });
+  [[2.55, -.6], [4.55, .6], [6.3, -.6]].forEach(([t, p]) => add(whoosh(.65, false), t, .4, p));
+  for (let i = 0; i < 12; i++) add(TK, 6.75 + i * .085, .16, i % 2 ? .3 : -.3);   // panic jitter
+  [8.0, 8.55, 9.05, 9.45].forEach(heart);
+  add(riser(1.8), 8.0, .36);
+  boom(9.8, 1.1);
+  add(plop(260, .25), 10.65, .8); add(sub(48, .5), 10.65, .35);                    // frog lands
+  if (music) groove(9.8, 20, 1);
+  [11.3, 11.55, 11.8].forEach((t, i) => add(TK, t, .4, (i - 1) * .3));
+  add(whoosh(.8), 13.5, .32);
+  add(dhum(.8, 50, 110), 14.2, .7); add(sparkle(2400), 14.2, .45);
+  [14.4, 14.6, 14.8].forEach((t, i) => add(plop(400 + i * 90, .14), t, .25));
+  [15.55, 15.83, 16.11].forEach((t, i) => add(plop(700 + i * 160, .12), t, .3));
+  add(sparkle(2800), 16.6, .35);
+  masterFade(18.6);
 } else {
   water(0, 18, .3);
   [.5, 1.0].forEach(t => { add(dhum(.7, 50, 110), t, .9); add(TK, t, .5); });

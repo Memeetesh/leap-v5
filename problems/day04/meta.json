@@ -1,0 +1,3 @@
+{"title": "The Lonely Croak", "difficulty": "Easy", "time_limit": 1, "memory_mb": 256,
+ "samples": ["3\nribbit\naabb\nfrog\n"],
+ "tests": ["small", "many", "long_late", "long_none", "mixed"]}

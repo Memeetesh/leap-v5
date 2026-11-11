@@ -3,3 +3,7 @@ node_modules/
 .dev.vars
 .env*
 *.log
+problems/dist/
+sheet/import.sql
+.hyperframes/
+posters/reel3/renders/

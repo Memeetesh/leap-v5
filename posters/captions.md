@@ -40,3 +40,70 @@ Something is watching from the water, and it surfaces on 15.11.
 Count the dots. Keep your eyes on the water.
 
 #CodeForCommunity #ComingSoon #v5
+
+## Reel 3: Monday se pakka (LEAPv5-reel3-monday-se-pakka.mp4)
+"Monday se pakka" since 1st year. 🙃
+LEAP v5 starts on a Sunday, so that excuse is officially dead. 🐸
+30 days, one DSA problem a day, free, beginners welcome, and you can solve it right on your phone.
+Register now (link in bio). Tag the friend who's been "starting Monday" since 1st year.
+
+#LEAPv5 #CodeForCommunity #DSA #CGITRaipur #TakeALeap
+
+## WhatsApp forward for Reel 3
+*"Monday se DSA start karenge… pakka"* 🙃
+Sound familiar? 1st year se chal raha hai na? 😅
+
+Iss baar Monday ka wait mat karo. *LEAP v5 starts SUNDAY, 15 Nov* 🐸
+
+🪷 30 days, *1 DSA problem a day*
+🆓 Completely free
+🌱 Never coded before? Perfect, Week 1 starts from zero
+📱 Solve right on your phone, no laptop needed
+🔥 Missed a day? Late solves still count
+
+👉 Register here (takes 1 minute):
+https://leap-c4c.cringycollege.workers.dev
+
+Forward this to that one friend who's been "starting Monday" since 1st year 👀
+_– Code for Community, CGIT Raipur_
+
+## Reel 4: Never coded before? (arcade) (LEAPv5-reel4-never-coded-arcade.mp4)
+Instagram:
+Never coded before? Perfect. Pick "Tadpole" and press start. 🐸🎮
+LEAP v5 is 30 levels: one DSA problem a day, starting Sunday 15 Nov, 6 AM.
+Zero experience needed · your phone is enough · free · missed a day? it still counts.
+Register now (link in bio). Tag a 1st-year who needs a player 2. 👾
+
+#LEAPv5 #CodeForCommunity #DSA #CGITRaipur #FirstYear #LearnToCode
+
+WhatsApp:
+*🎮 PLAYER 1, PRESS START 🐸*
+
+Kabhi code nahi kiya? *Perfect.* LEAP v5 is literally made for you 👾
+
+🥚 *Week 1 starts from zero*, no experience needed
+📱 Your phone is enough, *no laptop, no downloads*
+🕹️ 30 days = 30 levels, a new level unlocks *every day at 6 AM*
+🔥 Keep your streak alive (missed a day? still counts)
+🪙 Entry fee: *FREE*
+
+*Game starts: Sunday, 15 Nov* 🏁
+👉 Register in 1 minute: https://leap-c4c.cringycollege.workers.dev
+
+Forward to your 1st-year squad. Player 2 needed 👀
+_– Code for Community, CGIT Raipur_
+
+## 5 days left (arcade) (LEAPv5-arcade-5-days-left.png / -story.png)
+Instagram:
+CONTINUE? 5 days left to press start. 🕹️🐸
+LEAP v5 starts Sunday 15 Nov, 6 AM: 30 days, one DSA problem a day.
+Never coded? Perfect. Your phone is enough. Insert coin: FREE.
+Register now (link in bio) before your lives run out. ❤️❤️❤️❤️❤️
+
+#LEAPv5 #CodeForCommunity #DSA #CGITRaipur #Countdown
+
+WhatsApp:
+*CONTINUE? 5 DAYS LEFT* 🕹️🐸
+LEAP v5 starts *Sunday, 15 Nov at 6 AM*: 30 days, 1 DSA problem a day.
+Never coded? Perfect · phone is enough · *FREE*
+👉 Register: https://leap-c4c.cringycollege.workers.dev

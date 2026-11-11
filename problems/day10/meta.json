@@ -1,0 +1,3 @@
+{"title": "Lotus Mats", "difficulty": "Medium", "time_limit": 1, "memory_mb": 256,
+ "samples": ["4\n1 3\n2 6\n8 10\n10 11\n", "2\n5 5\n1 2\n"],
+ "tests": ["small", "small", "nested", "large", "chain", "points"]}

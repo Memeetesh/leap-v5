@@ -1,0 +1,3 @@
+{"title": "Hop Budget", "difficulty": "Medium", "time_limit": 1, "memory_mb": 256,
+ "samples": ["5 2\n0 2 5 9 10\n", "3 2\n1 4 6\n"],
+ "tests": ["small", "small", "k1", "kmax", "large", "large_k", "spread"]}

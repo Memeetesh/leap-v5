@@ -1,0 +1,3 @@
+{"title": "Anagram Frogs", "difficulty": "Medium", "time_limit": 1, "memory_mb": 256,
+ "samples": ["5\nleap\npale\nfrog\npeal\ngorf\n"],
+ "tests": ["small", "small", "same", "large", "long_words"]}

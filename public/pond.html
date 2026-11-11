@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your Pond | LEAP v5</title>
+<meta name="theme-color" content="#BFE5DB">
+<link rel="icon" href="mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="leap.css">
+<style>
+/* phone first: the whole screen is the pond, pads climb from Day 1 at the bottom to Day 30 at the top */
+body{background:var(--water);padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+body.gated{background:var(--mist);padding-bottom:0}
+.bar{position:sticky;top:0;z-index:20}
+.chip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-weight:700;font-size:14px;color:var(--ink);background:var(--paper);border:2.5px solid var(--ink);border-radius:999px;padding:3px 11px;white-space:nowrap;box-shadow:2px 2px 0 var(--ink);font-variant-numeric:tabular-nums}
+.chip.hot{background:var(--sun)}
+button.chip{cursor:pointer}
+@media (hover:hover){button.chip:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}}
+
+/* ---------- the pond ---------- */
+.layout{position:relative}
+.path{position:relative;margin:0 auto;max-width:520px;overflow:hidden;touch-action:pan-y}
+.path > svg.route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.route .trail{fill:none;stroke:#14295A;stroke-opacity:.35;stroke-width:3;stroke-dasharray:.1 12;stroke-linecap:round}
+.route .wave{fill:none;stroke:#14295A;stroke-opacity:.15;stroke-width:2.5;stroke-linecap:round}
+
+/* pads are stickers: ink outline, offset ink shadow, white number badge */
+.pad{position:absolute;width:var(--s);height:var(--s);transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;z-index:2}
+.pad > svg{width:100%;height:100%;display:block;overflow:visible}
+.pad .shadow{fill:#14295A}
+.pad .leaf{fill:#8BD346;stroke:#14295A;stroke-width:3.4;stroke-linejoin:round}
+.pad .vein{stroke:#fff;stroke-opacity:.6;stroke-width:3;stroke-linecap:round}
+.pad.solved .leaf{fill:#3F9A4A}
+.pad.locked .shadow{fill:#A9CEC3}
+.pad.locked .leaf{fill:url(#hatch);stroke:#7FA59B}
+.pad .num{position:absolute;left:50%;top:50%;width:calc(var(--s) * .4);height:calc(var(--s) * .4);transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:2.5px solid #14295A;display:grid;place-items:center;font-family:'Bagel Fat One',sans-serif;font-size:calc(var(--s) * .2);line-height:1;color:#14295A;pointer-events:none}
+.pad.locked .num{background:#EEF6F3;border-color:#7FA59B;color:#6A9187}
+.pad .badge{position:absolute;display:grid;place-items:center;border-radius:50%;pointer-events:none}
+.pad .lock{right:-4px;bottom:-2px;width:24px;height:24px;background:#fff;border:2px solid #7FA59B}
+.pad .lock svg{width:12px;height:12px}
+.pad .warn{left:-4px;top:-4px;width:22px;height:22px;background:var(--sun);border:2.5px solid #14295A;font-weight:700;font-size:13px;line-height:1;color:#14295A}
+.pad .lotus{position:absolute;right:-12px;top:-14px;width:calc(var(--s) * .52);height:calc(var(--s) * .52);pointer-events:none;overflow:visible}
+.pad .sun{position:absolute;inset:-14px;border-radius:50%;background:var(--sun);border:2.5px solid #14295A;z-index:-1;pointer-events:none}
+.pad.island .sand{position:absolute;inset:-12px;border-radius:50%;background:#F3E3B5;border:2.5px solid #14295A;box-shadow:4px 5px 0 #14295A;z-index:-2;pointer-events:none}
+.pad.locked.island .sand{background:#EEF2E6;border-color:#93BDB2;box-shadow:4px 5px 0 #A9CEC3}
+/* one ribbon on the bottom edge of the ring: "Today", "Week 2", or both */
+.pad .ribbon{position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);background:#14295A;color:#fff;font-weight:700;font-size:12.5px;line-height:1;padding:5px 11px;border-radius:999px;white-space:nowrap;pointer-events:none;z-index:3;border:2px solid #fff}
+.pad.locked .ribbon{background:#E3EFEB;color:#56807A;border-color:#A9CEC3}
+.pad .flag{position:absolute;left:4%;bottom:62%;width:40px;height:60px;pointer-events:none;overflow:visible}
+.pad:focus-visible{outline:none}
+.pad:focus-visible .leaf{stroke:var(--blue);stroke-width:6}
+.rock{position:absolute;width:92px;height:66px;transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;font:inherit;z-index:2;-webkit-tap-highlight-color:transparent}
+.rock svg{width:100%;height:100%;overflow:visible}
+.rock .lbl{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);font-weight:700;font-size:13px;white-space:nowrap;background:#fff;border:2px solid #14295A;border-radius:999px;padding:2px 10px;color:var(--ink)}
+.rock:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:30px}
+
+/* the frog sits on the rim of its furthest pad, so the day number stays readable */
+.frog{position:absolute;transform:translate(-50%,-72%);pointer-events:none;z-index:4;filter:drop-shadow(3px 4px 0 #14295A55)}
+.frog svg{display:block}
+
+/* countdown bubble: placed beside its pad wherever it doesn't cover anything, with a tail pointing at the pad */
+.bubble{position:absolute;background:#fff;border:2.5px solid #14295A;border-radius:16px;padding:7px 14px 8px;text-align:center;box-shadow:4px 4px 0 #14295A;z-index:5;white-space:nowrap;visibility:hidden}
+.bubble.placed{visibility:visible}
+.bubble small{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);line-height:1.3}
+.bubble b{display:block;font-family:'Bagel Fat One',sans-serif;font-weight:400;font-size:1.25rem;line-height:1.15;color:#14295A;min-width:9.6ch}
+.bubble::after{content:'';position:absolute;top:var(--ty,50%);width:13px;height:13px;background:#fff;border:2.5px solid #14295A;transform:translateY(-50%) rotate(45deg)}
+.bubble[data-side=right]::after{left:-9px;border-top:0;border-right:0}
+.bubble[data-side=left]::after{right:-9px;border-bottom:0;border-left:0}
+
+@media (prefers-reduced-motion:no-preference){
+  .pad.open:not(.solved) > svg,.pad.open:not(.solved) .num{animation:bob 3.4s ease-in-out infinite}
+  .pad.today .sun{animation:pulse 2.4s ease-in-out infinite}
+  .pad.rise{animation:rise 1s cubic-bezier(.3,1.5,.5,1) both}
+  .splash{position:absolute;width:96px;height:96px;border-radius:50%;border:3px solid #14295A;transform:translate(-50%,-50%);animation:splash .9s ease-out .35s both;pointer-events:none}
+}
+.splash{display:none}
+@media (prefers-reduced-motion:no-preference){.splash{display:block}}
+@keyframes bob{50%{translate:0 -4px}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@keyframes rise{0%{transform:translate(-50%,-30%) scale(.6) rotate(-12deg);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes splash{0%{transform:translate(-50%,-50%) scale(.6);opacity:.6}100%{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+
+/* today call-to-action + help, floating above the tab bar on phones */
+.cta{position:fixed;left:16px;right:16px;max-width:520px;margin:0 auto;bottom:calc(76px + env(safe-area-inset-bottom));z-index:15;display:flex;gap:10px}
+.cta .btn{flex:1;min-width:0;font-size:16px;min-height:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-align:center;line-height:26px}
+.cta .help{flex:none;width:52px;padding:0;font-size:20px}
+
+/* bottom tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border-top:2.5px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{font:inherit;font-weight:700;font-size:13.5px;background:none;border:0;color:var(--ink-soft);min-height:58px;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+.tabs button svg{width:22px;height:22px}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs button[aria-selected=true] svg{color:var(--pad)}
+.tabs button[aria-selected=true]::before{content:'';position:absolute;top:-2.5px;left:28%;right:28%;height:4px;border-radius:0 0 4px 4px;background:var(--pad)}
+
+/* phone tabs: Pond shows the path, the other two show a panel */
+.side{display:none}
+@media (max-width:899px){
+  body[data-tab=leaders] .path,body[data-tab=leaders] .cta,body[data-tab=badges] .path,body[data-tab=badges] .cta{display:none}
+  body[data-tab=badges] #leftcol,body[data-tab=leaders] #leaders{display:block;padding:16px 16px 28px;max-width:640px;margin:0 auto}
+  body[data-tab=badges] #todaybox{display:none}
+}
+
+/* panels */
+.panel{background:var(--paper);border:2.5px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);padding:18px}
+.panel h2{font-family:'Bagel Fat One',sans-serif;font-weight:400;font-size:1.45rem;line-height:1.1;margin-bottom:8px}
+.panel .sub{color:var(--ink-soft);font-size:13.5px;margin-bottom:10px}
+.panel .btn{width:100%}
+#badgesbox .lvl{margin:6px 0 14px}
+#badgesbox h2 .count{font-family:'Familjen Grotesk',sans-serif;font-size:15px;color:var(--ink-soft)}
+.pulse{font-weight:700;background:#EAF6EC;border:2px solid #CDE8D2;border-radius:12px;padding:8px 12px;margin:2px 0 12px;font-size:14.5px}
+.seg{display:flex;gap:6px;margin:4px 0 8px}
+.seg button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:8px 6px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button[aria-selected=true]{background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:12.5px;color:var(--ink-soft);font-weight:700;padding:6px;border-bottom:2px solid var(--edge)}
+td{padding:9px 6px;border-bottom:1px solid var(--edge);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.rank{width:2.2em;font-weight:700;color:var(--ink-soft)}
+tr.mine td{background:#FFF3CF;font-weight:700}
+.who{word-break:break-word}
+.who small{color:var(--ink-soft);font-size:12.5px;display:block;font-weight:500}
+.empty{color:var(--ink-soft);padding:8px 0 2px}
+.today-t{font-weight:700;margin:2px 0 6px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.miss{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px;align-items:center;font-size:13.5px;color:var(--ink-soft);font-weight:600}
+.miss a{font-weight:700;font-size:13px;text-decoration:none;color:var(--ink);background:#FFF7DE;border:2px solid var(--sun);border-radius:999px;padding:2px 9px}
+.miss a:hover{border-color:var(--ink)}
+.cd-line{margin-top:12px;font-size:14px;color:var(--ink-soft);font-weight:600}
+.cd-line b{color:var(--ink);font-variant-numeric:tabular-nums}
+.linkrow{margin-top:12px}
+
+/* legend (help sheet + desktop) */
+.legend{display:grid;gap:10px;margin:6px 0 2px}
+.legend li{display:flex;align-items:center;gap:12px;list-style:none;font-size:15px;line-height:1.35}
+.legend li b{display:block}
+.legend li span{color:var(--ink-soft);font-size:13.5px}
+.legend svg{flex:none}
+.rules{margin:14px 0 4px;padding:12px 14px;background:var(--mist);border-radius:14px;font-size:14px;line-height:1.5}
+.rules p+p{margin-top:6px}
+.pts{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin-top:6px;font-weight:600}
+.pts span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+
+/* the pad sheet */
+dialog.sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:88vh;overflow:auto;border:0;border-top:3px solid var(--ink);border-radius:24px 24px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));background:var(--paper);color:var(--ink)}
+dialog.sheet::backdrop{background:#14295A66}
+@media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:up .28s cubic-bezier(.3,1.2,.5,1)}}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--edge);margin:0 auto 10px}
+.x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.sheet .k{font-weight:700;color:var(--ink-soft);font-size:14px;padding-right:48px}
+.sheet h2{font-family:'Bagel Fat One',sans-serif;font-weight:400;font-size:1.7rem;line-height:1.1;margin:2px 48px 8px 0}
+.sheet p{color:var(--ink-soft);margin:6px 0 14px}
+.sheet .row{display:flex;gap:10px;margin-top:4px}
+.sheet .row .btn{flex:1}
+.sheet .cd{font-family:'Bagel Fat One',sans-serif;font-size:1.6rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.sheet .tags{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ---------- desktop: the pond in the middle, panels beside it, each scrolling on its own ---------- */
+@media (min-width:900px){
+  dialog.sheet{margin:auto;max-width:480px;border:3px solid var(--ink);border-radius:24px;box-shadow:8px 8px 0 var(--ink);padding:16px 22px 22px}
+  dialog.sheet .grab{display:none}
+  @media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:pop .22s cubic-bezier(.3,1.3,.5,1)}}
+  body{padding-bottom:0}
+  .tabs,.cta{display:none!important}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;max-width:1240px;margin:0 auto;padding:22px 28px 40px;align-items:start}
+  .path{width:100%;max-width:none;border-radius:28px;border:2.5px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+  .side{display:block}
+  #rail{position:sticky;top:94px;max-height:calc(100vh - 110px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:20px;padding:0 8px 8px 0;scrollbar-width:thin;scrollbar-color:#93BDB2 transparent}
+  #leftcol{display:flex;flex-direction:column;gap:20px}
+  #badgesbox .badges{grid-template-columns:repeat(2,1fr)}
+}
+@media (min-width:1200px){
+  .layout{grid-template-columns:minmax(260px,300px) minmax(0,1fr) minmax(290px,330px)}
+  #rail{display:contents}
+  #leftcol,#leaders{position:sticky;top:94px;max-height:calc(100vh - 110px);overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px 0;scrollbar-width:thin;scrollbar-color:#93BDB2 transparent}
+  #leftcol{grid-column:1;grid-row:1}
+  .path{grid-column:2;grid-row:1}
+  #leaders{grid-column:3;grid-row:1}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="/"><img src="logo.png" alt="Code for Community"><b>LEAP v5</b></a><nav></nav></div></header>
+<div id="gate" class="wrap" hidden></div>
+<div class="layout" id="app" hidden>
+  <main class="path" id="path" aria-label="Your pond: 30 lily pads, Day 1 at the bottom"></main>
+  <div id="rail">
+    <div class="side" id="leftcol"><aside id="todaybox"></aside><aside id="badgesbox" class="panel"></aside></div>
+    <aside class="side" id="leaders">
+      <section class="panel">
+        <h2>Leaderboard</h2>
+        <p class="pulse" id="pulse" hidden></p>
+        <div class="seg" role="tablist" id="seg"><button role="tab" data-l="mine" aria-selected="true">My league</button><button role="tab" data-l="all" aria-selected="false">Everyone</button></div>
+        <p class="sub">Ranked by lotus points 🪷, then streak. Updates every 10 minutes.</p>
+        <div id="lb"><span class="ripple"></span></div>
+      </section>
+    </aside>
+  </div>
+</div>
+<div class="cta" id="cta" hidden></div>
+<nav class="tabs" id="tabs" role="tablist" hidden>
+  <button role="tab" data-t="pond" aria-selected="true"><svg viewBox="-40 -40 80 80" aria-hidden="true"><path d="M0 0L30 10A32 32 0 1 1 30 -10Z" fill="currentColor"/></svg>Pond</button>
+  <button role="tab" data-t="badges" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.5 7 22l5-3 5 3-1.5-8.5"/></svg>Frog &amp; badges</button>
+  <button role="tab" data-t="leaders" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Leaders</button>
+</nav>
+<dialog class="sheet" id="sheet" aria-labelledby="sh-t"><div class="grab" aria-hidden="true"></div><button class="x" id="sheet-x" aria-label="Close">×</button><div id="sheetbody"></div></dialog>
+
+<script src="app.js"></script>
+<script>
+let me, offset = 0, ticks = [];
+const DAYS = 30, START = () => Date.parse(me.start);
+const now = () => Date.now() - offset;              // server-corrected clock
+const unlockAt = d => START() + (d - 1) * 864e5;
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const phone = () => matchMedia('(max-width:899px)').matches;
+const dateIST = (t, opts) => new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', ...opts });
+const when = t => dateIST(t, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + dateIST(t, { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
+
+(async () => {
+  me = await api('/me');
+  if (me.status === 401) { document.body.classList.add('gated'); return showGate($('gate')); }
+  if (me.status !== 200) { $('gate').hidden = false; $('gate').innerHTML = `<div class="card gate">${frogSvg(80)}<h1 class="display">Hmm, the pond is foggy</h1><p>${esc(me.error || 'Something went wrong while loading your pond.')}</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
+  offset = Date.now() - me.now;
+  fillBar(me);
+  // the pond page shows stats in the bar instead of navigation links
+  const nav = document.querySelector('.bar nav');
+  nav.querySelectorAll('a').forEach(a => a.remove());
+  nav.insertAdjacentHTML('afterbegin', `<span class="chip hot" title="Day streak" aria-label="${me.streak} day streak">🔥 ${me.streak}</span><button class="chip" id="ptschip" title="Lotus points: see your frog and badges" aria-label="${me.points} lotus points, see your frog and badges">🪷 ${me.points}</button>`);
+  $('ptschip').onclick = () => phone() ? selectTab('badges') : $('badgesbox').scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' });
+  drawBadges();
+  $('app').hidden = false; $('tabs').hidden = false;
+  drawPond();
+  let w = innerWidth;
+  addEventListener('resize', debounce(() => { if (innerWidth !== w) { w = innerWidth; drawPond(); } }, 150)); // phones fire resize on scroll (URL bar), ignore those
+  drawToday();
+  setInterval(() => ticks.forEach(f => f()), 1000);
+  setupTabs();
+  loadBoard();
+  setInterval(() => document.visibilityState === 'visible' && loadBoard(), 120e3);
+  scrollToFocus();
+  if (!store.get('leap:welcome')) setTimeout(welcome, 700);
+})();
+
+// first visit: a short guided tour of the pond (once per device; the admin dashboard can replay it)
+function welcome() {
+  const first = me.user.name.split(/\s+/)[0], pre = me.today === 0, ph = phone();
+  selectTab('pond');
+  runTour([
+    { center: true, title: `Welcome to the pond, ${esc(first)}! 🐸`, body: 'LEAP v5 is 30 days of DSA: one lily pad, one problem, every day. Here’s a quick look around. It takes about 20 seconds.', primary: ['Show me around', null] },
+    pre ? { sel: '.bubble', title: 'The pond wakes up soon', body: `All 30 pads are underwater for now. The first one surfaces at <b>${esc(when(unlockAt(1)))}</b> IST, and one more comes up every morning after that.` }
+        : { sel: '.pad.today', title: 'Today’s pad', body: 'A new pad surfaces at 6:00 AM every day. Solve its problem to hop onto it and make a lotus bloom.' },
+    { sel: '[data-day="1"]', title: 'Tap any pad', body: pre ? 'It tells you what’s coming and exactly when it surfaces. Missed a day later on? Late solves still count toward your streak.' : 'Open its problem, or see when it surfaces. Late solves still count toward your streak.' },
+    { sel: '.rock', title: 'Warm up on the practice rock', body: 'It’s always open. Try it before Day 1 to learn how the editor, <b>Run</b> and <b>Submit</b> work.' },
+    { sel: () => document.querySelector('.bar nav'), title: 'Streak and lotus points', body: '🔥 counts the days you’ve solved in a row. 🪷 points grow with every solve, with extra for solving the same day, on your first try, or without hints.' },
+    { sel: ph ? '#tabs [data-t=badges]' : '#badgesbox', title: 'Level up your frog', body: 'Points take your frog from Tadpole to Pond Legend (it gets a new outfit at every level), and you collect badges along the way.' },
+    { sel: ph ? '#tabs [data-t=leaders]' : '#leaders', title: 'Race your league', body: 'The leaderboard puts you with frogs at your level, so beginners race beginners.' },
+    { sel: ph ? '#help' : '#help-d', title: 'Forget something?', body: 'This button explains what every pad means, when they surface and how points work. You can replay this tour from there too.' },
+    { center: true, lvl: 2, title: 'You’re all set!', body: pre ? 'Come back when the first pad surfaces. Until then, the practice pad is waiting for you.' : 'Today’s pad is waiting. Good luck, and have fun!',
+      primary: pre ? ['Try the practice pad →', () => location.href = '/day?n=0'] : ['Solve today’s problem →', () => location.href = '/day?n=' + me.today], secondary: 'Explore the pond' },
+  ], { key: 'leap:welcome', done: scrollToFocus });
+}
+
+function debounce(f, ms) { let t; return () => { clearTimeout(t); t = setTimeout(f, ms); }; }
+
+// ---------- the pond ----------
+const STEP = 104, TOP = 150, BOTTOM = 190; // bottom room keeps the practice rock clear of the floating button
+const padSize = d => d === DAYS ? 92 : d % 7 === 0 ? 80 : 70;
+function layout() {
+  const W = $('path').clientWidth || innerWidth, H = TOP + DAYS * STEP + BOTTOM;
+  const amp = Math.min(W * .27, 150);
+  // node 0 is the practice rock, 1..30 the days; a gentle snake that turns once a week
+  // the finish island is the biggest pad, so it gets a little extra water above Day 29
+  const pts = Array.from({ length: DAYS + 1 }, (_, i) => ({ x: W / 2 + amp * Math.sin(i * Math.PI / 3.5), y: H - BOTTOM - i * STEP - (i === DAYS ? 24 : 0) }));
+  return { W, H, pts };
+}
+const state = d => {
+  if (d > me.today) return 'locked';            // underwater always wins (matters when the admin previews an earlier day)
+  if (me.solved.includes(d)) return 'solved';
+  return d === me.today ? 'today' : 'open';
+};
+const solvedOpen = () => me.solved.filter(d => d <= me.today);
+const LOT = ['#E8452A', '#E6197F', '#1C4FAA', '#F5B51E', '#17B5AB'];
+const lotusSvg = (d, cls = 'lotus') => `<svg class="${cls}" viewBox="-20 -20 40 40" aria-hidden="true">${Array.from({ length: 6 }, (_, k) => `<ellipse rx="5" ry="11" cy="-8" transform="rotate(${k * 60})" fill="${LOT[d % 5]}" stroke="#14295A" stroke-width="2"/>`).join('')}<circle r="5" fill="#FFE17A" stroke="#14295A" stroke-width="2"/></svg>`;
+const lockSvg = '<svg viewBox="0 0 12 12"><rect x="2" y="5" width="8" height="6" rx="1.5" fill="#7FA59B"/><path d="M4 5V3.5a2 2 0 0 1 4 0V5" stroke="#7FA59B" stroke-width="1.8" fill="none"/></svg>';
+
+function drawPond() {
+  const box = $('path'), { W, H, pts } = layout();
+  box.style.height = H + 'px';
+  ticks = ticks.filter(f => !f.pond);
+  let route = `M${pts[0].x} ${pts[0].y}`;
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; route += `C${a.x} ${a.y - STEP / 2} ${b.x} ${b.y + STEP / 2} ${b.x} ${b.y}`; }
+  // last day this device saw open; newer ones rise out of the water (first visit: only today's pad rises)
+  const seen = +(store.get('leap:seen') ?? Math.max(0, me.today - 1));
+  // background: ink wave squiggles in open water only (seeded, so they don't jump around on redraw)
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  let waves = '';
+  for (let i = 0, n = 0; i < 200 && n < Math.round(H / 75); i++) {
+    const x = 12 + rnd() * (W - 72), y = 40 + rnd() * (H - 80);
+    if (pts.some(p => Math.abs(p.x - (x + 24)) < 76 && Math.abs(p.y - y) < 62)) continue;
+    waves += `<path class="wave" d="M${x.toFixed(1)} ${y.toFixed(1)}q8 -6 16 0t16 0t16 0"/>`; n++;
+  }
+  let html = `<svg class="route" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#DDEFE9"/><path d="M0 0V8" stroke="#A9CEC3" stroke-width="3"/></pattern></defs>
+    ${waves}<path class="trail" d="${route}"/></svg>`;
+  html += `<button class="rock" style="left:${pts[0].x}px;top:${pts[0].y}px" data-day="0" aria-label="Practice pad, always open">
+    <svg viewBox="-46 -34 92 68" aria-hidden="true"><path transform="translate(4 5)" d="M-40 6C-42-14-24-30 0-30S42-16 40 4 24 30 0 30-38 24-40 6z" fill="#14295A"/><path d="M-40 6C-42-14-24-30 0-30S42-16 40 4 24 30 0 30-38 24-40 6z" fill="#E7EDE9" stroke="#14295A" stroke-width="3"/><path d="M-22-12q10-8 22-6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+    <span class="lbl">Practice</span></button>`;
+  for (let d = 1; d <= DAYS; d++) {
+    const p = pts[d], st = state(d), island = d % 7 === 0, last = d === DAYS, s = padSize(d);
+    const rise = st !== 'locked' && d > seen;
+    const cls = ['pad', st === 'locked' ? 'locked' : 'open', st, (island || last) && 'island', rise && 'rise'].filter(Boolean).join(' ');
+    const title = me.days[d]?.title;
+    const label = `Day ${d}${title ? ': ' + title : ''}, ${st === 'locked' ? 'underwater, surfaces ' + when(unlockAt(d)) : st === 'solved' ? 'solved' : st === 'today' ? "today's problem" : 'open, not solved yet'}`;
+    const ribbon = [st === 'today' && 'Today', island && `Week ${d / 7}`, last && st !== 'today' && 'Finish'].filter(Boolean).join(' · ');
+    const rot = (d * 67) % 360, leaf = padPath(46);
+    html += `<button class="${cls}" style="left:${p.x}px;top:${p.y}px;--s:${s}px" data-day="${d}" aria-label="${esc(label)}">
+      ${island || last ? '<span class="sand"></span>' : ''}${st === 'today' ? '<span class="sun"></span>' : ''}
+      <svg viewBox="-50 -50 100 100" aria-hidden="true"><path class="shadow" d="${leaf}" transform="translate(5 6) rotate(${rot})"/>
+        <g transform="rotate(${rot})"><path class="leaf" d="${leaf}"/>${st !== 'locked' ? [-2.2, -1.1, .9, 2, 3].map(a => `<path class="vein" d="M${10 * Math.cos(a)} ${10 * Math.sin(a)}L${33 * Math.cos(a)} ${33 * Math.sin(a)}"/>`).join('') : ''}</g></svg>
+      <span class="num" aria-hidden="true">${d}</span>
+      ${st === 'solved' ? lotusSvg(d) : ''}
+      ${st === 'locked' ? `<span class="badge lock" aria-hidden="true">${lockSvg}</span>` : ''}
+      ${st === 'open' ? '<span class="badge warn" aria-hidden="true">!</span>' : ''}
+      ${last ? `<svg class="flag" viewBox="0 0 40 60" aria-hidden="true"><path d="M5 58V5" stroke="#14295A" stroke-width="4.5" stroke-linecap="round"/><path d="M7 5h28l-7 11 7 11H7z" fill="#E8452A" stroke="#14295A" stroke-width="3" stroke-linejoin="round"/></svg>` : ''}
+      ${ribbon ? `<span class="ribbon" aria-hidden="true">${ribbon}</span>` : ''}
+    </button>`;
+    if (rise) html += `<span class="splash" style="left:${p.x}px;top:${p.y}px" aria-hidden="true"></span>`;
+  }
+  // the frog sits on the rim of the furthest solved pad, or on the practice rock
+  const far = Math.max(0, ...solvedOpen()), f = pts[far], fs = far ? padSize(far) : 0, frogPx = Math.round(Math.min(58, Math.max(48, W * .13)));
+  html += `<div class="frog" data-on="${far}" style="left:${f.x - fs * .32}px;top:${f.y - fs * .26}px" aria-hidden="true">${frogSvg(frogPx, me.level.n)}</div>`;
+  // countdown bubble beside the next pad to surface
+  const next = me.today + 1;
+  if (next <= DAYS) {
+    html += `<div class="bubble" id="bubble" role="timer" aria-live="off"><small>Day ${next} surfaces in</small><b id="bubble-cd">&nbsp;</b>${me.today === 0 ? `<small>${esc(when(unlockAt(1)))}</small>` : ''}</div>`;
+    const tick = () => { const ms = unlockAt(next) - now(); if (ms <= 0) return location.reload(); const el = $('bubble-cd'); if (el) el.textContent = countdown(ms); };
+    tick.pond = true; ticks.push(tick);
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('[data-day]').forEach(b => b.onclick = () => openSheet(+b.dataset.day));
+  if (next <= DAYS) { ticks.find(t => t.pond)(); placeBubble(box, pts[next], padSize(next)); }
+  if (me.today > seen) store.set('leap:seen', me.today);
+}
+
+// put the bubble next to its pad where it covers nothing (pads, rings, frog, rock), and aim its tail at the pad
+function placeBubble(box, p, s) {
+  const b = $('bubble'), bw = b.offsetWidth, bh = b.offsetHeight, W = box.clientWidth, base = box.getBoundingClientRect();
+  const rect = e => { const r = e.getBoundingClientRect(); return { l: r.left - base.left - 6, t: r.top - base.top - 6, r: r.right - base.left + 6, b: r.bottom - base.top + 6 }; };
+  const blockers = [...box.querySelectorAll('.pad, .rock, .frog, .pad .sand, .pad .sun, .pad .ribbon, .pad .flag, .pad .lotus')].map(rect);
+  const gap = s / 2 + 22, cands = [];
+  for (const dy of [-bh / 2, -bh * .8, -bh * .2, -bh - 6, 6]) { cands.push({ side: 'right', x: p.x + gap, y: p.y + dy }); cands.push({ side: 'left', x: p.x - gap - bw, y: p.y + dy }); }
+  const area = c => { if (c.x < 8 || c.x + bw > W - 8) return Infinity; let a = 0; for (const k of blockers) { const w = Math.min(c.x + bw, k.r) - Math.max(c.x, k.l), h = Math.min(c.y + bh, k.b) - Math.max(c.y, k.t); if (w > 0 && h > 0) a += w * h; } return a; };
+  let best = cands[0], bestA = Infinity;
+  for (const c of cands) { const a = area(c); if (a < bestA) { best = c; bestA = a; } if (a === 0) break; }
+  if (bestA === Infinity) best = { side: p.x > W / 2 ? 'left' : 'right', x: Math.min(Math.max(8, p.x - bw / 2), W - bw - 8), y: p.y - s / 2 - bh - 26 };
+  Object.assign(b.style, { left: best.x + 'px', top: best.y + 'px' });
+  b.dataset.side = best.side;
+  b.style.setProperty('--ty', Math.min(Math.max(p.y - best.y, 16), bh - 16) + 'px');
+  b.classList.add('placed');
+}
+
+function scrollToFocus() {
+  if (phone() && document.body.dataset.tab && document.body.dataset.tab !== 'pond') return;
+  // centre today's pad (before Day 1: the rock and Pad 1 together) in the part of the screen you can actually see
+  const pick = d => $('path').querySelector(`[data-day="${d}"]`);
+  const els = me.today ? [pick(Math.min(me.today, DAYS))] : [pick(0), pick(1)];
+  if (els.some(e => !e)) return;
+  const rs = els.map(e => e.getBoundingClientRect()), mid = (Math.min(...rs.map(r => r.top)) + Math.max(...rs.map(r => r.bottom))) / 2;
+  const top = document.querySelector('.bar').getBoundingClientRect().bottom;
+  const bottoms = [$('cta'), $('tabs')].filter(e => e && !e.hidden && getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect().top);
+  const bottom = Math.min(innerHeight, ...bottoms);
+  scrollTo({ top: Math.max(0, scrollY + mid - (top + bottom) / 2), behavior: 'instant' });
+}
+
+// ---------- pad sheet ----------
+function openSheet(d) {
+  const sh = $('sheet'), body = $('sheetbody'), info = me.days[d];
+  ticks = ticks.filter(f => !f.sheet);
+  if (d === 0) {
+    body.innerHTML = `<div class="k">Practice pad · always open</div><h2 id="sh-t">${esc(info?.title || 'Hello, Pond')}</h2>
+      <p>It doesn’t count toward your streak or points. Use it to learn the editor: write code, press <b>Run</b>, then <b>Submit</b>.${me.practice ? ' You’ve already solved it. 🎉' : ''}</p>
+      <div class="row"><a class="btn" href="/day?n=0">${me.practice ? 'Open it again' : 'Try it →'}</a></div>`;
+  } else if (state(d) === 'locked') {
+    body.innerHTML = `<div class="k">Day ${d}${d % 7 === 0 ? ` · Week ${d / 7} island` : ''}</div><h2 id="sh-t">Still underwater</h2>
+      <p>This pad surfaces on <b>${esc(when(unlockAt(d)))}</b> IST.</p>
+      <div class="cd" id="sheet-cd" role="timer"></div>
+      <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="$('sheet').close()">Got it</button></div>`;
+    const tick = () => { const el = $('sheet-cd'); if (el) el.textContent = 'in ' + countdown(unlockAt(d) - now()); };
+    tick.sheet = true; ticks.push(tick); tick();
+  } else {
+    const st = state(d);
+    const msg = { solved: 'Solved. Your lotus is blooming here. 🪷', today: `Today’s problem, surfaced at ${esc(dateIST(unlockAt(d), { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase())}. Solve it to hop onto this pad.`, open: 'Not solved yet. Late solves still count toward your streak, so go for it.' }[st];
+    body.innerHTML = `<div class="k">Day ${d}${d % 7 === 0 ? ` · Week ${d / 7} island` : ''}${d === DAYS ? ' · the finish' : ''}</div>
+      <h2 id="sh-t">${esc(info?.title || 'Day ' + d)}</h2>
+      <div class="tags">${info ? `<span class="diff ${esc(info.difficulty)}">${esc(info.difficulty)}</span>` : ''}${st === 'solved' ? '<span class="v AC">Solved</span>' : ''}</div>
+      <p>${msg}</p>
+      <div class="row"><a class="btn ${st === 'solved' ? 'ghost' : ''}" href="/day?n=${d}">${st === 'solved' ? 'Open problem' : 'Solve Day ' + d + ' →'}</a></div>`;
+  }
+  sh.showModal();
+}
+$('sheet').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); }); // tap outside closes
+$('sheet-x').onclick = () => $('sheet').close();
+
+// ---------- "How the pond works": legend, timing, points ----------
+const miniPad = st => {
+  const fill = { solved: '#3F9A4A', today: '#8BD346', open: '#8BD346', locked: 'url(#hatch-mini)' }[st], stroke = st === 'locked' ? '#7FA59B' : '#14295A';
+  return `<svg width="44" height="44" viewBox="-30 -30 60 60" aria-hidden="true">${st === 'locked' ? '<defs><pattern id="hatch-mini" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#DDEFE9"/><path d="M0 0V6" stroke="#A9CEC3" stroke-width="2.4"/></pattern></defs>' : ''}
+    ${st === 'today' ? '<circle r="28" fill="#F5B51E" stroke="#14295A" stroke-width="2.5"/>' : ''}<path d="${padPath(20)}" transform="translate(3 3) rotate(20)" fill="${st === 'locked' ? '#A9CEC3' : '#14295A'}"/><path d="${padPath(20)}" transform="rotate(20)" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+    ${st === 'solved' ? '<g transform="translate(11 -12) scale(.5)">' + Array.from({ length: 6 }, (_, k) => `<ellipse rx="5" ry="11" cy="-8" transform="rotate(${k * 60})" fill="#E6197F" stroke="#14295A" stroke-width="2"/>`).join('') + '<circle r="5" fill="#FFE17A" stroke="#14295A" stroke-width="2"/></g>' : ''}
+    ${st === 'open' ? '<circle cx="-16" cy="-16" r="8" fill="#F5B51E" stroke="#14295A" stroke-width="2.2"/><text x="-16" y="-12.5" text-anchor="middle" font-size="11" font-weight="700" fill="#14295A">!</text>' : ''}</svg>`;
+};
+const legendHtml = () => `<ul class="legend">
+  <li>${miniPad('today')}<div><b>Today’s pad</b><span>Surfaced at 6:00 AM IST today.</span></div></li>
+  <li>${miniPad('solved')}<div><b>Solved</b><span>You hopped on, and a lotus bloomed.</span></div></li>
+  <li>${miniPad('open')}<div><b>Not solved yet</b><span>Still open. Late solves count toward your streak.</span></div></li>
+  <li>${miniPad('locked')}<div><b>Underwater</b><span>Surfaces at 6:00 AM IST on its day.</span></div></li></ul>`;
+function openHelp() {
+  ticks = ticks.filter(f => !f.sheet);
+  $('sheetbody').innerHTML = `<div class="k">LEAP v5</div><h2 id="sh-t">How the pond works</h2>${legendHtml()}
+    <div class="rules"><p><b>One pad a day.</b> Day 1 surfaces ${esc(when(unlockAt(1)))} IST, then one more every morning at 6:00 AM, up to Day 30.</p>
+      <p><b>🔥 Streak:</b> the days you’ve solved in a row. Solving a missed day later fills the gap back in.</p>
+      <p><b>🪷 Lotus points</b> for every day you solve:</p>
+      <div class="pts"><span>Solve it</span><span>+100</span><span>Solve it on the same day</span><span>+20</span><span>Accepted on your first try</span><span>+20</span><span>No hints used</span><span>+30</span><span>Read the day’s lesson</span><span>+5</span></div></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="replay">Replay tour</button><button class="btn" onclick="$('sheet').close()">Got it</button></div>`;
+  $('replay').onclick = () => { $('sheet').close(); welcome(); };
+  $('sheet').showModal();
+}
+
+// ---------- today: desktop card, phone floating button ----------
+function drawToday() {
+  const t = me.today, info = me.days[t], done = me.solved.includes(t);
+  const missed = Array.from({ length: Math.max(0, t - 1) }, (_, i) => i + 1).filter(d => !me.solved.includes(d));
+  const next = t < DAYS ? t + 1 : null;
+  $('todaybox').innerHTML = `<section class="panel">
+    ${t ? `<h2>Today: Day ${t}</h2>${info ? `<div class="today-t">${esc(info.title)} <span class="diff ${esc(info.difficulty)}">${esc(info.difficulty)}</span></div>` : ''}
+      <p class="sub">${done ? 'Solved. See you on the next pad.' : 'Solve it to land on today’s pad.'}</p>
+      <a class="btn ${done ? 'ghost' : ''}" href="/day?n=${t}">${done ? 'Open Day ' + t : 'Solve Day ' + t + ' →'}</a>
+      ${missed.length ? `<div class="miss"><span>Not solved yet:</span>${missed.slice(0, 6).map(d => `<a href="/day?n=${d}">Day ${d}</a>`).join('')}${missed.length > 6 ? `<span>+${missed.length - 6} more</span>` : ''}</div>` : ''}`
+    : `<h2>The pond is asleep</h2><p class="sub">Day 1 surfaces <b>${esc(when(unlockAt(1)))}</b> IST. Warm up on the practice rock until then.</p><a class="btn" href="/day?n=0">Try the practice pad</a>`}
+    ${next ? `<p class="cd-line">Day ${next} surfaces in <b id="today-cd"></b></p>` : ''}
+    <p class="linkrow"><button class="linkbtn" id="help-d">How the pond works →</button></p>
+  </section>`;
+  $('help-d').onclick = openHelp;
+  if (next) { const tick = () => { const el = $('today-cd'); if (el) el.textContent = countdown(unlockAt(next) - now()); }; ticks.push(tick); tick(); }
+  // phones: one obvious next step, plus help
+  const cta = $('cta');
+  cta.hidden = false;
+  cta.innerHTML = t && !done ? `<a class="btn" href="/day?n=${t}">Solve today: Day ${t} →</a>`
+    : !t ? `<a class="btn ghost" href="/day?n=0">Try the practice pad →</a>`
+    : `<a class="btn ghost" href="/day?n=${t}">✓ Day ${t} solved · open it</a>`;
+  cta.insertAdjacentHTML('beforeend', '<button class="btn ghost help" id="help" aria-label="How the pond works" title="How the pond works">?</button>');
+  $('help').onclick = openHelp;
+}
+
+// ---------- tabs (phones) ----------
+function selectTab(t) {
+  document.body.dataset.tab = t;
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.t === t));
+  if (t === 'pond') { drawPond(); scrollToFocus(); } else scrollTo({ top: 0, behavior: 'instant' });
+}
+function setupTabs() {
+  document.body.dataset.tab = 'pond';
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => selectTab(b.dataset.t));
+}
+
+// ---------- leaderboard ----------
+// leagues follow the level picked at registration, so beginners race beginners
+const LEAGUES = { beginner: 'Beginners', intermediate: 'Solved a few', advanced: 'Regulars' };
+let boardData = null, view = 'mine';
+async function loadBoard() {
+  const b = await api('/leaderboard');
+  if (b.status !== 200) { if (!boardData) $('lb').innerHTML = '<p class="empty">The leaderboard couldn’t load. It will try again in a moment.</p>'; return; }
+  boardData = b;
+  const pulse = $('pulse');
+  if (b.today && b.pulse) { pulse.hidden = false; pulse.textContent = `🐸 ${b.pulse} frog${b.pulse === 1 ? '' : 's'} solved Day ${b.today} so far${me.solved.includes(b.today) ? ', and you’re one of them' : ''}`; }
+  else pulse.hidden = true;
+  drawBoard();
+}
+function drawBoard() {
+  const b = boardData; if (!b) return;
+  $('seg').querySelector('[data-l=mine]').textContent = (LEAGUES[me.user.league] || 'My') + ' league';
+  const rows = view === 'mine' ? b.rows.filter(r => r.league === me.user.league).map((r, i) => ({ ...r, rank: i + 1 })) : b.rows;
+  if (!rows.length) { $('lb').innerHTML = `<p class="empty">${view === 'mine' ? 'No one in your league has solved a problem yet.' : 'No one has solved a problem yet.'} Be the first frog on the board. 🐸</p>`; return; }
+  const mine = rows.find(r => r.id === me.user.id);
+  const top = rows.slice(0, 100);
+  if (mine && mine.rank > 100) top.push(mine);
+  $('lb').innerHTML = `<table><thead><tr><th>#</th><th>Name</th><th class="n" title="Lotus points">🪷</th><th class="n" title="Day streak">🔥</th></tr></thead><tbody>
+    ${top.map(r => `<tr class="${r.id === me.user.id ? 'mine' : ''}"><td class="rank">${r.rank}</td><td class="who">${esc(r.name)}${r.id === me.user.id ? ' (you)' : ''}<small>${esc(r.year)} · ${esc(r.branch)} · ${esc(r.level)}</small></td><td class="n">${r.points}</td><td class="n">${r.streak}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+document.querySelectorAll('#seg button').forEach(btn => btn.onclick = () => {
+  view = btn.dataset.l;
+  document.querySelectorAll('#seg button').forEach(x => x.setAttribute('aria-selected', x === btn));
+  drawBoard();
+});
+
+function drawBadges() {
+  const got = new Set(me.badges);
+  $('badgesbox').innerHTML = `<h2>Your frog</h2>${levelCard(me)}
+    <p class="sub">Your frog gets a new look at every level. Earn 🪷 by solving: +100 a day, more for solving the same day, on your first try or without hints.</p>
+    <h2 style="margin-top:16px">Badges <span class="count">${got.size}/${BADGES.length}</span></h2>
+    <div class="badges">${BADGES.map(([id, e, name, desc]) => `<div class="badge ${got.has(id) ? '' : 'off'}" title="${esc(desc)}"><span class="e" aria-hidden="true">${e}</span><b>${esc(name)}</b><small>${got.has(id) ? 'Earned!' : esc(desc)}</small></div>`).join('')}</div>`;
+}
+</script>
+</body>
+</html>

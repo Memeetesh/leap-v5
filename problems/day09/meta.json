@@ -1,0 +1,3 @@
+{"title": "Choir Line-up", "difficulty": "Easy", "time_limit": 1, "memory_mb": 256,
+ "samples": ["5\nribbit 7\ncroak 9\nlily 7\nbubbles 3\nhop 9\n"],
+ "tests": ["small", "small", "same_height", "large", "large_names"]}

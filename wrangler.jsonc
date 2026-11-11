@@ -1,11 +1,27 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "leap-c4c",
+  "main": "src/worker.js",
   "compatibility_date": "2026-11-04",
   "observability": {
     "enabled": true
   },
   "assets": {
     "directory": "public"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "leap-db", "database_id": "03b87902-4c1f-42bd-b4b3-df78efe7443b" }
+  ],
+  "kv_namespaces": [
+    { "binding": "PROBLEMS", "id": "3ba0ee74446d4fe294141a172cbf7b78" }
+  ],
+  "vars": {
+    // Day 1 unlocks 15 Nov 2026, 6:00 AM IST; day N unlocks N-1 days later
+    "START": "2026-11-15T00:30:00Z",
+    "GOOGLE_CLIENT_ID": "462994089015-28hidkmv3766l9u48rahub11g12invea.apps.googleusercontent.com",
+    "JUDGE_URL": "https://54-253-85-194.sslip.io",
+    "ADMIN_USER": "admin",
+    "SHEET_URL": "https://script.google.com/macros/s/AKfycbzBXi9MW46Pt5xpQGa6T-MGnrLAjjCFobR5PaEMyzrmND9kOnpQdGpNnTAq63Y4-sC3/exec"
   }
+  // secrets (wrangler secret put): JUDGE_TOKEN, SESSION_SECRET, ADMIN_KEY, ADMIN_PASSWORD
 }

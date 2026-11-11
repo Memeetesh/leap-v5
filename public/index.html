@@ -42,6 +42,7 @@ a{color:inherit}
 .top img.college{height:64px;width:64px;border-radius:50%;box-shadow:0 0 0 2.5px var(--ink),3px 3px 0 2.5px var(--ink)}
 .li{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;text-decoration:none;padding:9px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s}
 .li svg{width:16px;height:16px}
+.li.signin{background:var(--sun)}
 .socials{display:flex;gap:10px}
 .flinks{display:flex;gap:22px}
 
@@ -89,6 +90,7 @@ input:user-invalid{border-color:var(--red)}
 .chips input:focus-visible + span{outline:3px solid var(--blue);outline-offset:2px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px}
 .err{grid-column:1/-1;color:var(--red);font-weight:600;font-size:15px}
+.assure{grid-column:1/-1;text-align:center;font-size:14px;font-weight:600;color:var(--pad-dark);background:#EAF6EC;border-radius:10px;padding:8px 10px}
 .err:empty{display:none}
 .go{grid-column:1/-1;font:inherit;font-weight:700;font-size:18px;color:var(--ink);background:var(--sun);border:2.5px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:14px;cursor:pointer;display:flex;justify-content:center;align-items:center;text-decoration:none;transition:transform .12s,box-shadow .12s}
 @media (hover:hover){
@@ -150,6 +152,8 @@ footer a{color:#fff;font-weight:600}
   .logos{gap:10px}
   .logos i{height:28px}
   .li span{display:none}
+  .socials .li:not(.signin){display:none} /* Instagram and LinkedIn are in the footer; the top bar keeps Sign in */
+  .li.signin span{display:inline}
   .panel{padding:22px 18px;box-shadow:6px 6px 0 var(--ink);border-radius:20px}
   form{grid-template-columns:1fr}
   .intro h1{text-shadow:5px 5px 0 var(--sun)}
@@ -195,6 +199,9 @@ footer a{color:#fff;font-weight:600}
     <header class="top">
       <div class="logos"><a href="https://www.linkedin.com/company/72491641/" target="_blank" rel="noopener"><img src="logo.png" alt="Code for Community"></a><i></i><img class="college" src="cgitr.webp" alt="CGITR" width="64" height="64"></div>
       <div class="socials">
+      <a class="li signin" href="/pond" aria-label="Sign in to your pond">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+        <span>Sign in</span></a>
       <a class="li" href="https://www.instagram.com/codeforcommunity/" target="_blank" rel="noopener" aria-label="Code for Community on Instagram">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor" stroke="none"/></svg>
         <span>Instagram</span></a>
@@ -221,42 +228,46 @@ footer a{color:#fff;font-weight:600}
         <div class="lane" aria-hidden="true"><b id="lane-n">Pad 0</b></div>
         <form id="form" novalidate>
           <div class="f full"><label for="name">Full name</label><input id="name" name="name" required autocomplete="name" placeholder="Your name"></div>
-          <div class="f full"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+          <div class="f full"><label for="email">Gmail address</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@gmail.com" aria-describedby="email-hint">
+            <p class="hint" id="email-hint">Use a Google account (Gmail or college Google mail). You'll sign in with it to solve the daily problems.</p></div>
           <div class="f"><label for="phone">WhatsApp number</label><input id="phone" name="phone" type="tel" required inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10 digits"></div>
           <div class="f"><label for="roll">Roll number</label><input id="roll" name="roll" required autocomplete="off" autocapitalize="characters" placeholder="23CS045"></div>
           <div class="f"><label for="year">Year</label>
             <select id="year" name="year" required><option value="" disabled selected>Choose</option><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option></select></div>
           <div class="f"><label for="branch">Branch</label><input id="branch" name="branch" required autocapitalize="characters" placeholder="CSE, IT, ECE"></div>
-          <div class="f full"><div class="lbl-row"><label for="hackerrank">HackerRank username</label><a class="mini" href="https://www.hackerrank.com/auth/signup" target="_blank" rel="noopener">Create a free account</a></div>
-            <input id="hackerrank" name="hackerrank" required autocomplete="off" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9_.\-]{2,50}" maxlength="50" placeholder="Your HackerRank username" aria-describedby="hr-hint">
-            <p class="hint" id="hr-hint">The daily problems are on HackerRank. No account yet? Create one with the link above, then come back and enter your username here.</p></div>
           <div class="f full"><span class="legend" id="lang-l">Language you'll solve in</span>
             <div class="chips" role="radiogroup" aria-labelledby="lang-l">
               <label><input type="radio" name="lang" value="C++" required><span>C++</span></label>
               <label><input type="radio" name="lang" value="Java"><span>Java</span></label>
               <label><input type="radio" name="lang" value="Python"><span>Python</span></label>
               <label><input type="radio" name="lang" value="Other"><span>Other</span></label>
+              <label><input type="radio" name="lang" value="Not sure yet"><span>Not sure yet</span></label>
             </div></div>
           <div class="f full"><span class="legend" id="lvl-l">Where you are with DSA</span>
             <div class="chips" role="radiogroup" aria-labelledby="lvl-l">
-              <label><input type="radio" name="level" value="Beginner" required><span>Just starting</span></label>
-              <label><input type="radio" name="level" value="Intermediate"><span>Solved a few</span></label>
+              <label><input type="radio" name="level" value="New" required><span>Never coded before</span></label>
+              <label><input type="radio" name="level" value="Beginner"><span>Know a language, new to DSA</span></label>
+              <label><input type="radio" name="level" value="Intermediate"><span>Solved a few problems</span></label>
               <label><input type="radio" name="level" value="Advanced"><span>Solve regularly</span></label>
             </div></div>
           <div class="f full"><label for="handle">LeetCode or Codeforces profile <span class="opt">(optional)</span></label><input id="handle" name="handle" inputmode="url" autocapitalize="off" placeholder="leetcode.com/u/yourname"></div>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <p class="err" id="err" role="alert"></p>
+          <p class="assure">No experience needed · Free · Late solves still count · Solve right on your phone</p>
           <button class="go" id="go" type="submit">Register for LEAP v5</button>
         </form>
 
         <div class="done" id="done" aria-live="polite">
           <h2 id="done-h">You're registered</h2>
           <p id="done-p">The frog made it to pad 30. Here's your LEAP v5 pass.</p>
+
           <img id="pass" alt="Your LEAP v5 pass">
           <div class="row">
             <a class="go" id="dl" download="LEAPv5-pass.png">Download pass</a>
             <a class="go ghost" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a>
           </div>
+          <a class="go" href="/pond" style="margin-top:12px;background:var(--pad);color:#fff">Enter the pond →</a>
+          <p class="hint" style="margin-top:8px">Sign in with this same Google account. Warm up on the practice pad before Day 1.</p>
         </div>
       </section>
     </main>
@@ -271,7 +282,7 @@ footer a{color:#fff;font-weight:600}
     <li><svg viewBox="-34 -34 68 68" aria-hidden="true"><use href="#padIcon"/><text class="padnum" style="font-size:20px">1</text></svg>
       <div><h3>Register here</h3><p>We'll add you to the LEAP v5 WhatsApp group before 15 November.</p></div></li>
     <li><svg viewBox="-34 -34 68 68" aria-hidden="true"><use href="#padIcon"/><text class="padnum" style="font-size:20px">2</text></svg>
-      <div><h3>Solve the day's problem</h3><p>A new problem goes up every morning. They start easy and get harder each week.</p></div></li>
+      <div><h3>Solve the day's problem</h3><p>A new problem goes up here at 6:00 AM every day. Write your code right on the site and submit. They start easy and get harder each week.</p></div></li>
     <li><svg viewBox="-34 -34 68 68" aria-hidden="true"><use href="#padIcon"/><text class="padnum" style="font-size:20px">3</text></svg>
       <div><h3>Reach pad 30</h3><p>Submit every day to keep your streak. The longest streaks get a shout-out from the club.</p></div></li>
   </ol>
@@ -282,10 +293,11 @@ footer a{color:#fff;font-weight:600}
   <div class="qa">
     <div>
       <details><summary>I've never done DSA. Can I join?</summary><p>Yes. The first week is built for beginners, and people in the group help each other when someone is stuck.</p></details>
-      <details><summary>Which language should I use?</summary><p>Whichever you're most comfortable with. C++, Java and Python are the most common.</p></details>
+      <details><summary>Which language should I use?</summary><p>Whichever you're most comfortable with. The site supports C++, Java, Python, C and JavaScript.</p></details>
+      <details><summary>Where do I solve the problems?</summary><p>Right here. Sign in with the Google account you registered with, open the day's problem, write your code in the editor and press Submit. Your answer is checked instantly.</p></details>
     </div>
     <div>
-      <details><summary>What if I miss a day?</summary><p>Solve it the next day and keep going. Finishing matters more than a perfect streak.</p></details>
+      <details><summary>What if I miss a day?</summary><p>Solve it later and it still counts: your streak fills back in. Finishing matters more than a perfect streak.</p></details>
       <details><summary>Does it cost anything?</summary><p>No. LEAP v5 is free for everyone.</p></details>
     </div>
   </div>
@@ -297,8 +309,9 @@ footer a{color:#fff;font-weight:600}
 </div></footer>
 
 <script>
+if (/(?:^|;\s*)in=1/.test(document.cookie) && !location.hash && !location.search) location.replace('/pond');
 // ===== CONFIG =====
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzBXi9MW46Pt5xpQGa6T-MGnrLAjjCFobR5PaEMyzrmND9kOnpQdGpNnTAq63Y4-sC3/exec';                               // Apps Script web app URL (empty = demo mode, nothing saved)
+const SCRIPT_URL = '/api/register'; // the site's API (it mirrors each row to the Google Sheet). Empty = demo mode, nothing saved
 const START = new Date('2026-11-15T00:00:00+05:30'); // Day 1
 // ==================
 
@@ -311,6 +324,11 @@ const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS,
 // days to go
 const days = Math.ceil((START - Date.now()) / 864e5);
 $('togo').textContent = days > 1 ? `${days} days to go` : days === 1 ? 'Starts tomorrow' : 'LEAP v5 is live';
+if (days < 1) $('togo').outerHTML = `<a id="togo" href="/pond" style="display:inline-flex;align-items:center;background:var(--sun);border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;text-decoration:none">Today's problem →</a>`;
+// arriving from the sign-in page with an unregistered Google account: prefill it
+const qp = new URLSearchParams(location.search);
+if (qp.get('email')) $('form').elements.email.value = qp.get('email');
+if (qp.get('name')) $('form').elements.name.value = qp.get('name');
 
 // lily pad: a circle with a notch cut out
 function padPath(r){
@@ -411,11 +429,7 @@ function hop(){
 
 // form progress moves the frog; pad 30 is saved for a successful registration
 const form = $('form');
-const required = ['name','email','phone','roll','year','branch','hackerrank','lang','level'];
-// accept a pasted profile link or @handle and keep just the username
-const hrField = form.elements.hackerrank;
-const cleanHR = v => v.trim().replace(/^https?:\/\//i, '').replace(/^(www\.)?hackerrank\.com\/(profile\/)?/i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
-hrField.addEventListener('change', () => { hrField.value = cleanHR(hrField.value); progress(); });
+const required = ['name','email','phone','roll','year','branch','lang','level'];
 function progress(){
   const n = required.filter(k => { const f = form.elements[k]; return f instanceof RadioNodeList ? f.value : f.value.trim() && f.checkValidity(); }).length;
   target = Math.round(n / required.length * 29);
@@ -432,20 +446,18 @@ form.addEventListener('submit', async e => {
     $('err').textContent =
       bad.name === 'phone' ? 'Enter your 10-digit WhatsApp number.' :
       bad.name === 'email' ? 'Enter a valid email address.' :
-      bad.name === 'hackerrank' ? 'Enter your HackerRank username (letters, numbers, _ . -). No account? Use "Create a free account".' :
       bad.name === 'lang'  ? 'Choose the language you’ll solve in.' :
       bad.name === 'level' ? 'Choose where you are with DSA.' :
       'Fill in every field to register.';
     bad.focus(); return;
   }
   const data = Object.fromEntries(new FormData(form));
-  data.name = data.name.trim(); data.email = data.email.trim().toLowerCase(); data.hackerrank = cleanHR(data.hackerrank);
+  data.name = data.name.trim(); data.email = data.email.trim().toLowerCase();
   $('go').disabled = true; $('go').textContent = 'Registering…';
   try {
     let res;
     if (SCRIPT_URL){
-      // plain-text body keeps this a "simple" request, so Apps Script needs no CORS preflight
-      res = await (await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify(data)})).json();
+      res = await (await fetch(SCRIPT_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(data)})).json();
       if (!res.ok) throw new Error(res.error || 'rejected');
     } else {
       res = {ok:true, id: 1 + Math.floor(Math.random()*150)}; // demo mode
@@ -463,6 +475,7 @@ async function showPass(d, res){
   const id = 'LEAP-' + String(res.id).padStart(3, '0');
   $('done-h').textContent = `You're registered, ${d.name.split(/\s+/)[0]}`;
   if (res.duplicate) $('done-p').textContent = 'You had already registered with this email, so here is your pass again.';
+  else if (d.lang === 'Not sure yet') $('done-p').textContent = "Here's your LEAP v5 pass. Not sure which language? Start with Python. It's the easiest to learn, and we'll help you in the group.";
   const url = await drawPass(d, id);
   $('pass').src = url; $('dl').href = url; $('dl').download = 'LEAPv5-' + id.slice(5) + '.png';
   const msg = `I just registered for LEAP v5, a 30-day DSA challenge by Code for Community. Take a Leap! I'm ${id}. Register here: ${location.href.split('#')[0]}`;
@@ -478,7 +491,7 @@ async function showPass(d, res){
 }
 
 // ---- shareable pass, 1080x1350 (Instagram portrait) ----
-const LEVEL = {Beginner:'Just starting', Intermediate:'Solved a few', Advanced:'Solves regularly'};
+const LEVEL = {New:'Never coded', Beginner:'New to DSA', Intermediate:'Solved a few', Advanced:'Solves regularly'};
 function loadImg(src){ const i = new Image(); i.src = src; return i.decode().then(() => i, () => null); }
 async function drawPass(d, id){
   await Promise.all(["100px 'Bagel Fat One'", "700 40px 'Familjen Grotesk'", "600 40px 'Familjen Grotesk'", "500 40px 'Familjen Grotesk'"].map(f => document.fonts.load(f)));
