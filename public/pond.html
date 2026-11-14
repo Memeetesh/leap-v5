@@ -89,15 +89,6 @@ button.chip{cursor:pointer}
 .cta .btn{flex:1;min-width:0;font-size:16px;min-height:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-align:center;line-height:26px}
 .cta .help{flex:none;width:52px;padding:0;font-size:20px}
 
-/* bottom tabs */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:2.5px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
-.tabs a{text-decoration:none}
-.tabs button,.tabs a{font:inherit;font-weight:700;font-size:13.5px;background:none;border:0;color:var(--ink-soft);min-height:58px;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
-.tabs button svg,.tabs a svg{width:22px;height:22px}
-.tabs button[aria-selected=true]{color:var(--ink)}
-.tabs button[aria-selected=true] svg{color:var(--pad)}
-.tabs button[aria-selected=true]::before{content:'';position:absolute;top:-2.5px;left:28%;right:28%;height:4px;border-radius:0 0 4px 4px;background:var(--pad)}
-
 /* phone tabs: Pond shows the path, the other two show a panel */
 .side{display:none}
 @media (max-width:899px){
@@ -259,9 +250,11 @@ const when = t => dateIST(t, { weekday: 'short', day: 'numeric', month: 'short' 
   drawToday();
   setInterval(() => ticks.forEach(f => f()), 1000);
   setupTabs();
+  const want = { '#frog': 'badges', '#leaders': 'leaders' }[location.hash]; // links from the videos page's tab bar
+  if (want) { history.replaceState(null, '', '/pond'); if (phone()) selectTab(want); else $(want === 'badges' ? 'badgesbox' : 'leaders').scrollIntoView({ block: 'start' }); }
   loadBoard();
   setInterval(() => document.visibilityState === 'visible' && loadBoard(), 120e3);
-  scrollToFocus();
+  if (!want) scrollToFocus();
   if (!store.get('leap:welcome')) setTimeout(welcome, 700);
 })();
 

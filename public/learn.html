@@ -40,6 +40,7 @@ ol.steps{list-style:none;display:grid;gap:18px}
 .more .step{grid-template-columns:minmax(0,1fr)}.more .num{display:none}
 @media (min-width:760px){.step .vcard{grid-template-columns:208px minmax(0,1fr);max-width:640px}.more .vcard{grid-template-columns:150px minmax(0,1fr)}}
 @media (min-width:760px){.more{grid-template-columns:1fr 1fr}}
+@media (max-width:899px){body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}}
 @media (max-width:540px){.learn{padding-top:18px}.learn h1{font-size:1.9rem}.prefs{padding:12px}.seg button{padding:8px 11px;font-size:14px}}
 </style>
 </head>
@@ -47,6 +48,12 @@ ol.steps{list-style:none;display:grid;gap:18px}
 <header class="bar"><div class="wrap"><a class="brand" href="/"><img src="logo.png" alt="Code for Community"><b>LEAP v5</b></a><nav></nav></div></header>
 <div id="gate" class="wrap" hidden></div>
 <main class="wrap learn" id="app" hidden></main>
+<nav class="tabs" id="tabs" aria-label="Sections" hidden>
+  <a href="/pond"><svg viewBox="-40 -40 80 80" aria-hidden="true"><path d="M0 0L30 10A32 32 0 1 1 30 -10Z" fill="currentColor"/></svg>Pond</a>
+  <a href="/pond#frog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.5 7 22l5-3 5 3-1.5-8.5"/></svg>My frog</a>
+  <a href="/pond#leaders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Leaders</a>
+  <a href="/learn" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>Videos</a>
+</nav>
 <script src="app.js"></script>
 <script>
 const LEVEL_TEXT = { New: 'never coded before', Beginner: 'know a language, new to DSA', Intermediate: 'solved a few problems', Advanced: 'solve regularly' };
@@ -55,10 +62,10 @@ let me;
   me = await api('/me');
   if (me.status === 401) return showGate($('gate'), 'Sign in with the Google account you registered with to see the videos picked for you.');
   fillBar(me);
-  $('app').hidden = false;
+  $('app').hidden = false; $('tabs').hidden = false;
   if (!await loadVideos()) { $('app').innerHTML = '<p>The videos could not load. Check your connection and refresh.</p>'; return; }
   draw();
-  addEventListener('leap:watched', () => setTimeout(draw, 400)); // after the link has opened YouTube
+  addEventListener('leap:watched', () => setTimeout(draw, 400)); // ticks the step behind the player
 })();
 
 function draw() {
@@ -86,7 +93,7 @@ function draw() {
     <div class="prog"><span>${done} of ${mine.length} watched</span><span class="bar2" aria-hidden="true"><i style="width:${Math.round(done / mine.length * 100)}%"></i></span></div>
     <ol class="steps">${mine.map(step).join('')}</ol>
     ${rest.length ? `<h2>Also useful</h2><p class="for" style="margin-bottom:14px">${me.user.level === 'New' ? 'Once the basics feel easy, these ideas show up in the contest problems.' : 'A refresher on the basics, whenever you need one.'}</p><ol class="steps more">${rest.map(step).join('')}</ol>` : ''}
-    <p class="note">These are free videos by teachers on YouTube that we picked for LEAP. They open on YouTube, and the ones you open get a ✓ on this device.</p>`;
+    <p class="note">These are free videos by teachers on YouTube that we picked for LEAP. They play right here, and the ones you open get a ✓ on this device.</p>`;
   document.querySelectorAll('[data-code]').forEach(b => b.onclick = () => { ls.set('leap:vcode', b.dataset.code); draw(); });
   document.querySelectorAll('[data-med]').forEach(b => b.onclick = () => { ls.set('leap:vmed', b.dataset.med); draw(); });
 }
