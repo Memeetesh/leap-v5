@@ -131,7 +131,7 @@ async function dashboard() {
     </div>
     <section class="card" style="margin-top:16px"><h2>Latest activity</h2><div class="scroll"><table>
       <thead><tr><th>When</th><th>Who</th><th>Day</th><th>Kind</th><th>Lang</th><th>Verdict</th><th>Tests</th><th>ms</th></tr></thead>
-      <tbody>${S.recent.map(r => `<tr><td>${fmt(r.at)}</td><td>${esc(r.name)}</td><td>${r.day >= 1 ? r.day : 'W' + (1 - r.day)}</td><td>${r.kind}</td><td>${esc(r.lang)}</td><td><span class="v ${r.verdict}">${r.verdict}</span></td><td>${r.total ? r.passed + '/' + r.total : ''}</td><td>${r.time_ms ?? ''}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">Nothing yet.</td></tr>'}</tbody></table></div></section>`;
+      <tbody>${S.recent.map(r => `<tr><td>${fmt(r.at)}</td><td>${esc(r.name)}</td><td>${r.day >= 1 ? r.day : 'W' + (1 - r.day)}</td><td>${esc(r.kind)}</td><td>${esc(r.lang)}</td><td><span class="v ${esc(r.verdict)}">${esc(r.verdict)}</span></td><td>${r.total ? r.passed + '/' + r.total : ''}</td><td>${r.time_ms ?? ''}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">Nothing yet.</td></tr>'}</tbody></table></div></section>`;
 
   if (S.next_unlock) { const off = Date.now() - S.now, tick = () => { const el = $('cd'); if (el) el.textContent = countdown(S.next_unlock - (Date.now() - off)); }; tick(); clearInterval(window._cd); window._cd = setInterval(tick, 1000); }
   $('as2').onchange = e => { document.cookie = `as=${e.target.value}; Path=/; SameSite=Lax; Max-Age=43200`; location.reload(); };

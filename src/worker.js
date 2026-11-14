@@ -5,6 +5,7 @@
 
 const DAYS = 30, DAY_MS = 864e5;
 const LANGS = ['cpp', 'c', 'java', 'py', 'js']; // time multipliers live in judge/gateway.py
+const VERDICTS = ['AC', 'WA', 'TLE', 'RE', 'CE', 'OK', 'IE'];
 
 export default {
   async fetch(req, env, ctx) {
@@ -249,7 +250,7 @@ async function getDay(env, user, day) {
   const kinds = new Set(ev.results.map(r => r.kind));
   const opened = [1, 2, 3].filter(n => kinds.has('hint' + n)).length;
   // hidden tests are only on the judge VM; hints are handed out one at a time; the solution waits for the next day
-  const { test_count, hints = [], solution, ref, ...pub } = p;
+  const { test_count, test_labels, hints = [], solution, ref, ...pub } = p; // labels say which edge cases are tested: only the failing one is sent
   return json({
     day, ...pub, tests: test_count, submissions: results,
     lesson_read: kinds.has('lesson'),
@@ -276,6 +277,7 @@ async function openHint(req, env, user) {
 async function markLesson(req, env, user) {
   const { day } = await req.json();
   if (!isOpen(env, +day, user.now)) return json({ error: 'This day is still locked.' }, 403);
+  if (!(await problem(env, +day))?.lesson) return json({ error: 'This day has no lesson.' }, 404); // +5 points only for a real lesson
   await env.DB.prepare('INSERT OR IGNORE INTO events (user_id, day, kind, at) VALUES (?,?,?,?)').bind(user.id, +day, 'lesson', user.now).run();
   return json({ ok: true });
 }
@@ -303,8 +305,11 @@ async function judgeRoute(req, env, user, kind) {
 
   const custom = kind === 'run' && input != null;
   const g = await judge(env, { day: +day, lang, code, mode: kind, ...(custom && { input }) });
-  // submit stops at the first failing test; run (samples) reports every case
-  const results = g.results, total = g.total;
+  // submit stops at the first failing test; run (samples) reports every case. The program shares the sandbox with the
+  // runner, so verdicts must be known ones, and a box that died before every test reported (killed runner, or the
+  // whole job ran out of time) is never Accepted.
+  const results = g.results.map(r => VERDICTS.includes(r.verdict) ? r : { ...r, verdict: 'IE' }), total = g.total;
+  if (results.length < total && results.every(r => r.verdict === 'AC' || r.verdict === 'OK')) results.push({ verdict: 'TLE', time_ms: 0, message: '' });
   const fail = results.findIndex(r => r.verdict !== 'AC' && r.verdict !== 'OK');
   const verdict = fail < 0 ? (custom ? 'OK' : 'AC') : results[fail].verdict;
   const passed = results.filter(r => r.verdict === 'AC').length;
@@ -316,7 +321,8 @@ async function judgeRoute(req, env, user, kind) {
     const had = await env.DB.prepare('SELECT 1 FROM solves WHERE user_id = ? AND day = ?').bind(user.id, +day).first();
     if (!had) {
       const [earlier, hint] = await Promise.all([
-        env.DB.prepare("SELECT COUNT(*) AS n FROM submissions WHERE user_id = ? AND day = ? AND kind = 'submit' AND id < ?").bind(user.id, +day, row.id).first(),
+        // a judge hiccup (IE) or a submission that never finished judging isn't a try
+        env.DB.prepare("SELECT COUNT(*) AS n FROM submissions WHERE user_id = ? AND day = ? AND kind = 'submit' AND id < ? AND verdict NOT IN ('IE', 'PENDING')").bind(user.id, +day, row.id).first(),
         env.DB.prepare("SELECT 1 FROM events WHERE user_id = ? AND day = ? AND kind LIKE 'hint%'").bind(user.id, +day).first(),
       ]);
       const solve = { day: +day, at, lang, first_try: earlier.n === 0 ? 1 : 0, hinted: hint ? 1 : 0 };
@@ -326,7 +332,9 @@ async function judgeRoute(req, env, user, kind) {
     }
   }
   if (kind === 'submit' && fail >= 0) out.failed_label = p.test_labels?.[fail] || null; // e.g. "a very large input", never the data
-  if (fail >= 0 && (verdict === 'CE' || verdict === 'RE' || verdict === 'IE')) out.message = results[fail].message; // compiler/runtime text helps, and leaks no test data
+  // compiler and judge messages help and hold no test data (judge/run.sh hides the tests while compiling). A crash's
+  // stderr is the program's own output, and on submit every hidden test is readable in the box, so it only comes back from Run.
+  if (fail >= 0 && (verdict === 'CE' || verdict === 'IE' || (verdict === 'RE' && kind === 'run'))) out.message = results[fail].message;
   if (kind === 'run' && verdict !== 'CE') {
     const cases = custom ? [{ in: input, out: null }] : p.samples;
     out.cases = results.map((r, i) => ({ input: cases[i]?.in, expected: cases[i]?.out, output: r.stdout, verdict: r.verdict, message: r.message, time_ms: r.time_ms }));
@@ -371,7 +379,8 @@ async function exportCsv(req, env, url, user) {
     : "SELECT id, email, name, phone, roll, year, branch, lang, level, handle, hackerrank, datetime(created_at/1000,'unixepoch') AS registered FROM users WHERE id != 0 ORDER BY id";
   const { results } = await env.DB.prepare(q).all();
   const cols = results.length ? Object.keys(results[0]) : [];
-  const cell = v => (v == null ? '' : /[",\n\r]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  // a leading ' stops Excel / Sheets from running a registered name like =HYPERLINK(...) as a formula
+  const cell = v => { const s = v == null ? '' : String(v).replace(/^[=+\-@\t\r]/, "'$&"); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const csv = [cols.join(','), ...results.map(r => cols.map(c => cell(r[c])).join(','))].join('\n');
   return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="leap-${url.searchParams.get('what') === 'submissions' ? 'submissions' : 'users'}.csv"` } });
 }

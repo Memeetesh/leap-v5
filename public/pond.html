@@ -175,7 +175,7 @@ dialog.sheet::backdrop{background:#14295A66}
   dialog.sheet .grab{display:none}
   @media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:pop .22s cubic-bezier(.3,1.3,.5,1)}}
   body{padding-bottom:0}
-  .tabs,.cta{display:none!important}
+  .cta{display:none!important}
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;max-width:1240px;margin:0 auto;padding:22px 28px 40px;align-items:start}
   .path{width:100%;max-width:none;border-radius:28px;border:2.5px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
   .side{display:block}
@@ -212,7 +212,7 @@ dialog.sheet::backdrop{background:#14295A66}
   </div>
 </div>
 <div class="cta" id="cta" hidden></div>
-<nav class="tabs" id="tabs" role="tablist" hidden>
+<nav class="btabs" id="tabs" role="tablist" hidden>
   <button role="tab" data-t="pond" aria-selected="true"><svg viewBox="-40 -40 80 80" aria-hidden="true"><path d="M0 0L30 10A32 32 0 1 1 30 -10Z" fill="currentColor"/></svg>Pond</button>
   <button role="tab" data-t="badges" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.5 7 22l5-3 5 3-1.5-8.5"/></svg>My frog</button>
   <button role="tab" data-t="leaders" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Leaders</button>
@@ -255,7 +255,7 @@ const when = t => dateIST(t, { weekday: 'short', day: 'numeric', month: 'short' 
   loadBoard();
   setInterval(() => document.visibilityState === 'visible' && loadBoard(), 120e3);
   if (!want) scrollToFocus();
-  if (!store.get('leap:welcome')) setTimeout(welcome, 700);
+  if (!want && !store.get('leap:welcome')) setTimeout(welcome, 700); // a tab picked from the videos page wins over the tour
 })();
 
 // first visit: a short guided tour of the pond (once per device; the admin dashboard can replay it)

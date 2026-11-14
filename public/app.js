@@ -183,35 +183,44 @@ function videoCard(v) {
     <span class="vthumb"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="vlen">${fmtMins(v.mins)}</span><span class="vseen">✓ Watched</span></span>
     <span class="vtext"><b>${esc(v.title)}</b><span>${esc(v.channel)} · ${v.med === 'hi' ? 'Hindi' : 'English'}</span></span></a>`;
 }
-// opening a video ticks it as watched on this device and plays it over the page (ctrl/cmd/middle click still opens YouTube)
-document.addEventListener('click', e => {
+// opening a video ticks it as watched on this device and plays it over the page (ctrl/cmd/shift or middle click still opens YouTube)
+function openVideo(e) {
   const a = e.target.closest && e.target.closest('a[data-vid]');
-  if (!a) return;
+  if (!a || (e.type === 'auxclick' && e.button !== 1)) return; // right-click menus don't count
   const w = watched(); w.add(a.dataset.vid); ls.set('leap:watched', JSON.stringify([...w]));
   document.querySelectorAll(`a[data-vid="${a.dataset.vid}"]`).forEach(x => x.classList.add('seen'));
   dispatchEvent(new Event('leap:watched'));
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  if (e.type !== 'click' || e.ctrlKey || e.metaKey || e.shiftKey || !window.HTMLDialogElement) return;
   e.preventDefault();
   openPlayer(a.dataset.vid, a.querySelector('.vtext b')?.textContent || 'Video');
-});
+}
+document.addEventListener('click', openVideo);
+document.addEventListener('auxclick', openVideo);
 // the player is a dialog with its own history entry, so a phone's back button closes it instead of leaving the page
-let player;
+let player, backing = false; // backing: our history.back() hasn't landed yet
 function openPlayer(id, title) {
   if (!player) {
     document.body.insertAdjacentHTML('beforeend', `<dialog class="player" id="player" aria-label="Video player"><div class="pl-frame"></div>
       <div class="pl-bar"><b class="pl-t"></b><a class="pl-yt" target="_blank" rel="noopener">Open in YouTube ↗</a><button class="pl-x" autofocus aria-label="Close video">×</button></div></dialog>`);
     player = $('player');
-    const close = () => history.state?.player ? history.back() : player.close();
+    const close = () => { if (!player.open) return; player.close(); if (history.state?.player && !backing) { backing = true; history.back(); } }; // close now, then drop our history entry
     player.querySelector('.pl-x').onclick = close;
     player.addEventListener('click', e => { if (e.target === player) close(); });   // tap outside
     player.addEventListener('cancel', e => { e.preventDefault(); close(); });      // Esc
-    player.addEventListener('close', () => { player.querySelector('.pl-frame').innerHTML = ''; }); // stops playback
-    addEventListener('popstate', () => player.open && player.close());
+    player.addEventListener('close', () => {
+      player.querySelector('.pl-frame').innerHTML = '';                            // stops playback
+      document.querySelector(`a[data-vid="${player.dataset.vid}"]`)?.focus();      // the card was redrawn behind the player
+    });
+    addEventListener('popstate', () => {
+      if (backing) { backing = false; if (player.open) history.pushState({ player: 1 }, ''); return; } // a video reopened before our back landed
+      if (player.open) player.close();
+    });
   }
-  player.querySelector('.pl-frame').innerHTML = `<img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt=""><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1&rel=0&playsinline=1" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  player.dataset.vid = id;
+  player.querySelector('.pl-frame').innerHTML = `<img src="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg" alt=""><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1&rel=0&playsinline=1" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   player.querySelector('.pl-t').textContent = title;
   player.querySelector('.pl-yt').href = 'https://www.youtube.com/watch?v=' + id;
-  if (!history.state?.player) history.pushState({ player: 1 }, '');
+  if (!history.state?.player && !backing) history.pushState({ player: 1 }, '');
   player.showModal();
 }
 

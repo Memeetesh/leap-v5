@@ -162,6 +162,7 @@ const md = s => marked.parse(s || '');
 (async () => {
   me = await api('/me');
   if (me.status === 401) return showGate($('gate'));
+  if (me.status !== 200) { $('app').hidden = false; $('app').innerHTML = `<div class="card lockedday"><h1 class="display">Couldn’t reach the pond</h1><p>${esc(me.error || 'Something went wrong.')}</p><p style="margin-top:16px"><button class="btn" onclick="location.reload()">Try again</button></p></div>`; return; }
   offset = Date.now() - me.now;
   fillBar(me);
   P = await api('/day/' + day);
@@ -352,7 +353,7 @@ function advice(r) {
       /equal|duplicates|same|zeros/.test(r.failed_label || '') ? 'Check what happens when values repeat or are all equal.' :
       'Re-read the output format and try your own small inputs with Custom input.'];
     case 'TLE': return ['Correct idea, but too slow on ' + at + '.', 'Look at the constraints: aim for O(n) or O(n log n). ' + (lang === 'py' ? 'In Python, read input with sys.stdin and print once at the end. ' : '') + (P.hints_total ? 'The hints show a faster way.' : '')];
-    case 'RE': return ['Your program crashed on ' + at + '.', 'Usually an index out of range, dividing by zero, or recursion that goes too deep. The error message is below.'];
+    case 'RE': return ['Your program crashed on ' + at + '.', 'Usually an index out of range, dividing by zero, or recursion that goes too deep. ' + (r.message ? 'The error message is below.' : 'Hidden tests stay hidden, so to see the error message press Run, or try a similar input in Custom input.')];
     case 'CE': return ["Your code didn't compile.", 'Look for the line number in the message below. ' + (lang === 'java' ? 'In Java the class must be named Main.' : '')];
     case 'IE': return ['The judge hiccupped. Not your fault!', 'Wait a few seconds and submit again.'];
   }
@@ -428,7 +429,7 @@ function celebrate(reward, before, after) {
 
 function drawSubs(list) {
   $('subs').querySelector('summary').textContent = `My submissions (${list.length})`;
-  $('sublist').innerHTML = list.length ? `<table>${list.map(s => `<tr><td><span class="v ${s.verdict}">${s.verdict}</span></td><td>${esc(LANGS[s.lang]?.name || s.lang)}</td><td>${s.total ? `${s.passed}/${s.total}` : ''}</td><td>${new Date(s.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td></tr>`).join('')}</table>` : '<p style="color:var(--ink-soft)">No submissions yet.</p>';
+  $('sublist').innerHTML = list.length ? `<table>${list.map(s => `<tr><td><span class="v ${esc(s.verdict)}">${esc(s.verdict)}</span></td><td>${esc(LANGS[s.lang]?.name || s.lang)}</td><td>${s.total ? `${s.passed}/${s.total}` : ''}</td><td>${new Date(s.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td></tr>`).join('')}</table>` : '<p style="color:var(--ink-soft)">No submissions yet.</p>';
 }
 
 // ---------- first-visit tour (four steps, once per device) ----------
