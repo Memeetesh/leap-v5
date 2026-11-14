@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build LEAP problems into a KV bulk file.
 
-Each problems/dayNN/ holds:
-  meta.json     {"title", "difficulty", "time_limit" (s, C++), "memory_mb", "samples": [input strings], "tests": [size names]}
+Each problems/dayNN/ (contest day NN) and problems/warmNN/ (warm-up on the practice rock, id -NN; day00 is warm-up 1) holds:
+  meta.json     {"title", "difficulty", "time_limit" (s, C++), "memory_mb", "samples": [input strings], "tests": [size names],
+                 "topic": optional key into public/videos.json, shown as a video on the Learn tab}
   statement.md  shown to participants (Markdown)
   gen.py        `gen.py SIZE SEED` prints one input; SIZE is a name from meta.tests, or "tiny"
   sol.py        reference solution (its output is the expected output)
@@ -13,7 +14,7 @@ Each problems/dayNN/ holds:
   starter.py / starter.cpp / starter.java   starter code that already reads the input
 
   python3 problems/build.py                 build all days -> problems/dist/kv.json
-  python3 problems/build.py 3 4             build only days 3 and 4
+  python3 problems/build.py 3 4 -2          build only days 3 and 4 and warm-up id -2 (warm02)
   python3 problems/build.py --checks 300    cross-check count per day (default 200)
   python3 problems/build.py --verify        submit each day's sol.py through the live judge gateway, require Accepted
                                             (needs JUDGE_URL and JUDGE_TOKEN env; run judge/sync.sh first)
@@ -21,11 +22,15 @@ Each problems/dayNN/ holds:
 Outputs: problems/dist/kv.json        statement + samples per day (public, goes to Cloudflare KV)
          problems/dist/judge/<day>.json  hidden tests as input + hash of expected output (goes to the judge VM only)
 """
-import hashlib, json, os, subprocess, sys, urllib.request
+import hashlib, json, os, re, subprocess, sys, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 PY = sys.executable
+
+
+def pid(d):  # problem id: dayNN -> NN, warmNN -> -NN
+    return int(d.name[3:]) if d.name.startswith("day") else -int(d.name[4:])
 
 
 def run(script, inp, timeout=60):
@@ -55,11 +60,11 @@ def verify(days):
         body = json.dumps({"day": day, "lang": lang, "mode": mode, "code": code}).encode()
         return json.load(urllib.request.urlopen(urllib.request.Request(url, body, {"content-type": "application/json", "x-auth-token": tok}), timeout=300))
     for d in days:
-        day = int(d.name[3:])
+        day = pid(d)
         progs = [("py", "sol.py", (d / "sol.py").read_text())]
         if (d / "solution.md").exists():
-            for lang, code in re.findall(r"```(python|cpp)\n(.*?)```", (d / "solution.md").read_text(), re.S):
-                progs.append(({"python": "py", "cpp": "cpp"}[lang], f"solution.md {lang}", code))
+            for lang, code in re.findall(r"```(python|cpp|java)\n(.*?)```", (d / "solution.md").read_text(), re.S):
+                progs.append(({"python": "py", "cpp": "cpp", "java": "java"}[lang], f"solution.md {lang}", code))
         for lang, name, code in progs:
             r = judge(day, lang, code, "submit")
             bad = [x for x in r["results"] if x["verdict"] != "AC"]
@@ -95,7 +100,7 @@ LABELS = {
 
 def build(d, checks):
     meta = json.loads((d / "meta.json").read_text())
-    day = int(d.name[3:])
+    day = pid(d)
     # 1. cross-check the reference against brute force on tiny random inputs
     for seed in range(checks):
         inp = gen(d, "tiny", 10_000 + seed)
@@ -127,24 +132,26 @@ def build(d, checks):
     labels = [f"sample {i + 1}" for i in range(len(samples))] + [meta.get("labels", {}).get(t, LABELS.get(t, t)) for t in meta["tests"]]
     public = {"title": meta["title"], "difficulty": meta["difficulty"], "statement": (d / "statement.md").read_text(),
               **lim, "samples": samples, "test_count": len(tests), "test_labels": labels,
-              "lesson": read("lesson.md"), "hints": hints, "solution": read("solution.md"), "starters": starters}
+              "lesson": read("lesson.md"), "hints": hints, "solution": read("solution.md"), "starters": starters, "topic": meta.get("topic")}
     return {"key": f"p:{day}", "value": json.dumps(public)}
 
 
 def main():
     args = sys.argv[1:]
     checks = int(args[args.index("--checks") + 1]) if "--checks" in args else 200
-    only = {int(a) for a in args if a.isdigit() and (args.index(a) == 0 or args[args.index(a) - 1] != "--checks")}
-    days = sorted(p for p in ROOT.glob("day[0-9][0-9]") if not only or int(p.name[3:]) in only)
+    only = {int(a) for i, a in enumerate(args) if re.fullmatch(r"-?\d+", a) and (i == 0 or args[i - 1] != "--checks")}
+    every = sorted(ROOT.glob("day[0-9][0-9]")) + sorted(ROOT.glob("warm[0-9][0-9]"))
+    days = [p for p in every if not only or pid(p) in only]
     if "--verify" in args:
         return verify(days)
     out = [build(d, checks) for d in days]
     # titles of ALL days in one key, so the pond can label pads with a single KV read
-    index = {int(d.name[3:]): {k: json.loads((d / "meta.json").read_text())[k] for k in ("title", "difficulty")}
-             for d in sorted(ROOT.glob("day[0-9][0-9]"))}
+    index = {pid(d): {k: json.loads((d / "meta.json").read_text())[k] for k in ("title", "difficulty")} for d in every}
     out.append({"key": "index", "value": json.dumps(index)})
+    # default reference solution for the admin question editor (admin-only key, never sent to participants)
+    out += [{"key": f"ref0:{pid(d)}", "value": json.dumps({"lang": "py", "code": (d / "sol.py").read_text()})} for d in every if 1 <= pid(d) <= 30]
     (ROOT / "dist" / "kv.json").write_text(json.dumps(out))
-    print(f"wrote problems/dist/kv.json and problems/dist/judge/*.json for {len(out) - 1} days")
+    print(f"wrote problems/dist/kv.json and problems/dist/judge/*.json for {len(days)} days")
 
 
 if __name__ == "__main__":

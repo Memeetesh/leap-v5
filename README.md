@@ -71,6 +71,11 @@ Set up the local DB once: `npx wrangler d1 execute leap-db --local --file schema
   5 wrong passwords lock that address out for 15 minutes. The admin is user id 0: never on the leaderboard, in exports or in counts.
 - **Dashboard:** judge health + one-click test submission, real contest clock, which days are loaded, registrations, activity,
   judge errors and stuck submissions (last 24 h), solves per day, latest activity, CSV exports.
+- **Questions:** https://leapv5.online/edit (button on the dashboard) adds or changes the question for any of Days 1–30: text, limits,
+  samples, hidden tests (input files or pasted), lesson, hints, solution, starters. The judge runs a reference solution (built days default to
+  their `sol.py`) on every sample and test to work out the answers; if it fails or is too slow nothing is saved. Text-only edits skip the judge.
+  Edits live in KV `pa:<day>` / `ref:<day>` / `index-admin` and on the judge in `/srv/leap/days-admin/`, so rebuilding from the repo never
+  overwrites them. "Undo my changes" goes back to the repo version. Days edited here are NOT written back to `problems/`.
 - **View as:** the admin can see the contest as of "Before Day 1" or any Day 1–30 (the strip at the top of every page), and submit
   through the real judge, to check each day before it goes live. "Replay the welcome tours" and "Reset my admin progress" are on the dashboard.
 - Export: `curl -H "x-admin-key: $(grep ^ADMIN_KEY= .dev.vars | cut -d= -f2)" "https://leapv5.online/api/admin/export?what=users" > users.csv` (`what=submissions` includes code, for plagiarism checks)

@@ -1,0 +1,74 @@
+<template>
+  <style>
+    @font-face { font-family: 'Bagel Fat One'; src: url('assets/fonts/bagel.woff2') format('woff2'); font-weight: 400; font-display: block; }
+    @font-face { font-family: 'Familjen Grotesk'; src: url('assets/fonts/familjen.woff2') format('woff2'); font-weight: 400 700; font-display: block; }
+    @font-face { font-family: 'Noto Color Emoji'; src: url('assets/fonts/emoji.ttf') format('truetype'); font-display: block; }
+    #root { position: absolute; inset: 0; overflow: hidden; color: #14295A; font-family: 'Familjen Grotesk', 'Noto Color Emoji', sans-serif; }
+    #e-bg { position: absolute; inset: 0; background: #BFE5DB; border-top: 10px solid #14295A; }
+    #e-kick { position: absolute; left: 80px; top: 230px; width: 900px; font-weight: 700; font-size: 76px; line-height: 1.08; }
+    #e-kick .w { display: inline-block; white-space: pre; }
+    #e-mark { position: absolute; left: 70px; top: 460px; font-family: 'Bagel Fat One', sans-serif; font-size: 240px; line-height: 0.86; letter-spacing: -2px; text-shadow: 11px 11px 0 #F5B51E; white-space: nowrap; }
+    #e-mark .l { display: inline-block; }
+    #e-mark small { display: inline-block; font-size: 0.4em; vertical-align: 1.05em; margin-left: 0.06em; text-shadow: 6px 6px 0 #F5B51E; }
+    #e-line { position: absolute; left: 80px; top: 730px; font-weight: 700; font-size: 58px; line-height: 1; white-space: nowrap; }
+    #e-line span { display: inline-block; background: #14295A; color: #fff; padding: 12px 22px 16px; border-radius: 14px; }
+    #e-chips { position: absolute; left: 80px; top: 840px; display: flex; gap: 18px; }
+    #e-chips span { display: inline-block; font-weight: 700; font-size: 42px; line-height: 1; padding: 14px 26px 15px; border: 4px solid #14295A; border-radius: 999px; background: #fff; box-shadow: 5px 5px 0 #14295A; }
+    #e-chips .sun { background: #F5B51E; }
+    #e-url { position: absolute; left: 80px; top: 952px; font-weight: 700; font-size: 44px; line-height: 1; padding: 22px 28px 24px; background: #fff; border: 5px solid #14295A; border-radius: 20px; box-shadow: 8px 8px 0 #14295A; white-space: nowrap; color: #1C4FAA; }
+    #e-logos { position: absolute; left: 80px; top: 1080px; display: flex; align-items: center; gap: 20px; background: #fff; border: 5px solid #14295A; border-radius: 999px; box-shadow: 6px 6px 0 #14295A; padding: 10px 18px 10px 30px; }
+    #e-logos .c4c { display: block; height: 70px; } #e-logos .college { display: block; height: 80px; width: 80px; }
+    #e-logos i { width: 3px; height: 54px; background: #14295A; opacity: 0.25; }
+    /* decoration under the caption band: the frog on its pad, a read receipt beside it */
+    #e-pond { position: absolute; left: 0; top: 1330px; width: 1080px; height: 590px; }
+  </style>
+  <div id="root" data-composition-id="endcard" data-width="1080" data-height="1920">
+    <div id="e-bg" class="clip" data-start="0" data-duration="6.1" data-track-index="0"></div>
+    <div id="e-kick" class="clip" data-start="0.35" data-duration="5.75" data-track-index="1"><span class="w">Don't </span><span class="w">leave </span><span class="w">the </span><span class="w">frog</span><br><span class="w">on </span><span class="w">seen.</span></div>
+    <div id="e-mark" class="clip" data-start="0.9" data-duration="5.2" data-track-index="2"><span class="l">L</span><span class="l">E</span><span class="l">A</span><span class="l">P</span><small id="e-v5">v5</small></div>
+    <div id="e-line" class="clip" data-start="1.7" data-duration="4.4" data-track-index="3"><span>Few hours left to register ⏳</span></div>
+    <div id="e-chips" class="clip" data-start="2.2" data-duration="3.9" data-track-index="4"><span>Day 1 · 15 Nov</span><span class="sun">6:00 AM</span></div>
+    <div id="e-url" class="clip" data-start="2.6" data-duration="3.5" data-track-index="5">leapv5.online · link in bio</div>
+    <div id="e-logos" class="clip" data-start="2.9" data-duration="3.2" data-track-index="6"><img class="c4c" src="assets/c4c.png" alt="Code for Community"><i></i><img class="college" src="assets/cgitr.webp" alt="CGITR"></div>
+    <svg id="e-pond" class="clip" data-start="0.2" data-duration="5.9" data-track-index="7" viewBox="0 0 1080 590">
+      <defs>
+        <g id="frogArtE" stroke="#14295A" stroke-width="2.6" stroke-linejoin="round">
+          <ellipse cx="-21" cy="17" rx="8" ry="13" transform="rotate(-35 -21 17)" fill="#5FAE2E"/>
+          <ellipse cx="21" cy="17" rx="8" ry="13" transform="rotate(35 21 17)" fill="#5FAE2E"/>
+          <ellipse cx="-19" cy="-6" rx="5" ry="8" transform="rotate(30 -19 -6)" fill="#5FAE2E"/>
+          <ellipse cx="19" cy="-6" rx="5" ry="8" transform="rotate(-30 19 -6)" fill="#5FAE2E"/>
+          <ellipse cx="0" cy="4" rx="19" ry="22" fill="#8BD346"/>
+          <circle cx="-6" cy="12" r="3" fill="#5FAE2E" stroke="none"/><circle cx="6" cy="17" r="2.4" fill="#5FAE2E" stroke="none"/><circle cx="5" cy="7" r="1.8" fill="#5FAE2E" stroke="none"/>
+          <circle cx="-10" cy="-15" r="8.5" fill="#8BD346"/><circle cx="10" cy="-15" r="8.5" fill="#8BD346"/>
+          <circle cx="-10" cy="-16" r="5" fill="#fff" stroke-width="1.6"/><circle cx="10" cy="-16" r="5" fill="#fff" stroke-width="1.6"/>
+          <circle cx="-9" cy="-17" r="2.4" fill="#14295A" stroke="none"/><circle cx="11" cy="-17" r="2.4" fill="#14295A" stroke="none"/>
+          <path d="M-6 -4 Q0 1 6 -4" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="-12" cy="-4" r="2.6" fill="#F59CB8" stroke="none"/><circle cx="12" cy="-4" r="2.6" fill="#F59CB8" stroke="none"/>
+        </g>
+      </defs>
+      <g id="e-pad"><path d="M560 300 a210 120 0 1 0 150 -100 l-80 90 z" fill="#5FAE2E" stroke="#14295A" stroke-width="7" stroke-linejoin="round"/></g>
+      <g id="e-frog" transform="translate(740 250)"><g id="e-frog-s"><use href="#frogArtE" transform="scale(5)"/></g></g>
+      <g id="e-rr"><rect x="190" y="120" width="300" height="120" rx="34" fill="#D9FDD3" stroke="#14295A" stroke-width="6"/><path d="M450 236 L500 270 L476 222 Z" fill="#D9FDD3" stroke="#14295A" stroke-width="6" stroke-linejoin="round"/>
+        <g fill="none" stroke="#34B7F1" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M250 182 L272 204 L314 154"/><path d="M302 196 L310 204 L352 154"/></g>
+        <text x="372" y="200" font-family="Familjen Grotesk" font-weight="700" font-size="44" fill="#14295A">seen</text></g>
+    </svg>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo('#e-bg', { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.35, ease: 'power3.inOut' }, 0);
+      tl.fromTo('#e-kick .w', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.16, ease: 'power3.out', stagger: 0.07 }, 0.35);
+      tl.fromTo('#e-mark .l', { opacity: 0, y: -110 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', stagger: 0.09 }, 0.9);
+      tl.fromTo('#e-v5', { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.2, ease: 'power4.out', transformOrigin: '0% 100%' }, 1.32);
+      tl.fromTo('#e-line span', { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: 'power3.out', transformOrigin: '0% 50%' }, 1.7);
+      tl.fromTo('#e-chips span', { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.2, ease: 'power4.out', stagger: 0.12, transformOrigin: '0% 50%' }, 2.2);
+      tl.fromTo('#e-url', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.2, ease: 'power3.out' }, 2.6);
+      tl.fromTo('#e-logos', { clipPath: 'inset(-12px 100% -12px -12px round 999px)' }, { clipPath: 'inset(-12px -12px -12px -12px round 999px)', duration: 0.4, ease: 'power3.out' }, 2.9);
+      tl.fromTo('#e-pad', { y: 320 }, { y: 0, duration: 0.4, ease: 'power3.out' }, 0.2);
+      tl.fromTo('#e-frog-s', { y: 300 }, { y: 0, duration: 0.45, ease: 'back.out(1.6)' }, 0.32);
+      tl.fromTo('#e-rr', { opacity: 0, scale: 0.6, transformOrigin: '480px 250px' }, { opacity: 1, scale: 1, duration: 0.25, ease: 'back.out(2.5)', transformOrigin: '480px 250px' }, 3.3);
+      tl.to('#e-frog-s', { keyframes: [{ y: -60, duration: 0.18, ease: 'power2.out' }, { y: 0, duration: 0.2, ease: 'power2.in' }] }, 3.6);
+      window.__timelines['endcard'] = tl;
+    })();
+  </script>
+</template>

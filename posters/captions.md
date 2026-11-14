@@ -20,7 +20,7 @@ A 30-day DSA challenge by Code for Community: one problem a day, starting 15 Nov
 Any year, any branch, any language.
 
 Registrations are open. Scan the QR or register at:
-https://leap-c4c.cringycollege.workers.dev
+https://leapv5.online
 (link in bio)
 
 Register, solve, keep the streak alive, and make it to pad 30.
@@ -62,7 +62,7 @@ Iss baar Monday ka wait mat karo. *LEAP v5 starts SUNDAY, 15 Nov* 🐸
 🔥 Missed a day? Late solves still count
 
 👉 Register here (takes 1 minute):
-https://leap-c4c.cringycollege.workers.dev
+https://leapv5.online
 
 Forward this to that one friend who's been "starting Monday" since 1st year 👀
 _– Code for Community, CGIT Raipur_
@@ -88,7 +88,7 @@ Kabhi code nahi kiya? *Perfect.* LEAP v5 is literally made for you 👾
 🪙 Entry fee: *FREE*
 
 *Game starts: Sunday, 15 Nov* 🏁
-👉 Register in 1 minute: https://leap-c4c.cringycollege.workers.dev
+👉 Register in 1 minute: https://leapv5.online
 
 Forward to your 1st-year squad. Player 2 needed 👀
 _– Code for Community, CGIT Raipur_
@@ -106,4 +106,18 @@ WhatsApp:
 *CONTINUE? 5 DAYS LEFT* 🕹️🐸
 LEAP v5 starts *Sunday, 15 Nov at 6 AM*: 30 days, 1 DSA problem a day.
 Never coded? Perfect · phone is enough · *FREE*
-👉 Register: https://leap-c4c.cringycollege.workers.dev
+👉 Register: https://leapv5.online
+
+## Children's Day (LEAPv5-childrens-day.png / -story.png)
+Happy Children's Day! 🎈🐸
+Every pro started at Player 1, Level 1. Stay curious, keep asking why, and never stop playing.
+PS: LEAP v5 starts tomorrow at 6 AM. 👀
+
+#ChildrensDay #CodeForCommunity #LEAPv5 #CGITRaipur
+
+## Reel: Left on seen (reel-seen/renders/leap-v5-left-on-seen.mp4)
+The frog has been texting you since 6 PM. You've been "online" the whole time. 🐸✓✓
+Few hours left: Day 1 of LEAP v5 unlocks at 6 AM tomorrow. Register now (link in bio), free, beginners welcome, phone is enough.
+Tag the friend who leaves everyone on seen. 👀
+
+#LEAPv5 #CodeForCommunity #DSA #CGITRaipur #TakeALeap

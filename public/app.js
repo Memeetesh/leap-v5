@@ -58,11 +58,23 @@ const OUTFIT_FRONT = {
   3: SHADES, 4: SHADES,
   5: SHADES + '<path d="M-13 -24 L-15 -36 L-7 -30 L0 -39 L7 -30 L15 -36 L13 -24 Z" fill="#F5B51E" stroke="#14295A" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-34" r="1.8" fill="#E8452A"/>',
 };
-const frogSvg = (size, lvl = 1) => `<svg viewBox="-40 -40 80 80" width="${size}" height="${size}" aria-hidden="true" style="overflow:visible">${OUTFIT_BACK[lvl] || ''}${FROG}${OUTFIT_FRONT[lvl] || ''}</svg>`;
+// skins recolour the frog (body, legs + spots, cheeks); the outfit still comes from the level. Four are free, the rest unlock by level.
+const SKINS = [
+  ['classic', 'Classic', 1, '#8BD346', '#5FAE2E', '#F59CB8'], ['lagoon', 'Lagoon', 1, '#7CCDF2', '#3A93C9', '#F59CB8'],
+  ['berry', 'Berry', 1, '#F9AECF', '#E06D9F', '#E6197F'], ['peach', 'Peach', 1, '#FFC08F', '#E68A4F', '#E8452A'],
+  ['tomato', 'Tomato', 2, '#F47A5C', '#BF4129', '#FFD1C2'], ['grape', 'Grape', 3, '#B998F5', '#7E57CF', '#F59CB8'],
+  ['night', 'Night', 4, '#5A6FB0', '#34457E', '#F59CB8'], ['gold', 'Gold', 5, '#F7CB45', '#C98F1E', '#E8452A'],
+];
+// ponytail: the pick lives in this browser only; add a users.skin column if people want it on every device
+const mySkin = lvl => { const s = SKINS.find(k => k[0] === ls.get('leap:skin')); return s && lvl >= s[2] ? s[0] : 'classic'; };
+const frogSvg = (size, lvl = 1, skin = 'classic') => {
+  const [, , , b, d, c] = SKINS.find(k => k[0] === skin) || SKINS[0];
+  return `<svg viewBox="-40 -40 80 80" width="${size}" height="${size}" aria-hidden="true" style="overflow:visible">${OUTFIT_BACK[lvl] || ''}${FROG.replaceAll('#8BD346', b).replaceAll('#5FAE2E', d).replaceAll('#F59CB8', c)}${OUTFIT_FRONT[lvl] || ''}</svg>`;
+};
 
 // badges: ids come from the API; looks live here
 const BADGES = [
-  ['first_hop', '🪨', 'First Hop', 'Solve the practice pad'],
+  ['first_hop', '🪨', 'First Hop', 'Solve a warm-up on the practice rock'],
   ['early_bird', '🌅', 'Early Bird', 'Solve within 1 hour of a pad surfacing'],
   ['clean_leap', '🎯', 'Clean Leap', 'Accepted on your first try'],
   ['no_peeking', '🙈', 'No Peeking', 'Solve a day without opening hints'],
@@ -80,7 +92,7 @@ const BADGES = [
 const LEVEL_NAMES = ['Tadpole', 'Froglet', 'Hopper', 'Leaper', 'Pond Legend'];
 function levelCard(me) {
   const L = me.level, pct = L.next ? Math.round((me.points - L.min) / (L.next - L.min) * 100) : 100;
-  return `<div class="lvl">${frogSvg(64, L.n)}<div class="lvl-t"><div class="lvl-k">Level ${L.n} · <b>${esc(L.name)}</b></div>
+  return `<div class="lvl">${frogSvg(64, L.n, mySkin(L.n))}<div class="lvl-t"><div class="lvl-k">Level ${L.n} · <b>${esc(L.name)}</b></div>
     <div class="lvl-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
     <div class="lvl-s">${me.points} 🪷${L.next ? ` · ${L.next - me.points} to ${esc(L.nextName)}` : ' · max level!'}</div></div></div>`;
 }
@@ -102,7 +114,7 @@ function confetti(n = 60) {
 async function shareCard({ day, title, streak, level, points, name }) {
   await Promise.all(["100px 'Bagel Fat One'", "700 40px 'Familjen Grotesk'"].map(f => document.fonts.load(f)));
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  const frog = await img('data:image/svg+xml,' + encodeURIComponent(frogSvg(420, level.n).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
+  const frog = await img('data:image/svg+xml,' + encodeURIComponent(frogSvg(420, level.n, mySkin(level.n)).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
   const logo = await img('logo.png');
   const W = 1080, H = 1350, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d');
   const font = (w, sz, bagel) => x.font = `${w} ${sz}px ${bagel ? "'Bagel Fat One'" : "'Familjen Grotesk'"}`;
@@ -136,10 +148,49 @@ function fillBar(me) {
   if (me.admin) adminBar(me);
   const today = me.today || 0;
   nav.innerHTML = `<a class="pill ghost" href="/pond">Pond</a>
-    ${today ? `<a class="pill sun" href="/day?n=${today}">Day ${today}</a>` : `<a class="pill" href="/day?n=0">Practice</a>`}
+    ${today ? `<a class="pill sun" href="/day?n=${today}">Day ${today}</a>` : `<a class="pill" href="/day?n=${nextWarm(me)}">Warm-ups</a>`}
+    <a class="pill ghost wide" href="/learn">Videos</a>
     <button class="pill" id="out" title="Sign out ${esc(me.user.email)}" aria-label="Sign out"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span>Sign out</span></button>`;
   $('out').onclick = async () => { await api('/logout', {}); location.href = '/pond'; };
 }
+
+// ---------- warm-ups: the practice rock holds problems 0, -1, -2 ... (warm-up 1, 2, 3 ...) ----------
+const warmIds = me => Object.keys(me.days || {}).map(Number).filter(d => d <= 0).sort((a, b) => b - a);
+const nextWarm = me => warmIds(me).find(d => !me.warmups.includes(d)) ?? 0;
+
+// ---------- warm-up videos (public/videos.json): picked by coding language, level and English / Hindi ----------
+const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const CODES = { cpp: 'C++', java: 'Java', py: 'Python' };
+let VID = null;
+const loadVideos = async () => VID || (VID = await fetch('/videos.json').then(r => r.ok ? r.json() : null).catch(() => null));
+const vCode = me => ls.get('leap:vcode') || { 'C++': 'cpp', Java: 'java', Python: 'py' }[me.user.lang] || 'py';
+const vMed = () => ls.get('leap:vmed') || 'en';
+const vPath = me => VID.paths[me.user.level] || VID.paths.Beginner;
+const watched = () => { try { return new Set(JSON.parse(ls.get('leap:watched') || '[]')); } catch { return new Set(); } };
+const topicTitle = (t, code) => ((code === 'py' && VID.topics[t].title_py) || VID.topics[t].title).replace('{L}', CODES[code]);
+const topicWhy = (t, code) => (code === 'py' && VID.topics[t].why_py) || VID.topics[t].why;
+// the video for a topic in this language (or the language-free one), in the chosen medium if there is one
+function pickVideo(t, code, med) {
+  const c = VID?.videos[t]?.[code] || VID?.videos[t]?.any;
+  if (!c) return null;
+  const m = c[med] ? med : Object.keys(c)[0];
+  return { ...c[m], med: m, t };
+}
+const fmtMins = m => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `${m} min`;
+function videoCard(v) {
+  const seen = watched().has(v.id);
+  return `<a class="vcard${seen ? ' seen' : ''}" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener" data-vid="${esc(v.id)}">
+    <span class="vthumb"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="vlen">${fmtMins(v.mins)}</span><span class="vseen">✓ Watched</span></span>
+    <span class="vtext"><b>${esc(v.title)}</b><span>${esc(v.channel)} · ${v.med === 'hi' ? 'Hindi' : 'English'}</span></span></a>`;
+}
+// opening a video ticks it as watched on this device
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[data-vid]');
+  if (!a) return;
+  const w = watched(); w.add(a.dataset.vid); ls.set('leap:watched', JSON.stringify([...w]));
+  document.querySelectorAll(`a[data-vid="${a.dataset.vid}"]`).forEach(x => x.classList.add('seen'));
+  dispatchEvent(new Event('leap:watched'));
+});
 
 // Google sign-in gate. Resolves never: on success the page reloads.
 function showGate(box, reason) {

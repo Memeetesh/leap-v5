@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Children's Day (arcade)</title>
+<!-- usage: childrens-day.html?fmt=post|story  (post 1080x1350, story 1080x1920) -->
+<style>
+  @font-face { font-family: "Press Start 2P"; src: url("../reel4/assets/fonts/ps2p.woff2") format("woff2"); }
+  @font-face { font-family: "VT323"; src: url("../reel4/assets/fonts/vt323.woff2") format("woff2"); }
+  :root { --deep: #0b0620; --lime: #9bff4a; --pink: #ff3da5; --cyan: #3df2ff; --coin: #ffd23d; --white: #f4f1ff; --mute: #8f86c2; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; overflow: hidden; background: #140a33; }
+  body { height: 1350px; position: relative; color: var(--white); font-family: "Press Start 2P", monospace; line-height: 1.2;
+    background: radial-gradient(120% 70% at 50% 38%, #2a1766 0%, #140a33 55%, #0b0620 100%); }
+  body.story { height: 1920px; }
+  .px { font-family: "Press Start 2P", monospace; }
+  .vt { font-family: "VT323", monospace; line-height: 1; }
+  .glow { text-shadow: -5px 0 var(--pink), 5px 0 var(--cyan), 0 0 30px rgba(155, 255, 74, .5); }
+  svg.sprite { shape-rendering: crispEdges; display: block; }
+  #stars, #scan, #vig { position: absolute; inset: 0; pointer-events: none; }
+  #scan { background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 3px, transparent 3px 6px); z-index: 20; }
+  #vig { background: radial-gradient(110% 80% at 50% 50%, transparent 60%, rgba(0,0,0,.55) 100%); z-index: 21; }
+  #water { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: repeating-linear-gradient(0deg, #1b1050 0 22px, #20135d 22px 44px); border-top: 8px solid #2e1d7a; }
+  body.story #water { height: 230px; }
+
+  main { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 54px 70px 104px; z-index: 5; text-align: center; }
+  body.story main { padding: 190px 70px 250px; }
+  body:not(.story) #water { height: 92px; }
+  #hud { width: 100%; display: flex; justify-content: space-between; font-size: 28px; }
+  #hud .l { color: var(--pink); } #hud .r { color: var(--lime); }
+  #happy { margin-top: 36px; font-size: 64px; color: var(--cyan); }
+  #kids { margin-top: 22px; font-size: 86px; color: var(--coin); text-shadow: 6px 6px 0 var(--deep), 0 0 26px rgba(255,210,61,.45); }
+  #day { margin-top: 18px; font-size: 170px; color: var(--lime); }
+  #scene { position: relative; width: 520px; height: 312px; margin-top: 8px; }
+  main > * { flex-shrink: 0; }
+  #scene svg { position: absolute; }
+  #strings { inset: 0; }
+  #lvl { margin-top: 10px; padding: 18px 30px 22px; border: 8px solid var(--coin); background: #2a1a05; box-shadow: 0 0 30px rgba(255,210,61,.4), 10px 10px 0 var(--deep); }
+  #lvl .a { font-size: 26px; color: var(--cyan); }
+  #lvl .b { font-size: 34px; color: var(--lime); margin-top: 16px; }
+  #tagline { margin-top: 24px; font-size: 54px; color: var(--white); }
+  #ps { margin: 14px 0 18px; font-size: 24px; color: var(--pink); }
+  #logos { margin-top: auto; background: #fff; padding: 10px 28px; border: 6px solid var(--white); box-shadow: 8px 8px 0 var(--deep); display: flex; align-items: center; gap: 26px; }
+  #logos img.club { height: 54px; }
+  #logos i { width: 4px; height: 54px; background: #14295a; opacity: .3; }
+  #logos img.college { width: 66px; height: 66px; border-radius: 50%; border: 4px solid #14295a; }
+  body.story #happy { margin-top: 56px; font-size: 72px; }
+  body.story #kids { margin-top: 30px; font-size: 92px; }
+  body.story #day { margin-top: 24px; font-size: 230px; }
+  body.story #scene { transform: scale(1.3); margin: 56px 0 36px; }
+  body.story #lvl { margin-top: 30px; }
+  body.story #tagline { margin-top: 36px; font-size: 64px; }
+  body.story #ps { margin-top: 24px; font-size: 26px; }
+  body.story #logos { padding: 14px 34px; }
+  body.story #logos img.club { height: 64px; } body.story #logos i { height: 64px; }
+  body.story #logos img.college { width: 78px; height: 78px; }
+</style>
+</head>
+<body>
+<svg id="stars" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+<div id="water" aria-hidden="true">
+  <svg id="wp1" class="sprite" style="position:absolute;left:70px;top:26px"></svg>
+  <svg id="wp2" class="sprite" style="position:absolute;left:820px;top:44px"></svg>
+  <svg id="wp3" class="sprite" style="position:absolute;left:460px;top:62px"></svg>
+</div>
+<main>
+  <div id="hud"><span><span class="l">1UP </span>141100</span><span class="r">14 NOV</span></div>
+  <div id="happy" class="glow">HAPPY</div>
+  <div id="kids">CHILDREN'S</div>
+  <div id="day" class="glow">DAY</div>
+  <div id="scene" aria-hidden="true">
+    <svg id="strings" viewBox="0 0 520 330"></svg>
+    <svg id="b1" class="sprite" style="left:70px;top:10px"></svg>
+    <svg id="b2" class="sprite" style="left:205px;top:0"></svg>
+    <svg id="b3" class="sprite" style="left:340px;top:22px"></svg>
+    <svg id="frog" class="sprite" style="left:172px;top:154px"></svg>
+  </div>
+  <div id="lvl"><div class="a">EVERY PRO STARTED AT</div><div class="b">PLAYER 1 · LEVEL 1</div></div>
+  <div id="tagline" class="vt">Stay curious. Never stop playing.</div>
+  <div id="ps">LEAP v5 STARTS TOMORROW · 6 AM</div>
+  <div id="logos"><img class="club" src="logo.png" alt="Code for Community"><i></i><img class="college" src="cgitr.png" alt="CGIT Raipur"></div>
+</main>
+<div id="scan"></div><div id="vig"></div>
+<script>
+  if (new URLSearchParams(location.search).get('fmt') === 'story') document.body.classList.add('story');
+  const PAL = { K: '#0b0620', G: '#9bff4a', D: '#4fb52a', W: '#ffffff', R: '#ff6fb5', P: '#ff3da5', C: '#3df2ff', Y: '#ffd23d', O: '#e09a12', E: '#3a2a6a' };
+  const FROG = ['..KKK......KKK..', '.KWWWK....KWWWK.', '.KWKWKKKKKKWKWK.', '.KWWWGGGGGGWWWK.', '..KGGGGGGGGGGK..', '.KGGRGGGGGGRGGK.', '.KGGGKGGGGKGGGK.', '.KGGGGKKKKGGGGK.', 'KGDGGGGGGGGGGDGK', 'KGDDGGGGGGGGDDGK', 'KGGDDGGGGGGDDGGK', '.KGGGGGGGGGGGGK.', 'KGGKKGGGGGGKKGGK', 'KKK..KKKKKK..KKK'];
+  const BAL = ['..KKKK..', '.KXXXXK.', 'KXWWXXXK', 'KXWXXXXK', 'KXXXXXXK', 'KXXXXXXK', '.KXXXXK.', '..KXXK..', '...KK...'];
+  const PAD = ['...KKKKKK...', '.KKGGGGGGKK.', 'KGGGGGGGGGGK', 'KGDGGGGGGDGK', '.KKGGGGGGKK.', '...KKKKKK...'];
+  function sprite(el, map, px) {
+    const w = map[0].length, h = map.length;
+    el.setAttribute('viewBox', `0 0 ${w} ${h}`); el.setAttribute('width', w * px); el.setAttribute('height', h * px);
+    el.innerHTML = map.flatMap((row, y) => [...row].map((c, x) => PAL[c] ? `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[c]}"/>` : '')).join('');
+    return el;
+  }
+  const $ = id => document.getElementById(id);
+  sprite($('frog'), FROG, 11);
+  [['b1', 'P'], ['b2', 'C'], ['b3', 'Y']].forEach(([id, c]) => sprite($(id), BAL.map(r => r.replaceAll('X', c)), 12));
+  [['wp1', 13], ['wp2', 10], ['wp3', 8]].forEach(([id, px]) => sprite($(id), PAD, px));
+  // strings: balloon knots (bottom-centre) to the frog's raised hand
+  const hand = [262, 196];
+  $('strings').innerHTML = [[118, 118], [253, 108], [388, 130]].map(([x, y]) => `<polyline points="${x},${y} ${(x + hand[0]) / 2 + 6},${(y + hand[1]) / 2} ${hand[0]},${hand[1]}" fill="none" stroke="#f4f1ff" stroke-width="3" opacity=".8"/>`).join('');
+  let seed = 14; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  let st = ''; for (let i = 0; i < 90; i++) { const s = rnd() < .2 ? 8 : 4; st += `<rect x="${Math.round(rnd() * 1070)}" y="${Math.round(rnd() * 1800)}" width="${s}" height="${s}" fill="${['#fff', '#3df2ff', '#ff3da5', '#ffd23d'][i % 4]}" opacity="${(.25 + rnd() * .5).toFixed(2)}"/>`; }
+  $('stars').innerHTML = st;
+</script>
+</body>
+</html>

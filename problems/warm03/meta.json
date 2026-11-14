@@ -1,0 +1,1 @@
+{"title": "The Biggest Catch", "difficulty": "Warm-up", "time_limit": 1, "memory_mb": 256, "topic": "arrays", "samples": ["4\n3 9 2 7\n", "3\n-5 -2 -8\n"], "tests": ["small", "neg", "one", "large"], "labels": {"neg": "every catch negative", "one": "a single frog", "large": "a very large input"}}

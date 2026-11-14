@@ -1,3 +1,1 @@
-{"title": "Hello, Pond", "difficulty": "Practice", "time_limit": 1, "memory_mb": 256,
- "samples": ["2 3\n", "-7 10\n"],
- "tests": ["small", "small", "big", "big", "max"]}
+{"title": "Hello, Pond", "difficulty": "Warm-up", "time_limit": 1, "memory_mb": 256, "samples": ["2 3\n", "-7 10\n"], "tests": ["small", "small", "big", "big", "max"], "topic": "io"}

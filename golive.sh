@@ -30,4 +30,4 @@ echo "== 5/5 site + API"
 npx wrangler deploy
 
 npx wrangler d1 execute leap-db --remote --command "SELECT COUNT(*) AS registrations, MAX(id) AS last_pass_number FROM users WHERE id != 0"
-echo "Live: https://leap-c4c.cringycollege.workers.dev  (admin: /admin, ID 'admin')"
+echo "Live: https://leapv5.online  (admin: /admin, ID 'admin')"

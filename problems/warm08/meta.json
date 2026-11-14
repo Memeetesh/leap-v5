@@ -1,0 +1,1 @@
+{"title": "Lily Steps", "difficulty": "Warm-up", "time_limit": 1, "memory_mb": 256, "topic": "patterns", "samples": ["3\n", "1\n"], "tests": ["small", "one", "max"], "labels": {"one": "n = 1", "max": "the biggest n"}}

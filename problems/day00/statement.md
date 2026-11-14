@@ -1,4 +1,4 @@
-This is a practice pad. It's always open and doesn't count toward your streak, so use it to try the editor, **Run** and **Submit**.
+This is the first warm-up on the practice rock. Warm-ups are always open and never count toward points or streaks, so use this one to try the editor, **Run** and **Submit**.
 
 Two frogs are sitting on the pond. The first has caught **a** flies and the second has caught **b** flies (a negative number means it owes flies to the pond). How many flies do they have together?
 

@@ -1,0 +1,1 @@
+{"title": "Hop Back Home", "difficulty": "Warm-up", "time_limit": 1, "memory_mb": 256, "topic": "arrays", "samples": ["5\n4 8 15 16 23\n", "1\n42\n"], "tests": ["small", "one", "large"], "labels": {"one": "a single pad", "large": "a very large input"}}

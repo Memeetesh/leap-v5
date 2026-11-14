@@ -1,0 +1,179 @@
+<template>
+  <style>
+    @font-face { font-family: 'Bagel Fat One'; src: url('assets/fonts/bagel.woff2') format('woff2'); font-weight: 400; font-display: block; }
+    @font-face { font-family: 'Familjen Grotesk'; src: url('assets/fonts/familjen.woff2') format('woff2'); font-weight: 400 700; font-display: block; }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #BFE5DB; color: #14295A; font-family: 'Familjen Grotesk', sans-serif; }
+    #root .disp { font-family: 'Bagel Fat One', sans-serif; font-weight: 400; letter-spacing: -1px; }
+    #sl-band { position: absolute; left: -200px; top: 330px; width: 1480px; height: 640px; background: #DDF3EC; transform: rotate(-9deg); }
+    #sl-ripples { position: absolute; left: 0; top: 0; }
+    #sl-head { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font-size: 92px; line-height: 1; text-shadow: 7px 7px 0 #F5B51E; }
+    #sl-head2 { position: absolute; left: 0; right: 0; top: 170px; text-align: center; font-size: 84px; line-height: 1.02; text-shadow: 7px 7px 0 #F5B51E; }
+    #sl-head2 .w { display: inline-block; white-space: pre; }
+    #sl-stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #sl-pad { position: absolute; left: 290px; top: 520px; }
+    .hero { position: absolute; left: 220px; top: 330px; width: 640px; height: 640px; transform-origin: 50% 88%; opacity: 0; }
+    .hero svg { width: 640px; height: 640px; overflow: visible; }
+    .name { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-size: 112px; line-height: 1; text-shadow: 7px 7px 0 #F5B51E; opacity: 0; }
+    .pills { position: absolute; left: 0; right: 0; top: 1088px; display: flex; justify-content: center; gap: 16px; opacity: 0; }
+    .pill { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 38px; line-height: 1; padding: 12px 24px 14px; border: 4px solid #14295A; border-radius: 999px; background: #fff; box-shadow: 5px 5px 0 #14295A; }
+    .pill.sun { background: #F5B51E; }
+    .stamp { position: absolute; left: 640px; top: 400px; padding: 12px 26px 16px; border: 9px solid #E8452A; border-radius: 22px; color: #E8452A; background: #ffffffd9; text-align: center; transform-origin: 50% 50%; opacity: 0; }
+    .stamp b { display: block; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: 70px; line-height: 1; }
+    .stamp span { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 40px; color: #14295A; }
+    #sl-ok { border-color: #3F9A4A; color: #3F9A4A; left: 610px; }
+    #sl-line { position: absolute; left: 90px; right: 90px; top: 1090px; text-align: center; font-weight: 600; font-size: 44px; line-height: 1.2; }
+    #sl-line .w { display: inline-block; white-space: pre; }
+    #sl-roster { position: absolute; left: 83px; top: 1168px; display: flex; gap: 16px; }
+    .tile { position: relative; width: 170px; height: 150px; border: 5px solid #14295A; border-radius: 22px; background: #fff; box-shadow: 6px 6px 0 #14295A; }
+    .tile svg.f { position: absolute; left: 21px; top: 6px; width: 128px; height: 128px; overflow: visible; }
+    .tile .lock { position: absolute; right: -14px; top: -16px; width: 54px; height: 54px; }
+    .tile .need { position: absolute; left: 50%; bottom: -22px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 28px; line-height: 1; padding: 6px 12px 8px; border: 3px solid #14295A; border-radius: 999px; background: #F5B51E; white-space: nowrap; opacity: 0; }
+    .tile .dim { position: absolute; inset: 0; border-radius: 17px; background: #14295A; opacity: 0.18; }
+    #sl-flash { position: absolute; inset: 0; border-radius: 17px; background: #F5B51E; opacity: 0; }
+    #sl-cursor { position: absolute; left: 70px; top: 1155px; width: 196px; height: 176px; border: 9px solid #F5B51E; border-radius: 30px; box-shadow: 0 0 0 5px #14295A, inset 0 0 0 4px #14295A; }
+    #sl-cursor i { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); font-style: normal; font-family: 'Bagel Fat One', sans-serif; font-size: 34px; line-height: 1; padding: 6px 14px 8px; background: #F5B51E; border: 4px solid #14295A; border-radius: 14px; }
+    #sl-wipe { position: absolute; left: -400px; top: -200px; width: 1900px; height: 2400px; background: #F5B51E; transform: rotate(-12deg); }
+  </style>
+  <div id="root" data-composition-id="select" data-width="1080" data-height="1920">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <!-- the site's frog and its level outfits (public/app.js) -->
+        <g id="sl-frog" stroke="#14295A" stroke-width="2.6" stroke-linejoin="round">
+          <ellipse cx="-21" cy="17" rx="8" ry="13" transform="rotate(-35 -21 17)" fill="#5FAE2E"/><ellipse cx="21" cy="17" rx="8" ry="13" transform="rotate(35 21 17)" fill="#5FAE2E"/>
+          <ellipse cx="-19" cy="-6" rx="5" ry="8" transform="rotate(30 -19 -6)" fill="#5FAE2E"/><ellipse cx="19" cy="-6" rx="5" ry="8" transform="rotate(-30 19 -6)" fill="#5FAE2E"/>
+          <ellipse cx="0" cy="4" rx="19" ry="22" fill="#8BD346"/><circle cx="-6" cy="12" r="3" fill="#5FAE2E" stroke="none"/><circle cx="6" cy="17" r="2.4" fill="#5FAE2E" stroke="none"/>
+          <circle cx="-10" cy="-15" r="8.5" fill="#8BD346"/><circle cx="10" cy="-15" r="8.5" fill="#8BD346"/><circle cx="-10" cy="-16" r="5" fill="#fff" stroke-width="1.6"/><circle cx="10" cy="-16" r="5" fill="#fff" stroke-width="1.6"/>
+          <circle cx="-9" cy="-17" r="2.4" fill="#14295A" stroke="none"/><circle cx="11" cy="-17" r="2.4" fill="#14295A" stroke="none"/><path d="M-6 -4 Q0 1 6 -4" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="-12" cy="-4" r="2.6" fill="#F59CB8" stroke="none"/><circle cx="12" cy="-4" r="2.6" fill="#F59CB8" stroke="none"/>
+        </g>
+        <g id="sl-bow" stroke="#14295A" stroke-width="1.8" stroke-linejoin="round"><path d="M0 -26 L-11 -33 L-11 -19 Z" fill="#E6197F"/><path d="M0 -26 L11 -33 L11 -19 Z" fill="#E6197F"/><circle cx="0" cy="-26" r="3" fill="#F59CB8"/></g>
+        <g id="sl-shades"><g stroke="#14295A" stroke-width="1.6"><rect x="-17" y="-20" width="14" height="8" rx="3" fill="#14295A"/><rect x="3" y="-20" width="14" height="8" rx="3" fill="#14295A"/><path d="M-3 -17h6" stroke-width="2"/></g><path d="M-14 -18l4 0M6 -18l4 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></g>
+        <path id="sl-cape" d="M-11 -10 Q-30 -2 -38 26 Q-26 20 -18 26 Q0 16 18 26 Q26 20 38 26 Q30 -2 11 -10 Z" fill="#E8452A" stroke="#14295A" stroke-width="2.4" stroke-linejoin="round"/>
+        <g id="sl-crown"><path d="M-13 -24 L-15 -36 L-7 -30 L0 -39 L7 -30 L15 -36 L13 -24 Z" fill="#F5B51E" stroke="#14295A" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-34" r="1.8" fill="#E8452A"/></g>
+        <g id="sl-lotus"><g stroke="#14295A" stroke-width="1.3"><ellipse rx="3.2" ry="7" cy="-5" fill="#E6197F"/><ellipse rx="3.2" ry="7" cy="-5" transform="rotate(60)" fill="#E6197F"/><ellipse rx="3.2" ry="7" cy="-5" transform="rotate(120)" fill="#E6197F"/><ellipse rx="3.2" ry="7" cy="-5" transform="rotate(180)" fill="#E6197F"/><ellipse rx="3.2" ry="7" cy="-5" transform="rotate(240)" fill="#E6197F"/><ellipse rx="3.2" ry="7" cy="-5" transform="rotate(300)" fill="#E6197F"/></g><circle r="3" fill="#FFE17A" stroke="#14295A" stroke-width="1.3"/></g>
+        <g id="sl-lockart"><rect x="-15" y="-4" width="30" height="24" rx="5" fill="#F5B51E" stroke="#14295A" stroke-width="3.2"/><path d="M-9 -4v-7a9 9 0 0 1 18 0v7" fill="none" stroke="#14295A" stroke-width="3.6"/><circle cx="0" cy="7" r="3" fill="#14295A"/></g>
+      </defs>
+    </svg>
+    <div id="sl-band"></div>
+    <div id="sl-deco" aria-hidden="true">
+      <svg class="dp" style="position:absolute;left:40px;top:1470px" width="230" height="230" viewBox="-50 -50 100 100"><path transform="rotate(200)" d="M0 0L42.7 14.2A45 45 0 1 1 42.7 -14.2Z" fill="#3F9A4A" stroke="#2E7A38" stroke-width="2.5" opacity="0.55"/></svg>
+      <svg class="dp" style="position:absolute;left:330px;top:1640px" width="170" height="170" viewBox="-50 -50 100 100"><path transform="rotate(20)" d="M0 0L42.7 14.2A45 45 0 1 1 42.7 -14.2Z" fill="#3F9A4A" stroke="#2E7A38" stroke-width="2.5" opacity="0.45"/></svg>
+      <svg class="dp" style="position:absolute;left:640px;top:1500px" width="200" height="200" viewBox="-50 -50 100 100"><path transform="rotate(300)" d="M0 0L42.7 14.2A45 45 0 1 1 42.7 -14.2Z" fill="#3F9A4A" stroke="#2E7A38" stroke-width="2.5" opacity="0.5"/></svg>
+      <svg class="dp" style="position:absolute;left:860px;top:1700px" width="150" height="150" viewBox="-50 -50 100 100"><path transform="rotate(110)" d="M0 0L42.7 14.2A45 45 0 1 1 42.7 -14.2Z" fill="#3F9A4A" stroke="#2E7A38" stroke-width="2.5" opacity="0.4"/></svg>
+    </div>
+    <div id="sl-head" class="disp">SELECT YOUR FROG</div>
+    <div id="sl-head2" class="disp"><span class="w">Everyone </span><span class="w">starts</span><br><span class="w">as </span><span class="w">a </span><span class="w">Tadpole.</span></div>
+    <div id="sl-stage">
+      <!-- the stage: the site's lily pad -->
+      <svg id="sl-pad" width="500" height="500" viewBox="-250 -250 500 500" aria-hidden="true">
+        <g transform="rotate(118)"><path d="M0 0L237.4 78.6A250 250 0 1 1 237.4 -78.6Z" fill="#14295A" opacity="0.14" transform="translate(10 14)"/><path d="M0 0L237.4 78.6A250 250 0 1 1 237.4 -78.6Z" fill="#3F9A4A" stroke="#2E7A38" stroke-width="7"/>
+        <path d="M0 0L-114 -158M0 0L88 -175M0 0L120 154M0 0L-81 180M0 0L-195 27" stroke="#58B65F" stroke-width="6" stroke-linecap="round"/></g>
+      </svg>
+      <div id="hf1" class="hero"><svg viewBox="-40 -40 80 80"><use href="#sl-frog"/></svg></div>
+      <div id="hf2" class="hero"><svg viewBox="-40 -40 80 80"><use href="#sl-frog"/><use class="bow" href="#sl-bow"/></svg></div>
+      <div id="hf3" class="hero"><svg viewBox="-40 -40 80 80"><use href="#sl-frog"/><use href="#sl-shades"/><rect class="glint" x="-17" y="-21" width="3" height="10" fill="#fff" opacity="0" transform="skewX(-20)"/></svg></div>
+      <div id="hf4" class="hero"><svg viewBox="-40 -40 80 80"><use class="cape" href="#sl-cape" style="transform-origin:0px -10px"/><use href="#sl-frog"/><use href="#sl-shades"/></svg></div>
+      <div id="hf5" class="hero"><svg viewBox="-40 -40 80 80"><use href="#sl-cape" style="transform-origin:0px -10px"/><use href="#sl-frog"/><use href="#sl-shades"/><use href="#sl-crown"/><g class="spark" transform="translate(16 -38)" opacity="0"><path d="M0 -6L1.5 -1.5 6 0 1.5 1.5 0 6-1.5 1.5-6 0-1.5-1.5Z" fill="#fff" stroke="#14295A" stroke-width="0.8"/></g></svg></div>
+    </div>
+    <div id="sl-n1" class="name disp">TADPOLE</div>
+    <div id="sl-n2" class="name disp">FROGLET</div>
+    <div id="sl-n3" class="name disp">HOPPER</div>
+    <div id="sl-n4" class="name disp">LEAPER</div>
+    <div id="sl-n5" class="name disp">POND LEGEND</div>
+    <div id="sl-p1" class="pills"><span class="pill">Level 1</span><span class="pill sun">Starting frog</span></div>
+    <div id="sl-p2" class="pills"><span class="pill">Level 2</span><span class="pill sun">Outfit: Bow</span></div>
+    <div id="sl-p3" class="pills"><span class="pill">Level 3</span><span class="pill sun">Outfit: Shades</span></div>
+    <div id="sl-p4" class="pills"><span class="pill">Level 4</span><span class="pill sun">Outfit: Cape</span></div>
+    <div id="sl-p5" class="pills"><span class="pill">Level 5</span><span class="pill sun">Outfit: Crown</span></div>
+    <div id="sl-s2" class="stamp"><b>LOCKED</b><span><svg width="34" height="34" viewBox="-10 -10 20 20"><use href="#sl-lotus"/></svg>300</span></div>
+    <div id="sl-s3" class="stamp"><b>LOCKED</b><span><svg width="34" height="34" viewBox="-10 -10 20 20"><use href="#sl-lotus"/></svg>900</span></div>
+    <div id="sl-s4" class="stamp"><b>LOCKED</b><span><svg width="34" height="34" viewBox="-10 -10 20 20"><use href="#sl-lotus"/></svg>1800</span></div>
+    <div id="sl-s5" class="stamp"><b>LOCKED</b><span><svg width="34" height="34" viewBox="-10 -10 20 20"><use href="#sl-lotus"/></svg>3000</span></div>
+    <div id="sl-ok" class="stamp"><b>SELECTED</b></div>
+    <div id="sl-line"><span class="w">Earn </span><span class="w">lotus </span><span class="w">points </span><span class="w">every </span><span class="w">day </span><span class="w">to </span><span class="w">unlock </span><span class="w">the </span><span class="w">rest.</span></div>
+    <div id="sl-roster">
+      <div class="tile" id="sl-t1"><div id="sl-flash"></div><svg class="f" viewBox="-40 -40 80 80"><use href="#sl-frog"/></svg></div>
+      <div class="tile" id="sl-t2"><svg class="f" viewBox="-40 -40 80 80"><use href="#sl-frog"/><use href="#sl-bow"/></svg><div class="dim"></div><svg class="lock" viewBox="-20 -20 40 40"><use href="#sl-lockart"/></svg><span class="need"><svg width="26" height="26" viewBox="-10 -10 20 20"><use href="#sl-lotus"/></svg>300</span></div>
+      <div class="tile" id="sl-t3"><svg class="f" viewBox="-40 -40 80 80"><use href="#sl-frog"/><use href="#sl-shades"/></svg><div class="dim"></div><svg class="lock" viewBox="-20 -20 40 40"><use href="#sl-lockart"/></svg><span class="need"><svg width="26" height="26" viewBox="-10 -10 20 20"><use href="#sl-lotus"/></svg>900</span></div>
+      <div class="tile" id="sl-t4"><svg class="f" viewBox="-40 -40 80 80"><use href="#sl-cape"/><use href="#sl-frog"/><use href="#sl-shades"/></svg><div class="dim"></div><svg class="lock" viewBox="-20 -20 40 40"><use href="#sl-lockart"/></svg><span class="need"><svg width="26" height="26" viewBox="-10 -10 20 20"><use href="#sl-lotus"/></svg>1800</span></div>
+      <div class="tile" id="sl-t5"><svg class="f" viewBox="-40 -40 80 80"><use href="#sl-cape"/><use href="#sl-frog"/><use href="#sl-shades"/><use href="#sl-crown"/></svg><div class="dim"></div><svg class="lock" viewBox="-20 -20 40 40"><use href="#sl-lockart"/></svg><span class="need"><svg width="26" height="26" viewBox="-10 -10 20 20"><use href="#sl-lotus"/></svg>3000</span></div>
+    </div>
+    <div id="sl-cursor"><i>P1</i></div>
+    <div id="sl-wipe"></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const T = [0, 2, 4, 6, 8];                 // hover each level on the bar (120 BPM)
+      const X = [70, 256, 442, 628, 814];        // cursor over each tile
+      const BAND = ['#DDF3EC', '#F59CB8', '#9AD4C3', '#F9C9BF', '#FFE17A'];
+      const BACK = 10.05, PICK = 10.5;
+
+      // frame 0: Tadpole already on stage (the thumbnail)
+      tl.set(['#hf1', '#sl-n1', '#sl-p1'], { opacity: 1 }, 0);
+      const swapIn = (k, at) => {
+        tl.fromTo(`#hf${k}`, { opacity: 0, x: 320, y: -70, scale: 0.88 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.26, ease: 'power3.out', immediateRender: false }, at);
+        tl.fromTo(`#hf${k}`, { scaleY: 0.86, scaleX: 1.1 }, { scaleY: 1, scaleX: 1, duration: 0.32, ease: 'back.out(2.2)', immediateRender: false }, at + 0.24);
+        tl.fromTo(`#sl-n${k}`, { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power4.out', immediateRender: false }, at + 0.06);
+        tl.fromTo(`#sl-p${k}`, { opacity: 0, y: 0 }, { opacity: 1, duration: 0.14, ease: 'power2.out', immediateRender: false }, at + 0.16);
+      };
+      const swapOut = (k, at) => {
+        tl.to(`#hf${k}`, { opacity: 0, x: -260, y: -30, duration: 0.16, ease: 'power2.in' }, at);
+        tl.to([`#sl-n${k}`, `#sl-p${k}`], { opacity: 0, duration: 0.1, ease: 'power1.in' }, at);
+      };
+      for (let k = 2; k <= 5; k++) {
+        const at = T[k - 1];
+        tl.to('#sl-cursor', { x: X[k - 1] - X[0], duration: 0.2, ease: 'power3.inOut' }, at - 0.1);
+        swapOut(k - 1, at);
+        swapIn(k, at + 0.04);
+        tl.to('#sl-band', { backgroundColor: BAND[k - 1], duration: 0.25, ease: 'power2.inOut' }, at);
+        tl.fromTo(`#sl-s${k}`, { opacity: 0, scale: 1.9, rotation: -2 }, { opacity: 1, scale: 1, rotation: -10, duration: 0.2, ease: 'power4.out' }, at + 0.4);
+        tl.to(`#sl-s${k}`, { opacity: 0, duration: 0.1 }, (T[k] ?? BACK) - 0.02);
+      }
+      // signature moves: bow wiggle, shades glint, cape flutter, crown sparkle
+      tl.fromTo('#hf2 .bow', { rotation: 0 }, { rotation: 12, duration: 0.12, ease: 'sine.inOut', yoyo: true, repeat: 3, transformOrigin: '0px -26px' }, T[1] + 0.5);
+      tl.fromTo('#hf3 .glint', { opacity: 0, x: 0 }, { opacity: 1, x: 30, duration: 0.35, ease: 'power2.inOut' }, T[2] + 0.55);
+      tl.to('#hf3 .glint', { opacity: 0, duration: 0.1 }, T[2] + 0.9);
+      tl.fromTo('#hf4 .cape', { scaleX: 1 }, { scaleX: 1.12, duration: 0.18, ease: 'sine.inOut', yoyo: true, repeat: 3 }, T[3] + 0.5);
+      tl.fromTo('#hf5 .spark', { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1.4, duration: 0.2, ease: 'power3.out', transformOrigin: '16px -38px' }, T[4] + 0.55);
+      tl.to('#hf5 .spark', { opacity: 0, scale: 0.4, duration: 0.25, ease: 'power2.in' }, T[4] + 0.85);
+      // ACCESS DENIED on the legend: the stage shakes once
+      tl.fromTo('#sl-stage', { x: 0 }, { x: 14, duration: 0.05, ease: 'sine.inOut', yoyo: true, repeat: 5 }, T[4] + 0.42);
+
+      // back to the start: zip to Tadpole and pick it
+      tl.to('#sl-cursor', { x: 0, duration: 0.45, ease: 'power3.inOut' }, BACK - 0.45);
+      swapOut(5, BACK);
+      swapIn(1, BACK + 0.04);
+      tl.to('#sl-band', { backgroundColor: BAND[0], duration: 0.25 }, BACK);
+      tl.fromTo('#sl-flash', { opacity: 0 }, { opacity: 1, duration: 0.06 }, PICK);
+      tl.to('#sl-flash', { opacity: 0, duration: 0.3, ease: 'power2.out' }, PICK + 0.08);
+      tl.fromTo('#sl-cursor', { scale: 1 }, { scale: 0.92, duration: 0.06, yoyo: true, repeat: 1 }, PICK);
+      tl.to('#hf1', { y: -110, duration: 0.2, ease: 'power2.out' }, PICK);
+      tl.to('#hf1', { y: 0, duration: 0.2, ease: 'power2.in' }, PICK + 0.2);
+      tl.fromTo('#hf1', { scaleY: 0.85, scaleX: 1.1 }, { scaleY: 1, scaleX: 1, duration: 0.3, ease: 'back.out(2.2)', immediateRender: false }, PICK + 0.4);
+      tl.fromTo('#sl-ok', { opacity: 0, scale: 1.9, rotation: -2 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.2, ease: 'power4.out' }, PICK + 0.15);
+
+      // everyone starts as a Tadpole; points unlock the rest
+      tl.to('#sl-head', { opacity: 0, filter: 'blur(8px)', duration: 0.16, ease: 'power2.in' }, 11.4);
+      tl.to('#sl-ok', { opacity: 0, duration: 0.15 }, 11.4);
+      tl.to('#sl-cursor i', { opacity: 0, duration: 0.15 }, 11.4);
+      // the pond below the roster drifts gently
+      tl.to('#sl-deco .dp', { y: (i) => [10, -8, 12, -10][i], rotation: (i) => [4, -3, 5, -4][i], duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: 7, stagger: 0.3 }, 0);
+      tl.fromTo('#sl-head2 .w', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out', stagger: 0.08 }, 11.55);
+      tl.to('#sl-p1', { opacity: 0, duration: 0.12 }, 12.0);
+      tl.fromTo('#sl-line .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, ease: 'power2.out', stagger: 0.05 }, 12.1);
+      [2, 3, 4, 5].forEach((k, i) => {
+        const at = 12.5 + i * 0.5;
+        tl.to(`#sl-t${k} .lock`, { y: -60, rotation: 25, opacity: 0, duration: 0.3, ease: 'power2.in' }, at);
+        tl.to(`#sl-t${k} .dim`, { opacity: 0, duration: 0.2 }, at);
+        tl.fromTo(`#sl-t${k} .need`, { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power4.out' }, at + 0.05);
+        tl.fromTo(`#sl-t${k}`, { y: 0 }, { y: -16, duration: 0.12, ease: 'power2.out', yoyo: true, repeat: 1 }, at);
+      });
+      // a sun-coloured wipe carries us to the end card
+      tl.fromTo('#sl-wipe', { x: -2100 }, { x: 0, duration: 0.45, ease: 'power2.in' }, 14.85); // covers the screen at 15.3; the end card carries it on
+      // the frog on stage keeps breathing and blinking (a character idle, not a title loop)
+      tl.to('#sl-stage .hero svg', { scaleY: 1.015, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: 15, transformOrigin: '50% 88%' }, 0);
+      window.__timelines['select'] = tl;
+    })();
+  </script>
+</template>

@@ -9,6 +9,12 @@
   "assets": {
     "directory": "public"
   },
+  // the site lives on leapv5.online (Cloudflare zone); the old workers.dev link keeps working for links already shared
+  "routes": [
+    { "pattern": "leapv5.online", "custom_domain": true },
+    { "pattern": "www.leapv5.online", "custom_domain": true }
+  ],
+  "workers_dev": true,
   "d1_databases": [
     { "binding": "DB", "database_name": "leap-db", "database_id": "03b87902-4c1f-42bd-b4b3-df78efe7443b" }
   ],

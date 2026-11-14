@@ -1,0 +1,1 @@
+{"title": "Total Catch", "difficulty": "Warm-up", "time_limit": 1, "memory_mb": 256, "topic": "datatypes", "samples": ["3\n4 5 6\n", "3\n1000000000 1000000000 1000000000\n"], "tests": ["small", "large", "max"], "labels": {"large": "a very large input", "max": "maximum values (watch for overflow)"}}

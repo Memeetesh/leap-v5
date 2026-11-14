@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* one address for everyone: old workers.dev links and www. go to leapv5.online */if(/\.workers\.dev$|^www\./.test(location.hostname))location.replace('https://leapv5.online'+location.pathname+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Problem | LEAP v5</title>
 <meta name="theme-color" content="#BFE5DB">
@@ -41,6 +42,10 @@
 .md code{font-family:var(--mono);font-size:.88em;background:var(--mist);border:1px solid var(--edge);border-radius:5px;padding:0 4px}
 .md pre code{border:0;background:none;padding:0;font-size:inherit}
 .md pre{max-width:100%}
+pre[data-label]{position:relative;padding-top:28px!important}
+pre[data-label]::before{content:attr(data-label);position:absolute;top:7px;left:12px;font:700 11.5px 'Familjen Grotesk',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.watch{margin:22px 0 4px}.watch h3{margin:0 0 10px}
+.watch-row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:8px 0 0;font-size:14.5px;font-weight:700}.watch-row a{color:var(--blue)}
 .left{min-width:0;overflow-wrap:anywhere}
 .next{margin-top:18px}
 .sample{margin-top:16px}
@@ -109,7 +114,8 @@ dialog.sheet::backdrop{background:#14295A88}
 .newb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .newb span{border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:700;background:#FFF7DE}
 .party-row{display:flex;gap:10px;margin-top:14px}
-.party-row .btn{flex:1}
+.party-row .btn{flex:1;white-space:nowrap}
+@media (max-width:400px){.party-row{flex-direction:column}}
 
 
 @media (max-width:900px){
@@ -147,7 +153,8 @@ const LANGS = {
 };
 const FROM_REG = { 'C++': 'cpp', Java: 'java', Python: 'py', 'Not sure yet': 'py' };
 const NAMES = { OK: 'Ran', AC: 'Accepted', WA: 'Wrong answer', TLE: 'Too slow', RE: 'Crashed', CE: "Didn't compile", IE: 'Judge hiccup', PENDING: 'Judging' };
-const day = Math.max(0, parseInt(new URLSearchParams(location.search).get('n') ?? '0', 10) || 0);
+// ids 1..30 are contest days; 0, -1, -2 ... are the warm-ups on the practice rock (warm-up 1, 2, 3 ...)
+const day = parseInt(new URLSearchParams(location.search).get('n') ?? '0', 10) || 0, warm = day <= 0, label = warm ? `Warm-up ${1 - day}` : `Day ${day}`;
 let me, P, cm, lang, offset = 0;
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const md = s => marked.parse(s || '');
@@ -162,7 +169,7 @@ const md = s => marked.parse(s || '');
   app.hidden = false;
   if (P.locked) return showLocked(app);
   if (P.status !== 200) { app.innerHTML = `<div class="card lockedday"><h1 class="display">No pad here</h1><p>${esc(P.error || 'This problem does not exist.')}</p><p style="margin-top:16px"><a class="btn" href="/pond">Back to your pond</a></p></div>`; return; }
-  document.title = `Day ${day}: ${P.title} | LEAP v5`;
+  document.title = `${label}: ${P.title} | LEAP v5`;
   render(app);
   if (!store.get('leap:tour')) setTimeout(tour, 600);
 })();
@@ -176,16 +183,18 @@ function showLocked(app) {
 }
 
 function render(app) {
-  const solved = me.solved.includes(day);
+  const solved = (warm ? me.warmups : me.solved).includes(day);
   const firstTab = P.lesson && !P.lesson_read ? 'learn' : 'problem';
   app.innerHTML = `
   <div class="head">
-    <span class="day">${day ? 'Day ' + day : 'Practice'}</span>
+    <span class="day">${label}</span>
     <h1 class="display">${esc(P.title)}</h1>
     <span class="diff ${esc(P.difficulty)}">${esc(P.difficulty)}</span>
     ${solved ? '<span class="v AC">Solved</span>' : ''}
     <span class="lim">Time ${P.time_limit}s (C++) · Memory ${P.memory_mb} MB</span>
-    <span class="nav">${day > 1 ? `<a class="pill" href="/day?n=${day - 1}" aria-label="Previous day">← Day ${day - 1}</a>` : ''}${day && day < 30 ? `<a class="pill" href="/day?n=${day + 1}" aria-label="Next day">Day ${day + 1} →</a>` : ''}</span>
+    <span class="nav">${warm
+      ? `${day < 0 ? `<a class="pill" href="/day?n=${day + 1}" aria-label="Previous warm-up">← Warm-up ${-day}</a>` : ''}${me.days[day - 1] ? `<a class="pill" href="/day?n=${day - 1}" aria-label="Next warm-up">Warm-up ${2 - day} →</a>` : ''}`
+      : `${day > 1 ? `<a class="pill" href="/day?n=${day - 1}" aria-label="Previous day">← Day ${day - 1}</a>` : ''}${day < 30 ? `<a class="pill" href="/day?n=${day + 1}" aria-label="Next day">Day ${day + 1} →</a>` : ''}`}</span>
   </div>
   <div class="tabs" role="tablist" id="tabs">
     ${P.lesson ? `<button role="tab" data-t="learn">Learn${P.lesson_read ? '' : '<span class="dot" aria-label="new"></span>'}</button>` : ''}
@@ -195,7 +204,7 @@ function render(app) {
   </div>
   <div class="cols" id="cols">
     <section class="card left" id="left">
-      <div class="pane p-learn md">${md(P.lesson)}<div class="next"><button class="btn" id="go-problem">Start the problem →</button></div></div>
+      <div class="pane p-learn md">${md(P.lesson)}<div class="watch" id="watch"></div><div class="next"><button class="btn" id="go-problem">Start the problem →</button></div></div>
       <div class="pane p-problem">
         <div class="md">${md(P.statement)}</div>
         ${P.samples.map((s, i) => `<div class="sample"><h3>Sample ${i + 1}</h3><div class="io">
@@ -237,20 +246,52 @@ function render(app) {
   // hints, solution
   if (P.hints_total) drawHints();
   drawSolution();
+  tagCode($('left'));
 
   // editor: saved code, else this problem's starter (which already reads the input), else a blank template
   lang = store.get('leap:lang') || FROM_REG[me.user.lang] || 'cpp';
   $('lang').value = lang;
   cm = CodeMirror.fromTextArea($('code'), { lineNumbers: true, lineWrapping: true, indentUnit: 4, tabSize: 4, matchBrackets: true, autoCloseBrackets: true, mode: LANGS[lang].mode, extraKeys: { Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('    ') } });
   loadCode();
+  drawWatch();
+  showLangCode();
   cm.on('change', () => store.set(key(), cm.getValue()));
-  $('lang').onchange = () => { lang = $('lang').value; store.set('leap:lang', lang); cm.setOption('mode', LANGS[lang].mode); loadCode(); };
+  $('lang').onchange = () => { lang = $('lang').value; store.set('leap:lang', lang); cm.setOption('mode', LANGS[lang].mode); loadCode(); drawWatch(); showLangCode(); };
   $('reset').onclick = () => { if (confirm('Replace your code with the starter code?')) cm.setValue(starter()); };
   $('run').onclick = () => go('run');
   $('submit').onclick = () => go('submit');
   drawSubs(P.submissions);
 }
 const key = () => `leap:code:${day}:${lang}`;
+
+// lessons and solutions carry code in several languages: label each block, and when one is in the
+// language you're coding in, show only that one
+const MD_LANG = { python: ['py', 'Python'], cpp: ['cpp', 'C++'], java: ['java', 'Java'] };
+function tagCode(root) {
+  root.querySelectorAll('pre > code[class*="language-"]').forEach(c => {
+    const m = MD_LANG[(c.className.match(/language-(\w+)/) || [])[1]];
+    if (m) Object.assign(c.parentElement.dataset, { lang: m[0], label: m[1] });
+  });
+}
+function showLangCode() {
+  document.querySelectorAll('.p-learn, #solpane').forEach(root => {
+    const blocks = [...root.querySelectorAll('pre[data-lang]')], has = blocks.some(b => b.dataset.lang === lang);
+    blocks.forEach(b => b.hidden = has && b.dataset.lang !== lang);
+  });
+}
+
+// warm-ups: a video on the Learn tab for this problem's idea, in the language being coded and the chosen English / Hindi
+async function drawWatch() {
+  const box = $('watch');
+  if (!box || !P.topic || !(await loadVideos())) return;
+  const code = CODES[lang] ? lang : vCode(me), med = vMed(), other = med === 'en' ? 'hi' : 'en';
+  const v = pickVideo(P.topic, code, med);
+  if (!v) { box.innerHTML = ''; return; }
+  const canSwitch = pickVideo(P.topic, code, other)?.med === other && v.med !== other;
+  box.innerHTML = `<h3>🎬 Watch it explained</h3>${videoCard(v)}
+    <p class="watch-row">${canSwitch ? `<button class="linkbtn" id="watch-med"${other === 'hi' ? ' lang="hi"' : ''}>${other === 'hi' ? 'हिंदी में देखें' : 'Watch in English'}</button>` : ''}<a href="/learn">More warm-up videos →</a></p>`;
+  if (canSwitch) $('watch-med').onclick = () => { ls.set('leap:vmed', other); drawWatch(); };
+}
 const starter = () => P.starters?.[lang] || LANGS[lang].tpl;
 function loadCode() {
   cm.setValue(store.get(key()) || starter());
@@ -290,7 +331,7 @@ function drawHints() {
 
 function drawSolution() {
   const pane = $('solpane');
-  if (P.solution) { pane.innerHTML = `<div class="md">${md(P.solution)}</div>`; return; }
+  if (P.solution) { pane.innerHTML = `<div class="md">${md(P.solution)}</div>`; tagCode(pane); if (lang) showLangCode(); return; }
   pane.innerHTML = `<div class="locked-sol">${frogSvg(80)}<h2 class="display" style="font-size:1.5rem;margin:6px 0">The solution is still underwater</h2>
     <p style="color:var(--ink-soft)">It surfaces when Day ${day + 1} unlocks, so everyone gets a fair try first. Until then, the hints in the Problem tab can help.</p>
     <div class="cd" id="sol-cd"></div><button class="btn ghost" onclick="showTab('problem')">Back to the problem</button></div>`;
@@ -333,7 +374,6 @@ async function go(kind) {
   const btns = [$('run'), $('submit')];
   btns.forEach(b => b.disabled = true);
   $('result').innerHTML = `<div class="line"><span class="ripple"></span> ${kind === 'run' ? 'Running' : `Judging on ${P.tests} tests`}…</div>`;
-  const wasSolved = me.solved.includes(day);
   const r = await api('/' + kind, { day, lang, code: cm.getValue(), ...(kind === 'run' && custom != null && { input: custom }) });
   btns.forEach(b => b.disabled = false);
   if (r.status !== 200) { $('result').innerHTML = `<p class="line" style="color:var(--red)">${esc(r.error || 'Something went wrong, try again.')}</p>`; return; }
@@ -353,7 +393,7 @@ async function go(kind) {
     if (r.first_solve) {
       const before = me, m2 = await api('/me');
       if (m2.status === 200) { me = m2; fillBar(me); }
-      html = `<div class="win">${frogSvg(64, me.level.n)}<div><b style="font-size:1.2rem">${day ? `Pad ${day} reached! 🎉` : 'First hop done! 🎉'}</b><br>Streak: ${me.streak} 🔥 · ${me.points} 🪷</div></div>` + html;
+      html = `<div class="win">${frogSvg(64, me.level.n, mySkin(me.level.n))}<div><b style="font-size:1.2rem">${!warm ? `Pad ${day} reached! 🎉` : day === 0 ? 'First hop done! 🎉' : `${label} done! 🎉`}</b><br>Streak: ${me.streak} 🔥 · ${me.points} 🪷</div></div>` + html;
       celebrate(r.reward, before, me);
     } else toast('Accepted');
   }
@@ -366,17 +406,19 @@ function celebrate(reward, before, after) {
   confetti();
   const newBadges = BADGES.filter(([id]) => after.badges.includes(id) && !before.badges.includes(id));
   const up = after.level.n > before.level.n;
-  $('partybody').innerHTML = `<div class="party-top">${frogSvg(110, after.level.n)}
-      <h2 id="party-t">${day ? `Pad ${day} reached!` : 'First hop!'}</h2>
-      <p>${day ? `${esc(P.title)} · ${after.streak} day streak 🔥` : 'You know how the judge works now. See you on Day 1 🐸'}</p></div>
+  // warm-ups: the next unsolved one after this, else any unsolved one
+  const ids = warmIds(after), nxt = warm ? ids.find(d => d < day && !after.warmups.includes(d)) ?? ids.find(d => !after.warmups.includes(d)) : null;
+  $('partybody').innerHTML = `<div class="party-top">${frogSvg(110, after.level.n, mySkin(after.level.n))}
+      <h2 id="party-t">${!warm ? `Pad ${day} reached!` : day === 0 ? 'First hop!' : `${label} done!`}</h2>
+      <p>${!warm ? `${esc(P.title)} · ${after.streak} day streak 🔥` : nxt != null ? `Up next on the practice rock: <b>${esc(after.days[nxt]?.title || 'Warm-up ' + (1 - nxt))}</b>` : 'Every warm-up is done. You’re ready for the contest 🐸'}</p></div>
     ${reward && reward.total ? `<div class="gain">${reward.items.map(([k, v]) => `<div><span>${esc(k)}</span><span>+${v} 🪷</span></div>`).join('')}<div><span>Total</span><span>+${reward.total} 🪷</span></div></div>` : ''}
     ${up ? `<div class="lvlup">⬆️ Level up! You're a ${esc(after.level.name)} now. Your frog got a new look.</div>` : ''}
     ${levelCard(after)}
     ${newBadges.length ? `<p style="margin-top:12px;font-weight:700">New badge${newBadges.length > 1 ? 's' : ''}</p><div class="newb">${newBadges.map(([, e, n]) => `<span>${e} ${esc(n)}</span>`).join('')}</div>` : ''}
-    <div class="party-row">${day ? '<button class="btn" id="share">Share my hop</button>' : ''}<a class="btn ghost" href="/pond">Back to my pond</a></div>`;
+    <div class="party-row">${!warm ? '<button class="btn" id="share">Share my hop</button>' : nxt != null ? `<a class="btn" href="/day?n=${nxt}">Warm-up ${1 - nxt} →</a>` : '<a class="btn" href="/learn">Warm-up videos</a>'}<a class="btn ghost" href="/pond">Back to my pond</a></div>`;
   $('party').showModal();
   $('party').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
-  if (day) $('share').onclick = async () => {
+  if (!warm) $('share').onclick = async () => {
     $('share').disabled = true; $('share').textContent = 'Making your card…';
     const url = await shareCard({ day, title: P.title, streak: after.streak, level: after.level, points: after.points, name: after.user.name.split(/\s+/)[0] });
     await shareImage(url, `I just solved Day ${day} of LEAP v5 🐸 ${after.streak} day streak. Join: ${location.origin}`);

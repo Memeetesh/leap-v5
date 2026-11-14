@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS submissions (
 );
 CREATE INDEX IF NOT EXISTS sub_user ON submissions(user_id, id);
 CREATE INDEX IF NOT EXISTS sub_ac ON submissions(verdict, kind, user_id, day);
+CREATE INDEX IF NOT EXISTS sub_time ON submissions(created_at);   -- admin: last 24 h without a full scan
 
 -- lesson reads and hint opens (for the "no hints" bonus and so hints stay open on every device)
 CREATE TABLE IF NOT EXISTS events (
@@ -42,3 +43,4 @@ CREATE TABLE IF NOT EXISTS solves (
 -- backfill from submissions made before this table existed (no-op when already filled)
 INSERT OR IGNORE INTO solves (user_id, day, at, lang, first_try, hinted)
   SELECT user_id, day, MIN(created_at), MIN(lang), 0, 0 FROM submissions WHERE kind = 'submit' AND verdict = 'AC' GROUP BY user_id, day;
+CREATE INDEX IF NOT EXISTS ev_kind ON events(kind, user_id, day); -- leaderboard: lesson counts without a full scan

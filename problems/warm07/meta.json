@@ -1,0 +1,1 @@
+{"title": "Croak Vowels", "difficulty": "Warm-up", "time_limit": 1, "memory_mb": 256, "topic": "strings", "samples": ["ribbit\n", "aeiou\n"], "tests": ["small", "none", "all", "large"], "labels": {"none": "a word with no vowels", "all": "a word made only of vowels", "large": "a very long word"}}

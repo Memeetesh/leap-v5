@@ -1,0 +1,1 @@
+{"title": "Odd or Even", "difficulty": "Warm-up", "time_limit": 1, "memory_mb": 256, "topic": "ifelse", "samples": ["4\n", "-7\n"], "tests": ["small", "neg", "zero", "max", "maxneg"], "labels": {"neg": "a negative number", "zero": "zero", "max": "a huge number (watch for overflow)", "maxneg": "a huge negative number (watch for overflow)"}}

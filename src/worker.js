@@ -1,6 +1,6 @@
 // LEAP v5 API. Static pages come from public/; anything under /api lands here.
 // Bindings: DB (D1), PROBLEMS (KV: "p:<day>" -> {title, difficulty, statement, time_limit, memory_mb, samples, test_count})
-// Vars: START (ISO time Day 1 unlocks), GOOGLE_CLIENT_ID, JUDGE_URL (judge VM; hidden tests live there), SHEET_URL
+// Vars: START (ISO time Day 1 unlocks), GOOGLE_CLIENT_ID, JUDGE_URL (judge VMs, comma-separated; hidden tests live there), SHEET_URL
 // Secrets: JUDGE_TOKEN, SESSION_SECRET, ADMIN_KEY
 
 const DAYS = 30, DAY_MS = 864e5;
@@ -32,9 +32,17 @@ export default {
         if (route === 'GET /api/admin/status') return json(await adminStatus(env));
         if (route === 'POST /api/admin/selftest') return json(await selfTest(env));
         if (route === 'POST /api/admin/reset') return json(await adminReset(env));
+        const pm = route.match(/^(GET|POST) \/api\/admin\/(problem|tests)\/(\d+)(\/revert)?$/);
+        if (pm) {
+          const day = +pm[3];
+          if (day < 1 || day > DAYS) return json({ error: 'Only Days 1 to 30 can be edited.' }, 400);
+          if (pm[1] === 'GET' && pm[2] === 'problem' && !pm[4]) return json(await adminProblem(env, day));
+          if (pm[1] === 'POST' && pm[2] === 'tests' && !pm[4]) return await adminTests(req, env, day);
+          if (pm[1] === 'POST' && pm[2] === 'problem') return pm[4] ? await adminRevert(env, day) : await adminSave(req, env, day);
+        }
       }
       if (route === 'GET /api/me') return json(await me(env, user));
-      let m = route.match(/^GET \/api\/day\/(\d+)$/);
+      let m = route.match(/^GET \/api\/day\/(-?\d+)$/);
       if (m) return await getDay(env, user, +m[1]);
       if (route === 'POST /api/run') return await judgeRoute(req, env, user, 'run');
       if (route === 'POST /api/submit') return await judgeRoute(req, env, user, 'submit');
@@ -54,9 +62,16 @@ const json = (o, status = 200, headers = {}) =>
 const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64url = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const unlockAt = (env, day) => Date.parse(env.START) + (day - 1) * DAY_MS;
-const isOpen = (env, day, now) => day === 0 || (day >= 1 && day <= DAYS && now >= unlockAt(env, day));
+// warm-ups (the practice rock) are ids 0, -1, -2 ...: always open, never scored, never on the board
+const WARMUP_MIN = -20, isWarmup = day => day <= 0 && day >= WARMUP_MIN;
+const isOpen = (env, day, now) => isWarmup(day) || (day >= 1 && day <= DAYS && now >= unlockAt(env, day));
 const currentDay = (env, now) => Math.max(0, Math.min(DAYS, Math.floor((now - Date.parse(env.START)) / DAY_MS) + 1));
-const problem = (env, day) => env.PROBLEMS.get('p:' + day, 'json');
+// a question saved in the admin editor ("pa:<day>", Days 1-30) wins over the built one ("p:<day>"); same for the titles
+const problem = async (env, day) => (day >= 1 && day <= DAYS && await env.PROBLEMS.get('pa:' + day, 'json')) || env.PROBLEMS.get('p:' + day, 'json');
+const problemIndex = async env => {
+  const [built, edited] = await Promise.all([env.PROBLEMS.get('index', 'json'), env.PROBLEMS.get('index-admin', 'json')]);
+  return { ...built, ...edited };
+};
 
 // ---------- sessions: signed cookie "uid.exp.sig" ----------
 async function hmac(env, data) {
@@ -151,7 +166,7 @@ const longestRun = days => { const s = new Set(days); let best = 0; for (const d
 const istHour = t => new Date(t + 5.5 * 36e5).getUTCHours();
 function badges(env, solves, lessons) {
   const days = new Set(solves.map(s => s.day)), real = solves.filter(s => s.day >= 1), b = [];
-  if (days.has(0)) b.push('first_hop');
+  if ([...days].some(isWarmup)) b.push('first_hop');
   if (real.some(s => s.at - unlockAt(env, s.day) <= 36e5)) b.push('early_bird');
   if (real.some(s => istHour(s.at) < 5)) b.push('night_owl');
   if (real.some(s => s.first_try)) b.push('clean_leap');
@@ -177,15 +192,15 @@ async function progress(env, userId, today) {
 
 async function me(env, user) {
   const today = currentDay(env, user.now);
-  const [g, index] = await Promise.all([progress(env, user.id, today), env.PROBLEMS.get('index', 'json')]);
+  const [g, index] = await Promise.all([progress(env, user.id, today), problemIndex(env)]);
   const days = g.solves.map(s => s.day);
   return {
-    user: { id: user.id, name: user.name, email: user.email, lang: user.lang, league: league(user.level) },
+    user: { id: user.id, name: user.name, email: user.email, lang: user.lang, level: user.level, league: league(user.level) },
     start: env.START, now: user.now, today,
     ...(user.id === ADMIN_ID && { admin: true, as: viewAs(user) }),
     // titles only for days that are open (no spoilers for locked days)
     days: Object.fromEntries(Object.entries(index || {}).filter(([d]) => isOpen(env, +d, user.now))),
-    solved: days.filter(d => d >= 1), practice: days.includes(0),
+    solved: days.filter(d => d >= 1), practice: days.some(isWarmup), warmups: days.filter(isWarmup),
     streak: streak(days, today), points: g.points, level: g.level, badges: g.badges, lessons: g.lessons,
   };
 }
@@ -202,7 +217,7 @@ async function leaderboard(env) {
   const [s, l, u] = await Promise.all([
     env.DB.prepare('SELECT user_id, day, at, lang, first_try, hinted FROM solves WHERE day >= 1 AND user_id != 0').all(),
     env.DB.prepare("SELECT user_id, COUNT(*) AS n FROM events WHERE kind = 'lesson' AND day >= 1 AND user_id != 0 GROUP BY user_id").all(),
-    env.DB.prepare('SELECT id, name, year, branch, level FROM users WHERE id != 0 AND id IN (SELECT DISTINCT user_id FROM solves WHERE day >= 1)').all(),
+    env.DB.prepare('SELECT id, name, year, branch, level FROM users WHERE id != 0').all(),
   ]);
   const lessons = new Map(l.results.map(r => [r.user_id, r.n]));
   const by = new Map(u.results.map(r => [r.id, { id: r.id, name: shortName(r.name), year: r.year, branch: r.branch, league: league(r.level), days: [], points: (lessons.get(r.id) || 0) * 5, time: 0 }]));
@@ -212,7 +227,7 @@ async function leaderboard(env) {
     e.days.push(r.day); e.points += points(env, r).total; e.time += Math.max(0, r.at - unlockAt(env, r.day));
     if (r.day === today) pulse++;
   }
-  const rows = [...by.values()].map(e => ({ ...e, streak: streak(e.days, today), solved: e.days.length, level: level(e.points).name, time: Math.round(e.time / 6e4) }));
+  const rows = [...by.values()].filter(e => e.days.length).map(e => ({ ...e, streak: streak(e.days, today), solved: e.days.length, level: level(e.points).name, time: Math.round(e.time / 6e4) }));
   rows.sort((a, b) => b.points - a.points || b.streak - a.streak || a.time - b.time);
   rows.forEach((r, i) => { r.rank = i + 1; delete r.days; });
   board = { at: Date.now(), today, pulse, rows };
@@ -234,7 +249,7 @@ async function getDay(env, user, day) {
   const kinds = new Set(ev.results.map(r => r.kind));
   const opened = [1, 2, 3].filter(n => kinds.has('hint' + n)).length;
   // hidden tests are only on the judge VM; hints are handed out one at a time; the solution waits for the next day
-  const { test_count, hints = [], solution, ...pub } = p;
+  const { test_count, hints = [], solution, ref, ...pub } = p;
   return json({
     day, ...pub, tests: test_count, submissions: results,
     lesson_read: kinds.has('lesson'),
@@ -243,7 +258,7 @@ async function getDay(env, user, day) {
     solution_at: solutionOpen(env, day, user.now) ? null : unlockAt(env, day + 1),
   });
 }
-const solutionOpen = (env, day, now) => day === 0 || now >= unlockAt(env, day + 1);
+const solutionOpen = (env, day, now) => isWarmup(day) || now >= unlockAt(env, day + 1);
 
 // open the next hint for a day (hints are free; using none earns a bonus later)
 async function openHint(req, env, user) {
@@ -319,16 +334,32 @@ async function judgeRoute(req, env, user, kind) {
   return json(out);
 }
 
-// The judge gateway (judge/gateway.py on the VM) compiles once, runs the day's tests and returns per-test results.
-async function judge(env, body) {
+// The judge gateway (judge/gateway.py on each judge VM) compiles once, runs the day's tests and returns per-test results.
+// JUDGE_URL lists one or more judge servers, comma-separated. Each submission starts on a random one and moves on
+// to the next if that server is down or overloaded, so one server failing never stops judging.
+const judges = env => String(env.JUDGE_URL || '').split(',').map(s => s.trim()).filter(Boolean);
+const judgeDown = new Map(); // url -> until when this isolate tries it last
+async function judge(env, body, only) {
   const fail = message => ({ total: 1, results: [{ verdict: 'IE', time_ms: 0, message }] });
-  let r;
-  try {
-    r = await fetch(env.JUDGE_URL + '/gw/judge', { method: 'POST', headers: { 'content-type': 'application/json', 'x-auth-token': env.JUDGE_TOKEN }, body: JSON.stringify(body) });
-  } catch { return fail('The judge is unreachable right now. Try again in a minute.'); }
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.results) { console.error('judge', r.status, JSON.stringify(j)); return fail(j.error || 'Judge error, try again in a minute.'); }
-  return j;
+  const all = only ? [only] : judges(env), k = Math.floor(Math.random() * all.length), now = Date.now();
+  const order = [...all.slice(k), ...all.slice(0, k)].sort((a, b) => (judgeDown.get(a) > now) - (judgeDown.get(b) > now));
+  let err = 'The judge is unreachable right now. Try again in a minute.';
+  for (const [i, url] of order.entries()) {
+    // a dead server goes silent rather than refusing, so ask it a 4-second question before handing it real work;
+    // the last one left always gets the real work, so a network blip can delay a submission but never fail it
+    if (i < order.length - 1 && !(await fetch(url + '/gw/health', { signal: AbortSignal.timeout(4000) }).then(r => r.ok, () => false))) {
+      console.error('judge', url, 'not answering'); judgeDown.set(url, Date.now() + 60e3); continue;
+    }
+    try {
+      const r = await fetch(url + '/gw/judge', { method: 'POST', headers: { 'content-type': 'application/json', 'x-auth-token': env.JUDGE_TOKEN }, body: JSON.stringify(body), signal: AbortSignal.timeout(150e3) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.results) return j;
+      console.error('judge', url, r.status, JSON.stringify(j));
+      err = j.error || 'Judge error, try again in a minute.';
+    } catch (e) { console.error('judge', url, String(e)); }
+    judgeDown.set(url, Date.now() + 60e3);
+  }
+  return fail(err);
 }
 
 // ---------- admin CSV export: /api/admin/export?what=users|submissions (admin session, or header x-admin-key) ----------
@@ -384,34 +415,98 @@ function clock(req, env, user) {
 async function adminStatus(env) {
   const now = Date.now(), day = 864e5;
   const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
-  const t0 = Date.now();
-  const health = await fetch(env.JUDGE_URL + '/gw/health', { signal: AbortSignal.timeout(6000) }).then(r => r.ok, () => false);
-  const judgeMs = Date.now() - t0;
+  const servers = await Promise.all(judges(env).map(async (url, i) => {
+    const t0 = Date.now(), ok = await fetch(url + '/gw/health', { signal: AbortSignal.timeout(5000) }).then(r => r.ok, () => false);
+    return { name: 'Judge ' + (i + 1), ok, ms: Date.now() - t0 };
+  }));
   const [regs, active, verdicts, perDay, recent, stuck, index] = await Promise.all([
     q('SELECT COUNT(*) AS n, SUM(created_at > ?) AS today FROM users WHERE id != 0', now - day).first(),
-    q('SELECT COUNT(DISTINCT user_id) AS n FROM (SELECT user_id FROM submissions WHERE user_id != 0 UNION SELECT user_id FROM events WHERE user_id != 0)').first(),
-    q('SELECT kind, verdict, COUNT(*) AS n FROM submissions WHERE created_at > ? AND user_id != 0 GROUP BY kind, verdict', now - day).all(),
+    q('SELECT COUNT(*) AS n FROM users u WHERE id != 0 AND (EXISTS (SELECT 1 FROM submissions WHERE user_id = u.id) OR EXISTS (SELECT 1 FROM events WHERE user_id = u.id))').first(),
+    q('SELECT kind, verdict, COUNT(*) AS n FROM submissions INDEXED BY sub_time WHERE created_at > ? AND user_id != 0 GROUP BY kind, verdict', now - day).all(),
     q('SELECT day, COUNT(*) AS n FROM solves WHERE user_id != 0 GROUP BY day ORDER BY day').all(),
     q("SELECT s.created_at AS at, u.name, s.day, s.kind, s.lang, s.verdict, s.passed, s.total, s.time_ms FROM submissions s JOIN users u ON u.id = s.user_id ORDER BY s.id DESC LIMIT 15").all(),
     q("SELECT COUNT(*) AS n FROM submissions WHERE verdict = 'PENDING' AND created_at < ?", now - 2 * 6e4).first(),
-    env.PROBLEMS.get('index', 'json'),
+    problemIndex(env),
   ]);
   return {
     now, start: env.START, today: currentDay(env, now), next_unlock: currentDay(env, now) < DAYS ? unlockAt(env, currentDay(env, now) + 1) : null,
-    judge: { ok: health, ms: judgeMs },
+    judge: { ok: servers.some(s => s.ok), all: servers.every(s => s.ok), servers },
     registrations: regs.n, registrations_24h: regs.today || 0, active: active.n,
     last24h: verdicts.results, stuck_pending: stuck.n,
-    solves_per_day: perDay.results, problems_loaded: Object.keys(index || {}).map(Number),
+    solves_per_day: perDay.results, problems_loaded: Object.keys(index || {}).map(Number), edited: Object.keys((await env.PROBLEMS.get('index-admin', 'json')) || {}).map(Number),
     recent: recent.results,
   };
 }
-// a known-good program through the real judge: proves gateway + Judge0 + tests are all working
+// a known-good program through every judge server: proves gateway + Judge0 + tests are all working on each
 async function selfTest(env) {
-  const t0 = Date.now();
-  const g = await judge(env, { day: 0, lang: 'py', mode: 'submit', code: 'a, b = map(int, input().split())\nprint(a + b)\n' });
-  const ok = g.results.length === g.total && g.results.every(r => r.verdict === 'AC');
-  return { ok, ms: Date.now() - t0, verdicts: g.results.map(r => r.verdict), message: ok ? 'Judge accepted the known-good solution.' : (g.results[0]?.message || 'Judge did not accept the known-good solution.') };
+  const runs = await Promise.all(judges(env).map(async (url, i) => {
+    const t0 = Date.now(), g = await judge(env, { day: 0, lang: 'py', mode: 'submit', code: 'a, b = map(int, input().split())\nprint(a + b)\n' }, url);
+    const ok = g.results.length === g.total && g.results.every(r => r.verdict === 'AC');
+    return { name: 'Judge ' + (i + 1), ok, ms: Date.now() - t0, message: ok ? 'Accepted' : (g.results[0]?.message || 'Did not accept the known-good solution.') };
+  }));
+  return { ok: runs.every(r => r.ok), runs };
 }
+// ---------- admin question editor (Days 1-30) ----------
+// The editor saves in two steps: the tests go to every judge (checked by running the admin's reference solution there),
+// then the question text goes to KV as "pa:<day>". The reference solution is kept apart in "ref:<day>", never sent to participants.
+async function adminProblem(env, day) {
+  const [pa, p, ref, ref0, solves] = await Promise.all([
+    env.PROBLEMS.get('pa:' + day, 'json'), env.PROBLEMS.get('p:' + day, 'json'), env.PROBLEMS.get('ref:' + day, 'json'), env.PROBLEMS.get('ref0:' + day, 'json'),
+    env.DB.prepare('SELECT COUNT(*) AS n FROM solves WHERE day = ? AND user_id != 0').bind(day).first(),
+  ]);
+  return { day, problem: pa || p, edited: !!pa, original: !!p, ref: ref || ref0, open: Date.now() >= unlockAt(env, day), unlock_at: unlockAt(env, day), solves: solves.n };
+}
+const judgeAdmin = (env, url, path, body) =>
+  fetch(url + path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-auth-token': env.JUDGE_TOKEN }, body })
+    .then(async r => ({ ok: r.ok, ...(await r.json().catch(() => ({ error: 'Judge error, try again.' }))) }), () => ({ ok: false, error: 'The judge is unreachable right now.' }));
+async function adminTests(req, env, day) {
+  const body = await req.arrayBuffer(); // passed through untouched: parsing megabytes of tests here would blow the Worker's CPU limit
+  if (body.byteLength > 30e6) return json({ error: 'The tests are over 30 MB.' }, 413);
+  let out;
+  for (const url of judges(env)) {
+    const r = await judgeAdmin(env, url, `/gw/tests?day=${day}`, body);
+    if (!r.ok) return json({ error: r.error || 'Judge error, try again.' }, 400);
+    out = out || r;
+  }
+  return json(out);
+}
+async function adminSave(req, env, day) {
+  const b = await req.json(), str = (v, max) => typeof v === 'string' && v.length <= max, bad = m => json({ error: m }, 400);
+  if (!str(b.title, 120) || !b.title.trim()) return bad('Add a title (up to 120 characters).');
+  if (!['Easy', 'Medium', 'Hard'].includes(b.difficulty)) return bad('Pick a difficulty.');
+  if (!str(b.statement, 5e4) || !b.statement.trim()) return bad('Write the statement.');
+  const tl = +b.time_limit, mem = +b.memory_mb;
+  if (!(tl >= 0.2 && tl <= 10) || !(mem >= 16 && mem <= 1024)) return bad('Time limit must be 0.2 to 10 s and memory 16 to 1024 MB.');
+  if (!Array.isArray(b.samples) || !b.samples.length || b.samples.length > 10 || !b.samples.every(x => str(x?.in, 1e4) && str(x?.out, 1e4))) return bad('The samples are missing.');
+  if (!Number.isInteger(b.test_count) || b.test_count < b.samples.length || !Array.isArray(b.test_labels) || b.test_labels.length !== b.test_count) return bad('Check the tests on the judge before saving.');
+  const text = (v, max) => (str(v, max) && v.trim() ? v : null);
+  const p = {
+    title: b.title.trim(), difficulty: b.difficulty, statement: b.statement, time_limit: tl, memory_mb: mem,
+    samples: b.samples.map(x => ({ in: x.in, out: x.out })), test_count: b.test_count, test_labels: b.test_labels.map(l => String(l).slice(0, 80)),
+    lesson: text(b.lesson, 5e4), hints: (Array.isArray(b.hints) ? b.hints : []).filter(h => text(h, 1e4)).slice(0, 3), solution: text(b.solution, 5e4),
+    starters: Object.fromEntries(['py', 'cpp', 'java'].filter(k => text(b.starters?.[k], 2e4)).map(k => [k, b.starters[k]])),
+  };
+  const idx = (await env.PROBLEMS.get('index-admin', 'json')) || {};
+  idx[day] = { title: p.title, difficulty: p.difficulty };
+  await Promise.all([
+    env.PROBLEMS.put('pa:' + day, JSON.stringify(p)),
+    env.PROBLEMS.put('index-admin', JSON.stringify(idx)),
+    b.ref && ['py', 'cpp', 'java', 'c', 'js'].includes(b.ref.lang) && str(b.ref.code, 64e3) && env.PROBLEMS.put('ref:' + day, JSON.stringify({ lang: b.ref.lang, code: b.ref.code })),
+  ]);
+  return json({ ok: true });
+}
+// undo: back to the built question (or no question at all); the judge goes first so it can never disagree with KV
+async function adminRevert(env, day) {
+  for (const url of judges(env)) {
+    const r = await judgeAdmin(env, url, `/gw/tests-delete?day=${day}`, '{}');
+    if (!r.ok) return json({ error: r.error || 'The judge is unreachable right now, nothing was changed.' }, 400);
+  }
+  const idx = (await env.PROBLEMS.get('index-admin', 'json')) || {};
+  delete idx[day];
+  await Promise.all([env.PROBLEMS.delete('pa:' + day), env.PROBLEMS.delete('ref:' + day), env.PROBLEMS.put('index-admin', JSON.stringify(idx))]);
+  return json({ ok: true });
+}
+
 async function adminReset(env) {
   await env.DB.batch(['solves', 'events', 'submissions'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE user_id = 0`)));
   return { ok: true };

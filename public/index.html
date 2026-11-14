@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* one address for everyone: old workers.dev links and www. go to leapv5.online */if(/\.workers\.dev$|^www\./.test(location.hostname))location.replace('https://leapv5.online'+location.pathname+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LEAP v5 | Take a Leap | 30 days of DSA with Code for Community</title>
 <meta name="description" content="LEAP v5 is a 30-day DSA challenge by Code for Community. One problem a day, starting 15 November. Register now.">
 <meta property="og:title" content="LEAP v5: Take a Leap">
 <meta property="og:description" content="A 30-day DSA challenge by Code for Community. One problem a day, starting 15 November.">
-<meta property="og:image" content="https://leap-c4c.cringycollege.workers.dev/og.jpg">
+<meta property="og:image" content="https://leapv5.online/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://leap-c4c.cringycollege.workers.dev/">
+<meta property="og:url" content="https://leapv5.online/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#BFE5DB">
 <link rel="icon" href="mark.png">
@@ -134,6 +135,12 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:'';flex:none;width:22px;height:22px;border-radius:50%;background:var(--pad) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M5 0v10M0 5h10' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center no-repeat;transition:transform .2s}
 details[open] summary::after{transform:rotate(45deg)}
 details p{color:var(--ink-soft);margin-top:8px;max-width:52ch}
+.thanks{padding:0 0 64px}
+.thx{display:flex;align-items:center;gap:18px;max-width:760px;background:var(--paper);border:2.5px solid var(--ink);border-radius:22px;box-shadow:7px 7px 0 var(--sun);padding:20px 24px}
+.thx-e{font-size:40px;line-height:1;flex:none}
+.thx-h{display:block;font-family:'Bagel Fat One',sans-serif;font-weight:400;font-size:1.5rem;line-height:1.1;margin-bottom:4px}
+.thx p{font-size:17px;color:var(--ink-soft)}.thx p b{color:var(--ink)}
+@media (max-width:540px){.thanks{padding-bottom:48px}.thx{padding:16px 18px;gap:14px}.thx-e{font-size:32px}.thx-h{font-size:1.25rem}.thx p{font-size:16px}}
 footer{background:var(--ink);color:#DDE6F7;font-size:15px}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:22px;padding-bottom:calc(22px + env(safe-area-inset-bottom));flex-wrap:wrap}
 footer a{color:#fff;font-weight:600}
@@ -267,7 +274,7 @@ footer a{color:#fff;font-weight:600}
             <a class="go ghost" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a>
           </div>
           <a class="go" href="/pond" style="margin-top:12px;background:var(--pad);color:#fff">Enter the pond →</a>
-          <p class="hint" style="margin-top:8px">Sign in with this same Google account. Warm up on the practice pad before Day 1.</p>
+          <p class="hint" style="margin-top:8px">Sign in with this same Google account. Before Day 1, try the 9 warm-ups on the practice rock and the warm-up videos picked for you.</p>
         </div>
       </section>
     </main>
@@ -302,6 +309,11 @@ footer a{color:#fff;font-weight:600}
     </div>
   </div>
 </div></section>
+
+<section class="thanks" aria-label="Thank you"><div class="wrap"><div class="thx">
+  <span class="thx-e" aria-hidden="true">🙏</span>
+  <div><b class="thx-h">A special thank you</b><p>to <b>Mr Prachet Sinha</b> for sponsoring <b>leapv5.online</b>, the home of LEAP v5.</p></div>
+</div></div></section>
 
 <footer><div class="wrap">
   <span>LEAP v5 is run by Code for Community</span>

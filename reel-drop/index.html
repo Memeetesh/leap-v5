@@ -1,0 +1,182 @@
+<!doctype html>
+<!-- One template, 30 reels: set day / title / difficulty (problems/dayNN/meta.json) and render.
+     node render-days.mjs renders every written day into renders/day-NN.mp4 -->
+<html lang="en" data-resolution="portrait"
+  data-composition-variables='[{"id":"day","type":"number","label":"Day","default":1,"min":1,"max":30},{"id":"title","type":"string","label":"Problem title","default":"Lotus Count"},{"id":"difficulty","type":"enum","label":"Difficulty","default":"Easy","options":[{"value":"Easy","label":"Easy"},{"value":"Medium","label":"Medium"},{"value":"Hard","label":"Hard"}]}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: 'Bagel Fat One'; src: url('assets/fonts/bagel.woff2') format('woff2'); font-weight: 400; font-display: block; }
+      @font-face { font-family: 'Familjen Grotesk'; src: url('assets/fonts/familjen.woff2') format('woff2'); font-weight: 400 700; font-display: block; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #BFE5DB; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #BFE5DB; color: #14295A; font-family: 'Familjen Grotesk', sans-serif; }
+      .disp { font-family: 'Bagel Fat One', sans-serif; font-weight: 400; letter-spacing: -1px; }
+      .abs { position: absolute; }
+      #dr-pond { left: 0; top: 0; }
+      #dr-night { inset: 0; background: #0B1D44; opacity: 0.74; }
+      #dr-dawn { inset: 0; background: #F9C9BF; opacity: 0; }
+      #dr-stars { left: 0; top: 0; }
+      #dr-clock { left: 0; right: 0; top: 300px; display: flex; justify-content: center; font-size: 200px; line-height: 1; color: #fff; text-shadow: 9px 9px 0 #F5B51E; transform-origin: 50% 0%; }
+      #dr-clock .slot { display: inline-block; height: 1.04em; overflow: hidden; text-align: center; }
+      #dr-clock .strip { display: block; } #dr-clock .strip > span { display: block; height: 1.04em; }
+      #dr-clock .col { display: inline-block; width: 0.34em; text-align: center; }
+      .dg { width: 0.66em; }
+      #dr-label { left: 0; right: 0; top: 540px; text-align: center; font-weight: 700; font-size: 44px; color: #fff; letter-spacing: 1px; }
+      #dr-live { left: 50%; top: 300px; transform: translateX(-50%); font-weight: 700; font-size: 40px; line-height: 1; padding: 14px 26px 16px; background: #F5B51E; border: 5px solid #14295A; border-radius: 999px; box-shadow: 6px 6px 0 #14295A; white-space: nowrap; opacity: 0; }
+      #dr-day { left: 0; right: 0; top: 390px; text-align: center; font-size: 190px; line-height: 0.9; text-shadow: 10px 10px 0 #F5B51E; opacity: 0; }
+      #dr-title { left: 90px; right: 90px; top: 590px; text-align: center; font-size: 84px; line-height: 1.02; opacity: 0; }
+      #dr-diff { left: 50%; top: 790px; transform: translateX(-50%); font-weight: 700; font-size: 40px; line-height: 1; padding: 12px 26px 14px; border: 5px solid #14295A; border-radius: 999px; box-shadow: 5px 5px 0 #14295A; background: #BFE5DB; opacity: 0; }
+      #dr-line { left: 60px; right: 60px; top: 1220px; text-align: center; font-weight: 600; font-size: 46px; line-height: 1.15; }
+      #dr-line .w { display: inline-block; white-space: pre; }
+      #dr-end { left: 0; right: 0; top: 380px; display: flex; flex-direction: column; align-items: center; gap: 30px; opacity: 0; }
+      #dr-end h2 { font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: 92px; line-height: 1.02; text-align: center; text-shadow: 7px 7px 0 #F5B51E; }
+      #dr-url { font-weight: 700; font-size: 52px; line-height: 1; color: #1C4FAA; padding: 22px 34px 24px; background: #fff; border: 6px solid #14295A; border-radius: 22px; box-shadow: 8px 8px 0 #14295A; }
+      #dr-logos { display: flex; align-items: center; gap: 20px; background: #fff; border: 5px solid #14295A; border-radius: 999px; box-shadow: 6px 6px 0 #14295A; padding: 10px 18px 10px 30px; }
+      #dr-logos .c4c { display: block; height: 70px; } #dr-logos .college { display: block; height: 80px; width: 80px; } #dr-logos i { width: 3px; height: 54px; background: #14295A; opacity: .25; }
+      .fw { left: 0; top: 0; width: 0; height: 0; }
+      .fw svg { position: absolute; left: -40px; top: -40px; overflow: visible; }
+      .zz { font-family: 'Bagel Fat One', sans-serif; font-size: 60px; color: #fff; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16" data-fps="60" data-width="1080" data-height="1920">
+      <svg width="0" height="0" class="abs" aria-hidden="true"><defs>
+        <g id="dr-padart"><path d="M0 0L94.9 31.4A100 100 0 1 1 94.9 -31.4Z" fill="#3F9A4A" stroke="#2E7A38" stroke-width="3.5" stroke-linejoin="round"/><path d="M0 0L-46 -63M0 0L35 -70M0 0L48 62M0 0L-32 72M0 0L-78 11" stroke="#58B65F" stroke-width="3" stroke-linecap="round"/></g>
+        <g id="dr-frogbody" stroke="#14295A" stroke-width="2.6" stroke-linejoin="round">
+          <ellipse cx="-21" cy="17" rx="8" ry="13" transform="rotate(-35 -21 17)" fill="#5FAE2E"/><ellipse cx="21" cy="17" rx="8" ry="13" transform="rotate(35 21 17)" fill="#5FAE2E"/>
+          <ellipse cx="-19" cy="-6" rx="5" ry="8" transform="rotate(30 -19 -6)" fill="#5FAE2E"/><ellipse cx="19" cy="-6" rx="5" ry="8" transform="rotate(-30 19 -6)" fill="#5FAE2E"/>
+          <ellipse cx="0" cy="4" rx="19" ry="22" fill="#8BD346"/><circle cx="-6" cy="12" r="3" fill="#5FAE2E" stroke="none"/><circle cx="6" cy="17" r="2.4" fill="#5FAE2E" stroke="none"/>
+          <circle cx="-10" cy="-15" r="8.5" fill="#8BD346"/><circle cx="10" cy="-15" r="8.5" fill="#8BD346"/>
+          <path d="M-6 -4 Q0 1 6 -4" fill="none" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="-12" cy="-4" r="2.6" fill="#F59CB8" stroke="none"/><circle cx="12" cy="-4" r="2.6" fill="#F59CB8" stroke="none"/>
+        </g>
+      </defs></svg>
+
+      <!-- the pond, top-down like the site; pads around the edge, the new pad surfaces in the middle -->
+      <svg id="dr-pond" class="abs" width="1080" height="1920" viewBox="0 0 1080 1920" aria-hidden="true">
+        <g stroke="#DDF3EC" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.9">
+          <path d="M120 760a60 60 0 0 1 90 -30"/><path d="M880 640a70 70 0 0 1 110 10"/><path d="M180 1700a60 60 0 0 1 100 -20"/><path d="M760 1560a70 70 0 0 1 120 0"/><path d="M420 240a60 60 0 0 1 100 -10"/>
+        </g>
+        <g class="side" transform="translate(150 1080) rotate(40) scale(1.05)"><use href="#dr-padart"/></g>
+        <g class="side" transform="translate(960 1140) rotate(160) scale(0.9)"><use href="#dr-padart"/></g>
+        <g class="side" transform="translate(250 1560) rotate(300) scale(1.25)"><use href="#dr-padart"/></g>
+        <g class="side" transform="translate(880 1620) rotate(220) scale(1.1)"><use href="#dr-padart"/></g>
+        <g transform="translate(70 600) rotate(100) scale(0.75)"><use href="#dr-padart"/></g>
+        <g transform="translate(1030 820) rotate(10) scale(0.8)"><use href="#dr-padart"/></g>
+        <g id="dr-rings" fill="none" stroke="#fff" stroke-width="8"><circle id="dr-r1" cx="540" cy="1040" r="170" opacity="0"/><circle id="dr-r2" cx="540" cy="1040" r="170" opacity="0"/><circle id="dr-r3" cx="540" cy="1040" r="170" opacity="0"/></g>
+        <g id="dr-drops" fill="#fff" stroke="#14295A" stroke-width="3"></g>
+        <g id="dr-newpad" transform="translate(540 1040) scale(0.001)">
+          <g transform="rotate(-62) scale(1.7)"><use href="#dr-padart"/></g>
+          <text id="dr-padnum" x="-78" y="88" text-anchor="middle" font-family="Familjen Grotesk" font-weight="700" font-size="64" fill="#fff" data-var-text="day">1</text>
+          <g id="dr-lotus" transform="translate(110 -108) rotate(-40) scale(0.001)"><g stroke="#14295A" stroke-width="3"><ellipse rx="10" ry="22" cy="-16" fill="#E6197F"/><ellipse rx="10" ry="22" cy="-16" transform="rotate(60)" fill="#E6197F"/><ellipse rx="10" ry="22" cy="-16" transform="rotate(120)" fill="#E6197F"/><ellipse rx="10" ry="22" cy="-16" transform="rotate(180)" fill="#E6197F"/><ellipse rx="10" ry="22" cy="-16" transform="rotate(240)" fill="#E6197F"/><ellipse rx="10" ry="22" cy="-16" transform="rotate(300)" fill="#E6197F"/></g><circle r="9" fill="#FFE17A" stroke="#14295A" stroke-width="3"/></g>
+        </g>
+      </svg>
+      <!-- the frog: asleep on the side pad, wakes at 6:00 and hops onto the new one -->
+      <div id="dr-frog" class="abs fw"><svg width="80" height="80" viewBox="-40 -40 80 80"><use href="#dr-frogbody"/>
+        <g id="dr-eyes-shut" fill="none" stroke="#14295A" stroke-width="2.2" stroke-linecap="round"><path d="M-14 -15 Q-10 -12 -6 -15"/><path d="M6 -15 Q10 -12 14 -15"/></g>
+        <g id="dr-eyes-open" opacity="0" stroke="#14295A"><circle cx="-10" cy="-16" r="5" fill="#fff" stroke-width="1.6"/><circle cx="10" cy="-16" r="5" fill="#fff" stroke-width="1.6"/><circle cx="-9" cy="-17" r="2.4" fill="#14295A" stroke="none"/><circle cx="11" cy="-17" r="2.4" fill="#14295A" stroke="none"/></g>
+      </svg></div>
+
+      <div id="dr-night" class="abs"></div>
+      <svg id="dr-stars" class="abs" width="1080" height="1920" viewBox="0 0 1080 1920" aria-hidden="true"></svg>
+      <div id="dr-dawn" class="abs"></div>
+      <div id="dr-z1" class="abs zz" style="left:250px;top:1350px">z</div>
+      <div id="dr-z2" class="abs zz" style="left:290px;top:1310px;font-size:76px">z</div>
+      <div id="dr-z3" class="abs zz" style="left:340px;top:1260px;font-size:92px">Z</div>
+
+      <!-- the clock: 5:59:57 -> 6:00:00 -->
+      <div id="dr-clock" class="abs disp" data-layout-ignore>
+        <span class="slot dg"><span class="strip"><span>5</span><span>6</span></span></span><span class="col">:</span><span class="slot dg"><span class="strip"><span>5</span><span>0</span></span></span><span class="slot dg"><span class="strip"><span>9</span><span>0</span></span></span><span class="col">:</span><span class="slot dg"><span class="strip"><span>5</span><span>0</span></span></span><span class="slot dg"><span class="strip" id="dr-s2"><span>7</span><span>8</span><span>9</span><span>0</span></span></span>
+      </div>
+      <div id="dr-label" class="abs">DAY <span data-var-text="day">1</span> DROPS AT 6:00 AM</div>
+      <div id="dr-live" class="abs">DAY <span data-var-text="day">1</span> IS LIVE</div>
+      <div id="dr-day" class="abs disp">DAY <span data-var-text="day">1</span></div>
+      <div id="dr-title" class="abs disp" data-var-text="title">Lotus Count</div>
+      <div id="dr-diff" class="abs" data-var-text="difficulty">Easy</div>
+      <div id="dr-line" class="abs"><span class="w">Solve </span><span class="w">it </span><span class="w">on </span><span class="w">your </span><span class="w">phone.</span><br><span class="w">Every </span><span class="w">solve </span><span class="w">counts </span><span class="w">for </span><span class="w">your </span><span class="w">streak.</span></div>
+      <div id="dr-end" class="abs"><h2>A new problem<br>every day, 6 AM</h2><div id="dr-url">leapv5.online</div><div id="dr-logos"><img class="c4c" src="assets/c4c.png" alt="Code for Community"><i></i><img class="college" src="assets/cgitr.webp" alt="CGITR"></div></div>
+
+      <!-- sound: ticks, the 6:00 hit, the pad surfacing, the hop, the bloom -->
+      <audio id="sfx-tick1" class="clip" src="assets/sfx/key-press.mp3" data-start="0" data-duration="0.4" data-track-index="10" data-volume="2.5"></audio>
+      <audio id="sfx-tick2" class="clip" src="assets/sfx/key-press.mp3" data-start="0.943" data-duration="0.4" data-track-index="10" data-volume="2.5"></audio>
+      <audio id="sfx-tick3" class="clip" src="assets/sfx/key-press.mp3" data-start="1.943" data-duration="0.4" data-track-index="10" data-volume="2.5"></audio>
+      <audio id="sfx-six" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="2.944" data-duration="2.1" data-track-index="11" data-volume="0.4"></audio>
+      <audio id="sfx-sun" class="clip" src="assets/sfx/sparkle.mp3" data-start="3.0" data-duration="1.8" data-track-index="12" data-volume="0.35"></audio>
+      <audio id="sfx-splash" class="clip" src="assets/sfx/splash.mp3" data-start="2.938" data-media-start="0.98" data-duration="1.9" data-track-index="13" data-volume="2.6" data-fade-out="0.5"></audio>
+      <audio id="sfx-boing" class="clip" src="assets/sfx/boing.mp3" data-start="3.687" data-duration="0.6" data-track-index="14" data-volume="2.2" data-fade-out="0.2"></audio>
+      <audio id="sfx-bloom" class="clip" src="assets/sfx/pop.mp3" data-start="4.377" data-duration="0.6" data-track-index="15" data-volume="0.6"></audio>
+      <audio id="sfx-day" class="clip" src="assets/sfx/pop.mp3" data-start="4.697" data-duration="0.6" data-track-index="16" data-volume="0.5"></audio>
+      <audio id="sfx-title" class="clip" src="assets/sfx/click-soft.mp3" data-start="5.094" data-duration="0.36" data-track-index="17" data-volume="0.6"></audio>
+      <audio id="sfx-diff" class="clip" src="assets/sfx/pop.mp3" data-start="5.397" data-duration="0.6" data-track-index="16" data-volume="0.45"></audio>
+      <audio id="sfx-end" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="11.405" data-duration="0.57" data-track-index="18" data-volume="0.45"></audio>
+    </div>
+    <script>
+      (() => {
+        const v = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+        const DIFF = { Easy: ['#BFE5DB', '#14295A'], Medium: ['#F5B51E', '#14295A'], Hard: ['#E8452A', '#fff'] }[v.difficulty || 'Easy'] || ['#BFE5DB', '#14295A'];
+        Object.assign(document.getElementById('dr-diff').style, { background: DIFF[0], color: DIFF[1] });
+        // stars and splash drops (seeded, so every render matches)
+        let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const NS = 'http://www.w3.org/2000/svg', stars = document.getElementById('dr-stars');
+        for (let i = 0; i < 70; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', rnd() * 1080); c.setAttribute('cy', 160 + rnd() * 1700); c.setAttribute('r', rnd() < 0.2 ? 4 : 2.4); c.setAttribute('fill', '#fff'); c.setAttribute('opacity', (0.35 + rnd() * 0.5).toFixed(2)); stars.appendChild(c); }
+        const drops = document.getElementById('dr-drops'), D = [];
+        for (let i = 0; i < 12; i++) { const e = document.createElementNS(NS, 'ellipse'); e.setAttribute('rx', 0); e.setAttribute('ry', 0); e.setAttribute('cx', 540); e.setAttribute('cy', 1040); drops.appendChild(e); const a = (i / 12) * Math.PI * 2 + rnd() * 0.4; D.push({ e, dx: Math.cos(a) * (190 + rnd() * 90), dy: Math.sin(a) * (190 + rnd() * 90) }); }
+
+        const tl = gsap.timeline({ paused: true });
+        const SIX = 3.0;
+        // night: the frog sleeps, Zs drift up
+        gsap.set('#dr-frog', { x: 250, y: 1560, rotation: -20, scale: 3.1 });
+        ['#dr-z1', '#dr-z2', '#dr-z3'].forEach((z, i) => {
+          tl.fromTo(z, { opacity: 0, y: 30 }, { opacity: 0.9, y: 0, duration: 0.45, ease: 'sine.out' }, 0.15 + i * 0.4);
+          tl.to(z, { opacity: 0, y: -40, duration: 0.5, ease: 'sine.in' }, 1.6 + i * 0.25);
+        });
+        tl.to('#dr-frog', { scaleY: 3.18, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: 2 }, 0);
+        // the seconds tick on the beat: 57, 58, 59 ... 6:00:00
+        tl.to('#dr-s2', { y: -208, duration: 0.16, ease: 'power3.out' }, 1.0);
+        tl.to('#dr-s2', { y: -416, duration: 0.16, ease: 'power3.out' }, 2.0);
+        tl.to('#dr-clock .strip:not(#dr-s2)', { y: -208, duration: 0.2, ease: 'power3.out', stagger: 0.03 }, SIX);
+        tl.to('#dr-s2', { y: -624, duration: 0.2, ease: 'power3.out' }, SIX + 0.12);
+        // 6:00 - dawn floods the pond
+        tl.to('#dr-dawn', { opacity: 0.45, duration: 0.35, ease: 'power2.out' }, SIX);
+        tl.to('#dr-night', { opacity: 0, duration: 1.2, ease: 'power2.inOut' }, SIX);
+        tl.to('#dr-stars', { opacity: 0, duration: 0.8, ease: 'power2.in' }, SIX);
+        tl.to('#dr-dawn', { opacity: 0, duration: 1.0, ease: 'power2.inOut' }, SIX + 0.5);
+        tl.to('#dr-clock', { color: '#14295A', duration: 0.6, ease: 'power2.inOut' }, SIX + 0.3);
+        tl.to('#dr-label', { opacity: 0, duration: 0.2 }, SIX + 0.2);
+        // ... and the day's pad bursts up out of the water
+        tl.fromTo('#dr-newpad', { attr: { transform: 'translate(540 1040) scale(0.001)' } }, { attr: { transform: 'translate(540 1040) scale(1)' }, duration: 0.55, ease: 'back.out(1.8)' }, SIX + 0.05);
+        D.forEach(({ e, dx, dy }) => { tl.fromTo(e, { attr: { cx: 540, cy: 1040, rx: 0, ry: 0 } }, { attr: { cx: 540 + dx, cy: 1040 + dy, rx: 11, ry: 15 }, duration: 0.35, ease: 'power3.out', immediateRender: false }, SIX + 0.05); tl.to(e, { attr: { rx: 0, ry: 0 }, duration: 0.3, ease: 'power2.in' }, SIX + 0.4); });
+        ['#dr-r1', '#dr-r2', '#dr-r3'].forEach((r, i) => tl.fromTo(r, { attr: { r: 170, 'stroke-width': 9 }, opacity: 0.9 }, { attr: { r: 330 + i * 40, 'stroke-width': 1 }, opacity: 0, duration: 1.0, ease: 'power3.out', immediateRender: false }, SIX + 0.05 + i * 0.16));
+        // the frog wakes with a start and hops onto it
+        tl.set('#dr-eyes-shut', { opacity: 0 }, SIX + 0.3); tl.set('#dr-eyes-open', { opacity: 1 }, SIX + 0.3);
+        tl.to('#dr-frog', { scale: 3.5, y: 1520, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 1 }, SIX + 0.3);
+        tl.to('#dr-frog', { rotation: 20, duration: 0.25, ease: 'power2.inOut' }, SIX + 0.55);
+        tl.to('#dr-frog', { scaleY: 2.6, scaleX: 3.4, duration: 0.1, ease: 'power2.in' }, SIX + 0.68);
+        tl.to('#dr-frog', { x: 540, duration: 0.6, ease: 'sine.inOut' }, SIX + 0.8);
+        tl.to('#dr-frog', { y: 1210, duration: 0.3, ease: 'power2.out' }, SIX + 0.8);
+        tl.to('#dr-frog', { y: 1020, duration: 0.3, ease: 'power2.in' }, SIX + 1.1);
+        tl.fromTo('#dr-frog', { scaleX: 3.4, scaleY: 2.6 }, { scaleX: 3.9, scaleY: 3.9, duration: 0.3, ease: 'power2.out', immediateRender: false }, SIX + 0.8);
+        tl.to('#dr-frog', { scaleX: 3.3, scaleY: 3.3, rotation: 0, duration: 0.3, ease: 'power2.in' }, SIX + 1.1);
+        tl.to('#dr-frog', { scaleY: 2.9, scaleX: 3.6, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1 }, SIX + 1.4);
+        tl.fromTo('#dr-lotus', { attr: { transform: 'translate(110 -108) rotate(-40) scale(0.001)' } }, { attr: { transform: 'translate(110 -108) rotate(0) scale(1)' }, duration: 0.5, ease: 'back.out(2)' }, SIX + 1.48);
+        // the clock steps aside; the day's problem lands
+        tl.to('#dr-clock', { scale: 0.42, y: -110, duration: 0.5, ease: 'power3.inOut' }, SIX + 1.2);
+        tl.fromTo('#dr-live', { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power4.out' }, SIX + 1.55);
+        tl.fromTo('#dr-day', { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.2, ease: 'power4.out' }, SIX + 1.8);
+        tl.fromTo('#dr-title', { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.2, ease: 'power3.out' }, SIX + 2.15);
+        tl.fromTo('#dr-diff', { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power4.out' }, SIX + 2.5);
+        tl.fromTo('#dr-line .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, ease: 'power2.out', stagger: 0.06 }, SIX + 3.4);
+        // close: the daily promise, the link, the club
+        tl.to(['#dr-day', '#dr-title', '#dr-diff', '#dr-live', '#dr-clock'], { opacity: 0, filter: 'blur(8px)', duration: 0.2, ease: 'power2.in', stagger: 0.03 }, 11.3);
+        tl.to('#dr-line', { opacity: 0, duration: 0.2 }, 11.3);
+        tl.fromTo('#dr-end', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 11.55);
+        // pads bob gently all the way through (character of the pond, not a title loop)
+        tl.to('#dr-pond .side', { y: (i) => [6, -5, 7, -6][i], duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: 9, stagger: 0.25 }, 0);
+        window.__timelines['main'] = tl;
+      })();
+    </script>
+  </body>
+</html>

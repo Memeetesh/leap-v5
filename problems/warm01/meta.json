@@ -1,0 +1,1 @@
+{"title": "Count the Hops", "difficulty": "Warm-up", "time_limit": 1, "memory_mb": 256, "topic": "loops", "samples": ["3\n", "1\n"], "tests": ["small", "small", "max"], "labels": {"max": "the biggest n"}}
