@@ -126,6 +126,11 @@ dialog.sheet::backdrop{background:#14295A88}
   .case .io{grid-template-columns:1fr}
 }
 @media (max-width:540px){.io{grid-template-columns:1fr}.head .nav{margin-left:0}.tabs button{font-size:14px}}
+/* the question can't be selected or copied; a faint watermark with the reader's email makes any screenshot traceable,
+   and the question blurs while the window isn't focused (snipping tools, screen recorders taking focus) */
+.p-problem{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.p-problem .wm{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.13}
+body.away .p-problem>:not(.wm){filter:blur(9px)}
 </style>
 </head>
 <body>
@@ -240,6 +245,7 @@ function render(app) {
   const mq = matchMedia('(max-width:900px)'), placeTabs = () => mq.matches ? $('cols').before($('tabs')) : $('left').prepend($('tabs'));
   mq.addEventListener('change', placeTabs); placeTabs();
   showTab(firstTab, true);
+  guard();
   document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
     try { await navigator.clipboard.writeText(P.samples[b.dataset.copy].in); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); } catch {}
   });
@@ -442,6 +448,16 @@ function tour() {
     { before: to('code'), sel: '#run', title: 'Run', body: 'Checks your code on the samples and shows your output next to the expected one.' },
     { before: to('code'), sel: '#submit', title: 'Submit', body: 'Checks your code on hidden tests. Accepted means you hop onto the pad! 🐸' },
   ], { key: 'leap:tour', done: () => showTab(P.lesson && !P.lesson_read ? 'learn' : 'problem') });
+}
+
+function guard() {
+  const box = document.querySelector('.p-problem'), who = me.user.email || me.user.name || '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="340" height="130"><text x="14" y="78" transform="rotate(-18 170 65)" font-family="sans-serif" font-size="13" fill="#14295A">${esc(who)}</text></svg>`;
+  box.insertAdjacentHTML('afterbegin', `<div class="wm" aria-hidden="true" style="background-image:url('data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, '%27')}')"></div>`);
+  for (const e of ['copy', 'cut', 'contextmenu', 'dragstart', 'selectstart']) box.addEventListener(e, ev => ev.preventDefault());
+  const away = on => document.body.classList.toggle('away', on);
+  addEventListener('blur', () => away(true)); addEventListener('focus', () => away(false));
+  document.addEventListener('visibilitychange', () => away(document.hidden));
 }
 </script>
 </body>

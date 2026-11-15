@@ -5,7 +5,7 @@
 <script>/* one address for everyone: old workers.dev links and www. go to leapv5.online */if(/\.workers\.dev$|^www\./.test(location.hostname))location.replace('https://leapv5.online'+location.pathname+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LEAP v5 | Take a Leap | 30 days of DSA with Code for Community</title>
-<meta name="description" content="LEAP v5 is a 30-day DSA challenge by Code for Community. One problem a day, starting 15 November. Register now.">
+<meta name="description" content="LEAP v5 is a 30-day DSA challenge by Code for Community. One problem a day, starting 15 November.">
 <meta property="og:title" content="LEAP v5: Take a Leap">
 <meta property="og:description" content="A 30-day DSA challenge by Code for Community. One problem a day, starting 15 November.">
 <meta property="og:image" content="https://leapv5.online/og.jpg">
@@ -104,6 +104,7 @@ input:user-invalid{border-color:var(--red)}
 .go.ghost{background:var(--paper)}
 
 /* mini progress lane: phones only, where the pond scrolls out of view */
+.panel [hidden]{display:none!important} /* registration closed: form and progress strip stay hidden at every width */
 .lane{display:none;align-items:center;gap:4px;margin:-6px 0 18px;padding:8px 12px;background:var(--water);border-radius:999px}
 .lane i{flex:1;height:8px;border-radius:4px;background:#ffffffaa;transition:background .2s}
 .lane i.on{background:var(--pad)}
@@ -230,10 +231,11 @@ footer a{color:#fff;font-weight:600}
       </div>
 
       <section class="panel" id="panel" aria-labelledby="form-h">
-        <h2 id="form-h">Get on the first pad</h2>
-        <p class="sub">Fill this in and watch the frog hop. Takes a minute.</p>
-        <div class="lane" aria-hidden="true"><b id="lane-n">Pad 0</b></div>
-        <form id="form" novalidate>
+        <h2 id="form-h">Registrations are closed</h2>
+        <p class="sub">LEAP v5 starts on 15 November at 6:00 AM IST. Already registered? Sign in with the same Google account to enter the pond.</p>
+        <a class="go" href="/pond">Enter the pond →</a>
+        <div class="lane" aria-hidden="true" hidden><b id="lane-n">Pad 0</b></div>
+        <form id="form" novalidate hidden>
           <div class="f full"><label for="name">Full name</label><input id="name" name="name" required autocomplete="name" placeholder="Your name"></div>
           <div class="f full"><label for="email">Gmail address</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@gmail.com" aria-describedby="email-hint">
             <p class="hint" id="email-hint">Use a Google account (Gmail or college Google mail). You'll sign in with it to solve the daily problems.</p></div>
@@ -287,7 +289,7 @@ footer a{color:#fff;font-weight:600}
   <h2>How it works</h2>
   <ol class="steps">
     <li><svg viewBox="-34 -34 68 68" aria-hidden="true"><use href="#padIcon"/><text class="padnum" style="font-size:20px">1</text></svg>
-      <div><h3>Register here</h3><p>We'll add you to the LEAP v5 WhatsApp group before 15 November.</p></div></li>
+      <div><h3>Sign in</h3><p>Registered? Sign in with the Google account you registered with. Registrations are now closed.</p></div></li>
     <li><svg viewBox="-34 -34 68 68" aria-hidden="true"><use href="#padIcon"/><text class="padnum" style="font-size:20px">2</text></svg>
       <div><h3>Solve the day's problem</h3><p>A new problem goes up here at 6:00 AM every day. Write your code right on the site and submit. They start easy and get harder each week.</p></div></li>
     <li><svg viewBox="-34 -34 68 68" aria-hidden="true"><use href="#padIcon"/><text class="padnum" style="font-size:20px">3</text></svg>

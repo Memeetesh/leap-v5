@@ -133,6 +133,7 @@ async function register(req, env, ctx) {
   if (u.email === ADMIN_EMAIL) return json({ ok: false, error: 'invalid input' }, 400);
   const old = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(u.email).first();
   if (old) return json({ ok: true, id: old.id, duplicate: true });
+  if (env.REG_CLOSED) return json({ ok: false, error: 'Registrations for LEAP v5 are closed.' }, 403); // REG_CLOSED in wrangler.jsonc; already-registered people above still get their pass
   const row = await env.DB.prepare(
     'INSERT INTO users (email, name, phone, roll, year, branch, lang, level, handle, created_at) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id'
   ).bind(u.email, u.name, u.phone, u.roll, u.year, u.branch, u.lang, u.level, u.handle, Date.now()).first();
@@ -291,10 +292,11 @@ async function judgeRoute(req, env, user, kind) {
   const p = await problem(env, +day);
   if (!p) return json({ error: 'Problem not found.' }, 404);
 
-  // rate limit: one judge request per 10 s, 60 submits a day (rate limits use the real clock; the solve time uses the viewed one)
+  // rate limit: one judge request at a time per person (so Run, then Submit right after, is fine) and 60 submits a day. A request still PENDING after 3 min died mid-way (the judge gives up at 150 s), so it doesn't block.
+  // Rate limits use the real clock; the solve time uses the viewed one.
   const now = Date.now(), at = user.now;
-  const last = await env.DB.prepare('SELECT created_at FROM submissions WHERE user_id = ? ORDER BY id DESC LIMIT 1').bind(user.id).first();
-  if (last && now - last.created_at < 10e3) return json({ error: `Slow down a little: try again in ${Math.ceil((10e3 - (now - last.created_at)) / 1e3)} s.` }, 429);
+  const last = await env.DB.prepare('SELECT created_at, verdict FROM submissions WHERE user_id = ? ORDER BY id DESC LIMIT 1').bind(user.id).first();
+  if (last && last.verdict === 'PENDING' && now - last.created_at < 180e3) return json({ error: 'Your last run is still being checked. Wait for its result, then try again.' }, 429);
   if (kind === 'submit') {
     const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM submissions WHERE user_id = ? AND kind = 'submit' AND created_at > ?").bind(user.id, now - DAY_MS).first();
     if (c.n >= 60) return json({ error: 'You have hit 60 submissions in 24 hours. Take a break and come back later.' }, 429);
@@ -345,7 +347,10 @@ async function judgeRoute(req, env, user, kind) {
 // The judge gateway (judge/gateway.py on each judge VM) compiles once, runs the day's tests and returns per-test results.
 // JUDGE_URL lists one or more judge servers, comma-separated. Each submission starts on a random one and moves on
 // to the next if that server is down or overloaded, so one server failing never stops judging.
-const judges = env => String(env.JUDGE_URL || '').split(',').map(s => s.trim()).filter(Boolean);
+// An entry can carry a duty window, "url@fromISO/toISO", for an extra judge that only runs at busy times.
+const judges = env => String(env.JUDGE_URL || '').split(',').map(s => s.trim()).filter(Boolean)
+  .filter(s => { const w = s.split('@')[1]?.split('/').map(Date.parse); return !w || (Date.now() >= w[0] && Date.now() < w[1]); })
+  .map(s => s.split('@')[0]);
 const judgeDown = new Map(); // url -> until when this isolate tries it last
 async function judge(env, body, only) {
   const fail = message => ({ total: 1, results: [{ verdict: 'IE', time_ms: 0, message }] });

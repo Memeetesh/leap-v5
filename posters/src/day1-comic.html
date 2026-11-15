@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LEAP v5 · Issue #1 (comic cover)</title>
+<!-- usage: day1-comic.html?fmt=post|story  (post 1080x1350, story 1080x1920) -->
+<style>
+  @font-face { font-family: 'Bagel Fat One'; src: url('../../reel-escape/assets/fonts/bagel.woff2') format('woff2'); }
+  @font-face { font-family: 'Familjen Grotesk'; src: url('../../reel-escape/assets/fonts/familjen.woff2') format('woff2'); font-weight: 400 700; }
+  :root { --ink: #14295A; --red: #E8452A; --sun: #F5B51E; --teal: #17B5AB; --pond: #BFE5DB; --pad: #8BD346; --pink: #E6197F; --paper: #FFFDF6; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; }
+  html.story, html.story body { height: 1920px; }
+  body { position: relative; background: var(--paper); color: var(--ink); font-family: 'Familjen Grotesk', sans-serif; }
+  .bagel { font-family: 'Bagel Fat One', sans-serif; font-weight: 400; }
+  .abs { position: absolute; }
+  /* comic lettering: thick ink outline drawn under the fill */
+  .ink { -webkit-text-stroke: 12px var(--ink); paint-order: stroke fill; }
+
+  .frame { left: 22px; right: 22px; top: 22px; bottom: 22px; border: 9px solid var(--ink); }
+  /* masthead */
+  .mast { left: 31px; right: 31px; top: 31px; height: 250px; background: var(--sun); border-bottom: 9px solid var(--ink); }
+  .logo { left: 70px; top: 40px; font-size: 230px; line-height: .86; color: var(--red); letter-spacing: -2px; text-shadow: 10px 10px 0 var(--ink); }
+  .logo small { font-size: .3em; vertical-align: 1.9em; margin-left: 10px; color: #fff; text-shadow: 5px 5px 0 var(--ink); }
+  .issue { right: 62px; top: 62px; width: 240px; background: #fff; border: 6px solid var(--ink); text-align: center; padding: 10px 8px 12px; box-shadow: 8px 8px 0 var(--ink); }
+  .issue b { display: block; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: 54px; line-height: 1; }
+  .issue span { display: block; font-weight: 700; font-size: 22px; letter-spacing: .08em; margin-top: 4px; }
+  .issue i { display: block; font-style: normal; font-weight: 700; font-size: 20px; color: #fff; background: var(--red); margin: 8px -8px -12px; padding: 6px 0; }
+
+  /* cover art */
+  .art { left: 31px; right: 31px; top: 290px; bottom: 210px; overflow: hidden; background: var(--teal); }
+  .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(20,41,90,.22) 26%, transparent 28%); background-size: 22px 22px; mix-blend-mode: multiply; }
+
+  .bubble { right: 66px; top: 322px; background: #fff; border: 7px solid var(--ink); border-radius: 50% / 46%; padding: 34px 44px 38px; font-size: 76px; line-height: .95; text-align: center; transform: rotate(4deg); box-shadow: 9px 9px 0 var(--ink); }
+  .bubble::after { content: ''; position: absolute; left: 70px; bottom: -58px; border: 30px solid transparent; border-top: 58px solid var(--ink); border-bottom: 0; transform: skewX(30deg); }
+  .bubble::before { content: ''; position: absolute; left: 79px; bottom: -42px; border: 20px solid transparent; border-top: 44px solid #fff; border-bottom: 0; transform: skewX(30deg); z-index: 1; }
+
+  .burst { left: 56px; top: 336px; width: 290px; height: 290px; }
+  .burst svg { width: 100%; height: 100%; overflow: visible; }
+  .burst > div { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; transform: rotate(-10deg); }
+  .burst b { font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: 40px; line-height: 1; display: block; margin-bottom: 4px; }
+  .burst span { font-weight: 700; font-size: 21px; display: block; line-height: 1.15; }
+
+  .blurb { left: 62px; bottom: 236px; width: 520px; background: var(--sun); border: 6px solid var(--ink); padding: 16px 22px 18px; box-shadow: 8px 8px 0 var(--ink); transform: rotate(-1.5deg); }
+  .blurb small { display: block; font-weight: 700; font-size: 22px; letter-spacing: .1em; }
+  .blurb b { display: block; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: 62px; line-height: 1; margin: 2px 0 6px; color: #fff; -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; }
+  .blurb p { font-size: 25px; font-weight: 700; line-height: 1.25; }
+
+  /* bottom strip */
+  .strip { left: 31px; right: 31px; bottom: 31px; height: 170px; background: #fff; border-top: 9px solid var(--ink); display: flex; align-items: center; gap: 26px; padding: 0 34px; }
+  .strip .logos { display: flex; align-items: center; gap: 14px; }
+  .strip .logos img.c4c { height: 56px; } .strip .logos i { width: 3px; height: 46px; background: var(--ink); opacity: .25; } .strip .logos img.col { height: 64px; width: 64px; border-radius: 50%; }
+  .strip .mid { flex: 1; text-align: center; }
+  .strip .mid b { display: block; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: 44px; line-height: 1; }
+  .strip .mid span { font-size: 27px; font-weight: 700; }
+  .strip .code { display: grid; justify-items: center; gap: 4px; }
+  .strip .code svg { width: 150px; height: 74px; }
+  .strip .code span { font-weight: 700; font-size: 17px; letter-spacing: .14em; }
+
+  /* story: a taller cover, everything inside Instagram's safe zone */
+  .story .frame { top: 200px; bottom: 200px; }
+  .story .mast { top: 209px; }
+  .story .logo { top: 218px; }
+  .story .issue { top: 240px; }
+  .story .art { top: 468px; bottom: 379px; }
+  .story .bubble { top: 520px; }
+  .story .burst { top: 520px; }
+  .story .blurb { bottom: 410px; }
+  .story .strip { bottom: 209px; }
+</style>
+</head>
+<body>
+<div class="abs mast"></div>
+<div class="abs logo bagel ink">LEAP<small class="ink">v5</small></div>
+<div class="abs issue"><b>#1</b><span>DAY 1 OF 30</span><i>SUN 15 NOV</i></div>
+<div class="abs art"><svg id="art" aria-hidden="true"></svg><div class="dots"></div></div>
+<div class="abs bubble bagel">TAKE A<br>LEAP!</div>
+<div class="abs burst"><svg id="burst" viewBox="-150 -150 300 300"></svg><div><div><b>6:00 AM</b><span>NEW PAD<br>EVERY DAY!</span></div></div></div>
+<div class="abs blurb"><small>IN THIS ISSUE</small><b>LOTUS COUNT</b><p>Count every lotus on the pond. Find the fullest pad. Easy!</p></div>
+<div class="abs strip">
+  <div class="logos"><img class="c4c" src="logo.png" alt="Code for Community"><i></i><img class="col" src="cgitr.png" alt="CGIT Raipur"></div>
+  <div class="mid"><b>leapv5.online</b><span>30 days · one problem a day</span></div>
+  <div class="code"><svg id="bars" viewBox="0 0 150 74"></svg><span>FREE · 01/30</span></div>
+</div>
+<div class="abs frame"></div>
+
+<script>
+const story = new URLSearchParams(location.search).get('fmt') === 'story';
+if (story) document.documentElement.classList.add('story');
+const NS = 'http://www.w3.org/2000/svg', INK = '#14295A';
+const el = (p, tag, a = {}) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); p.appendChild(n); return n; };
+const pad = r => { const a = .32; return `M0 0L${r * Math.cos(a)} ${r * Math.sin(a)}A${r} ${r} 0 1 1 ${r * Math.cos(-a)} ${r * Math.sin(-a)}Z`; };
+
+// cover art: action rays from the frog, pad 1 with a splash, motion lines, the frog mid-leap
+const art = document.getElementById('art'), box = art.parentElement, W = box.clientWidth, H = box.clientHeight;
+art.setAttribute('viewBox', `0 0 ${W} ${H}`);
+const fx = W * .5, fy = H * (story ? .5 : .5);
+for (let i = 0; i < 28; i++) { const a0 = i / 28 * Math.PI * 2, a1 = (i + .5) / 28 * Math.PI * 2, R = 1600;
+  el(art, 'path', { d: `M${fx} ${fy}L${fx + Math.cos(a0) * R} ${fy + Math.sin(a0) * R}L${fx + Math.cos(a1) * R} ${fy + Math.sin(a1) * R}Z`, fill: i % 2 ? '#2CC4B9' : '#13A79E' }); }
+el(art, 'circle', { cx: fx, cy: fy, r: 250, fill: '#F5B51E', opacity: .9 });
+// pad 1 low on the left, with a splash
+const px = W * .76, py = H * .9;
+const P = el(art, 'g', { transform: `translate(${px} ${py})` });
+el(P, 'ellipse', { rx: 190, ry: 46, cy: 18, fill: '#BFE5DB', stroke: INK, 'stroke-width': 7 });
+el(P, 'path', { d: pad(120), transform: 'translate(8 12) scale(1 .45) rotate(-20)', fill: INK });
+el(P, 'path', { d: pad(120), transform: 'scale(1 .45) rotate(-20)', fill: '#8BD346', stroke: INK, 'stroke-width': 8 });
+el(P, 'circle', { r: 30, cy: -4, fill: '#fff', stroke: INK, 'stroke-width': 6 });
+el(P, 'text', { y: 10, 'text-anchor': 'middle', 'font-family': 'Bagel Fat One', 'font-size': 38, fill: INK }).textContent = '1';
+P.lastChild && P.appendChild(P.lastChild);
+[[-150, -40, -200, -110], [-110, -50, -140, -150], [140, -40, 200, -120], [100, -55, 130, -160], [0, -60, 10, -150]].forEach(([x1, y1, x2, y2]) => el(P, 'path', { d: `M${x1} ${y1}Q${(x1 + x2) / 2 + 20} ${y2 - 10} ${x2} ${y2}`, fill: 'none', stroke: '#fff', 'stroke-width': 12, 'stroke-linecap': 'round' }));
+[[-190, -130, 13], [-120, -175, 10], [215, -140, 12], [150, -185, 9], [20, -175, 11]].forEach(([x, y, r]) => el(P, 'circle', { cx: x, cy: y, r, fill: '#fff', stroke: INK, 'stroke-width': 4 }));
+// motion lines along the jump arc
+for (let k = 0; k < 4; k++) { const o = (k - 1.5) * 34; el(art, 'path', { d: `M${px - 40 + o} ${py - 90 + o * .3}Q${px - 30 + o} ${fy + 20} ${fx + 150 + o * .5} ${fy + 130 - o}`, fill: 'none', stroke: '#fff', 'stroke-width': 10 - k, 'stroke-linecap': 'round', 'stroke-dasharray': k % 2 ? '60 26' : 'none', opacity: .9 }); }
+// the frog, legs stretched out behind it, flying up and to the right
+const F = el(art, 'g', { transform: `translate(${fx} ${fy}) rotate(-38) scale(${story ? 4.8 : 4.3})` });
+F.innerHTML = `<g stroke="#14295A" stroke-width="2.4" stroke-linejoin="round">
+<ellipse cx="-14" cy="34" rx="6" ry="17" transform="rotate(18 -14 34)" fill="#5FAE2E"/><ellipse cx="14" cy="34" rx="6" ry="17" transform="rotate(-18 14 34)" fill="#5FAE2E"/>
+<path d="M-20 47l-9 7 7-1 1 6 4-9zM20 47l9 7-7-1-1 6-4-9z" fill="#5FAE2E"/>
+<ellipse cx="-20" cy="-12" rx="5" ry="10" transform="rotate(-25 -20 -12)" fill="#5FAE2E"/><ellipse cx="20" cy="-12" rx="5" ry="10" transform="rotate(25 20 -12)" fill="#5FAE2E"/>
+<ellipse cx="0" cy="4" rx="19" ry="24" fill="#8BD346"/><circle cx="-6" cy="12" r="3" fill="#5FAE2E" stroke="none"/><circle cx="6" cy="18" r="2.4" fill="#5FAE2E" stroke="none"/>
+<circle cx="-10" cy="-16" r="8.5" fill="#8BD346"/><circle cx="10" cy="-16" r="8.5" fill="#8BD346"/><circle cx="-10" cy="-17" r="5.2" fill="#fff" stroke-width="1.6"/><circle cx="10" cy="-17" r="5.2" fill="#fff" stroke-width="1.6"/>
+<circle cx="-10" cy="-19" r="2.6" fill="#14295A" stroke="none"/><circle cx="10" cy="-19" r="2.6" fill="#14295A" stroke="none"/><path d="M-7 -5 Q0 3 7 -5" fill="#E8452A" stroke-width="2"/>
+<circle cx="-13" cy="-5" r="2.6" fill="#F59CB8" stroke="none"/><circle cx="13" cy="-5" r="2.6" fill="#F59CB8" stroke="none"/></g>`;
+// a few lotuses floating on the burst
+const LOT = ['#E6197F', '#E8452A', '#1C4FAA'];
+[[W * .1, H * .62, 2.8], [W * .9, H * .6, 3], [W * .5, H * .93, 2.2]].forEach(([x, y, s], i) => { const L = el(art, 'g', { transform: `translate(${x} ${y}) scale(${s})` }); for (let k = 0; k < 6; k++) el(L, 'ellipse', { rx: 5, ry: 11, cy: -8, transform: `rotate(${k * 60})`, fill: LOT[i], stroke: INK, 'stroke-width': 2 }); el(L, 'circle', { r: 5, fill: '#FFE17A', stroke: INK, 'stroke-width': 2 }); });
+
+// starburst
+const burst = document.getElementById('burst'); let pts = '';
+for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2, r = i % 2 ? 112 : 150; pts += `${Math.cos(a) * r},${Math.sin(a) * r} `; }
+el(burst, 'polygon', { points: pts, fill: INK, transform: 'translate(8 8)' });
+el(burst, 'polygon', { points: pts, fill: '#FFE17A', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' });
+
+// barcode
+const bars = document.getElementById('bars'); let x = 2, s = 7;
+while (x < 146) { s = s * 16807 % 2147483647; const w = 1 + s % 4; el(bars, 'rect', { x, y: 0, width: w, height: 74, fill: INK }); x += w + 1 + (s >> 3) % 3; }
+</script>
+</body>
+</html>

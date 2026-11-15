@@ -121,3 +121,24 @@ Few hours left: Day 1 of LEAP v5 unlocks at 6 AM tomorrow. Register now (link in
 Tag the friend who leaves everyone on seen. 👀
 
 #LEAPv5 #CodeForCommunity #DSA #CGITRaipur #TakeALeap
+
+## Day 1 is live (LEAPv5-day1.png / -story.png)
+The sun's up and the first lily pad has surfaced. 🌅🐸
+Day 1 of LEAP v5 is LIVE: *Lotus Count* (Easy). Count every lotus on the pond, then find the fullest pad.
+Solve it now at leapv5.online (link in bio). A new pad every morning at 6:00 AM. 29 to go!
+
+#LEAPv5 #Day1 #CodeForCommunity #DSA #TakeALeap
+
+## Day 1 lock screen (LEAPv5-day1-lockscreen.png / -story.png)
+6:00 AM. One alarm you shouldn't snooze. ⏰🐸
+Day 1 of LEAP v5 is live: *Lotus Count* (Easy). Solve it today and your first lotus blooms. 29 pads to go.
+Solve at leapv5.online (link in bio).
+
+#LEAPv5 #Day1 #RiseAndSolve #CodeForCommunity #DSA
+
+## Day 1 comic cover (LEAPv5-day1-comic.png / -story.png)
+LEAP #1 is out! 💥🐸 Day 1 of 30.
+In this issue: *Lotus Count*. Count every lotus on the pond, find the fullest pad. A new issue drops every morning at 6:00 AM.
+Take a Leap! Read it (and solve it) at leapv5.online (link in bio).
+
+#LEAPv5 #TakeALeap #Day1 #CodeForCommunity #DSA

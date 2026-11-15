@@ -118,7 +118,7 @@ async function open(d) {
         ${hidden > 0 ? `<label class="choice"><input type="radio" name="tm" value="keep" checked> Keep the current ${hidden} hidden test${hidden === 1 ? '' : 's'}</label>` : ''}
         <label class="choice"><input type="radio" name="tm" value="new"${hidden > 0 ? '' : ' checked'}> ${hidden > 0 ? 'Replace them with' : 'Add'} new test inputs</label>
         <div id="newtests"${hidden > 0 ? ' hidden' : ''}>
-          <label for="files">Test input files (one test per file, up to 100)</label><input id="files" type="file" multiple>
+          <label for="files">Test input files (one test per file, or several in a file split by a line with just <code>===</code>; up to 100 tests)</label><input id="files" type="file" multiple>
           <label for="paste">Or paste small tests, separated by a line with just <code>===</code></label>
           <textarea id="paste" placeholder="3&#10;1 2 3&#10;===&#10;1&#10;5"></textarea>
           <p class="muted" id="tcount"></p>
@@ -164,14 +164,28 @@ async function open(d) {
     $('st-pv').hidden = !on; $('st').hidden = on; $('pv').textContent = on ? 'Edit' : 'Preview';
   };
   document.querySelectorAll('[name=tm]').forEach(r => r.onchange = () => $('newtests').hidden = r.value === 'keep' && r.checked);
-  const countTests = () => { const n = $('files').files.length + pasted().length; $('tcount').textContent = n ? `${n} test${n === 1 ? '' : 's'} ready.` : ''; };
+  const countTests = async () => { const { tests, skipped } = await newTests(), n = tests.length; $('tcount').textContent = n ? `${n} test${n === 1 ? '' : 's'} ready${skipped ? ` (${skipped} left out: same as a sample, which is always tested)` : ''}.` : ''; };
   $('files').onchange = countTests; $('paste').oninput = countTests;
   if ($('undo')) $('undo').onclick = undo;
   $('f').onsubmit = e => { e.preventDefault(); save(p, hidden); };
 }
 
-const pasted = () => $('paste').value.split(/^===\s*$/m).map(t => t.replace(/^\n/, '')).filter(t => t.trim());
+// tests are separated by a line with just === , in the paste box and inside uploaded files alike
+const parts = t => t.replace(/\r\n/g, '\n').split(/^===\s*$/m).map(x => x.replace(/^\n/, '')).filter(x => x.trim());
+const pasted = () => parts($('paste').value);
 const fix = t => t.replace(/\r\n/g, '\n').replace(/\n*$/, '\n'); // every input ends with exactly one newline
+// every new hidden test from the files (one per file, or several split by ===) and the paste box; inputs that repeat a sample are left out
+async function newTests() {
+  const sIn = [...document.querySelectorAll('.s-in')].map(t => fix(t.value));
+  const files = [...$('files').files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const fromFiles = (await Promise.all(files.map(async f => {
+    const name = f.name.replace(/\.[^.]*$/, ''), ps = parts(await f.text());
+    return ps.map((t, i) => ({ label: ps.length > 1 ? `${name} ${i + 1}` : name, in: fix(t) }));
+  }))).flat();
+  const all = [...fromFiles, ...pasted().map((t, i) => ({ label: 'test ' + (fromFiles.length + i + 1), in: fix(t) }))];
+  const tests = all.filter(t => !sIn.includes(t.in));
+  return { tests, skipped: all.length - tests.length };
+}
 
 async function save(p, hidden) {
   const msg = $('msg'), go = $('go');
@@ -184,9 +198,7 @@ async function save(p, hidden) {
   const keep = document.querySelector('[name=tm]:checked').value === 'keep';
   let tests = null;
   if (!keep) {
-    const files = [...$('files').files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    tests = [...await Promise.all(files.map(async f => ({ label: f.name.replace(/\.[^.]*$/, ''), in: fix(await f.text()) }))),
-             ...pasted().map((t, i) => ({ label: 'test ' + (files.length + i + 1), in: fix(t) }))];
+    tests = (await newTests()).tests;
     if (!tests.length) return say('Add some hidden tests: pick files or paste them.');
     if (tests.length > 100) return say('Up to 100 hidden tests.');
   }

@@ -233,7 +233,7 @@ function showGate(box, reason) {
     <p>${reason || 'Sign in with the Google account you registered with to see your pond and solve problems.'}</p>
     <div class="gbtn" id="gbtn"><span class="ripple"></span></div>
     <p class="note" id="gnote" role="alert"></p>
-    <p class="note">Not registered yet? <a href="/#panel">Register for LEAP v5</a></p></div>`;
+    <p class="note">Registrations for LEAP v5 are closed.</p></div>`;
   const s = document.createElement('script');
   s.src = 'https://accounts.google.com/gsi/client';
   s.onload = () => {
@@ -244,7 +244,7 @@ function showGate(box, reason) {
         const r = await api('/login', { credential });
         if (r.registered) return location.reload();
         $('gnote').innerHTML = r.email
-          ? `There is no registration for <b>${esc(r.email)}</b>. <a href="/?email=${encodeURIComponent(r.email)}&name=${encodeURIComponent(r.name || '')}#panel">Register with this email</a>, or sign in with the account you registered with.`
+          ? `There is no registration for <b>${esc(r.email)}</b>, and registrations are now closed. If you registered with a different Google account, sign in with that one.`
           : esc(r.error || 'Sign-in failed, try again.');
       },
     });
