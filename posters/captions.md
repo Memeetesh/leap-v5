@@ -142,3 +142,11 @@ In this issue: *Lotus Count*. Count every lotus on the pond, find the fullest pa
 Take a Leap! Read it (and solve it) at leapv5.online (link in bio).
 
 #LEAPv5 #TakeALeap #Day1 #CodeForCommunity #DSA
+
+## Reel: Day 1 in 25 seconds (reel-day1/renders/leap-v5-day1-in-25s.mp4)
+Day 1 is live 🐸 Here's the whole thing in 25 seconds.
+Tap today's pad, read the 2-minute lesson, solve it right on your phone, and start your streak 🔥
+Stuck? Hints are free and never touch your streak.
+Next pad surfaces at 6:00 AM. Don't break the chain.
+
+#LEAPv5 #TakeALeap #DSA #CodeForCommunity #CGITRaipur

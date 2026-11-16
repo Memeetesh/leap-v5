@@ -95,6 +95,9 @@ pre mark{background:#FFD9D1;color:inherit;border-radius:3px}
 .subs summary{font-weight:700;font-size:14px;cursor:pointer;padding:6px 0}
 .subs table{width:100%;font-size:14px;border-collapse:collapse}
 .subs td{padding:6px 4px;border-bottom:1px solid var(--edge)}
+/* watch mode (visitors): read and type, but no judge, hints or history */
+body.spectate .hints,body.spectate .subs,body.spectate .custom,body.spectate #run,body.spectate #submit,.spectate-only{display:none}
+body.spectate .spectate-only{display:inline-flex}
 .lockedday{max-width:520px;margin:48px auto;text-align:center}
 .lockedday h1{font-size:2rem;line-height:1.1;margin:8px 0}
 .lockedday .cd{font-family:'Bagel Fat One',sans-serif;font-size:2.4rem;margin:8px 0 18px}
@@ -166,6 +169,7 @@ const md = s => marked.parse(s || '');
 
 (async () => {
   me = await api('/me');
+  if (me.status === 401 && watching()) me = await spectatorMe();
   if (me.status === 401) return showGate($('gate'));
   if (me.status !== 200) { $('app').hidden = false; $('app').innerHTML = `<div class="card lockedday"><h1 class="display">Couldn’t reach the pond</h1><p>${esc(me.error || 'Something went wrong.')}</p><p style="margin-top:16px"><button class="btn" onclick="location.reload()">Try again</button></p></div>`; return; }
   offset = Date.now() - me.now;
@@ -176,8 +180,9 @@ const md = s => marked.parse(s || '');
   if (P.locked) return showLocked(app);
   if (P.status !== 200) { app.innerHTML = `<div class="card lockedday"><h1 class="display">No pad here</h1><p>${esc(P.error || 'This problem does not exist.')}</p><p style="margin-top:16px"><a class="btn" href="/pond">Back to your pond</a></p></div>`; return; }
   document.title = `${label}: ${P.title} | LEAP v5`;
+  if (me.spectator) P.lesson_read = true; // visitors open on the problem, with no "new" dot and nothing to record
   render(app);
-  if (!store.get('leap:tour')) setTimeout(tour, 600);
+  if (!me.spectator && !store.get('leap:tour')) setTimeout(tour, 600);
 })();
 
 function showLocked(app) {
@@ -232,8 +237,11 @@ function render(app) {
       <div class="actions">
         <button class="btn ghost" id="run">Run</button>
         <button class="btn green" id="submit">Submit ▶</button>
+        <a class="btn green spectate-only" href="${swapMode('signin')}">Sign in to submit</a>
       </div>
-      <div class="result" id="result" aria-live="polite"><p class="hint" style="background:none;border:0;padding:0;color:var(--ink-soft)">Run checks your code on the samples (or your custom input). Submit checks it on ${P.tests} hidden tests.</p></div>
+      <div class="result" id="result" aria-live="polite"><p class="hint" style="background:none;border:0;padding:0;color:var(--ink-soft)">${me.spectator
+        ? `You’re watching. Participants write their code right here, and Submit checks it on ${P.tests} hidden tests.`
+        : `Run checks your code on the samples (or your custom input). Submit checks it on ${P.tests} hidden tests.`}</p></div>
       <details class="subs" id="subs"><summary>My submissions (${P.submissions.length})</summary><div id="sublist"></div></details>
     </section>
   </div>`;
@@ -400,7 +408,7 @@ async function go(kind) {
     if (r.first_solve) {
       const before = me, m2 = await api('/me');
       if (m2.status === 200) { me = m2; fillBar(me); }
-      html = `<div class="win">${frogSvg(64, me.level.n, mySkin(me.level.n))}<div><b style="font-size:1.2rem">${!warm ? `Pad ${day} reached! 🎉` : day === 0 ? 'First hop done! 🎉' : `${label} done! 🎉`}</b><br>Streak: ${me.streak} 🔥 · ${me.points} 🪷</div></div>` + html;
+      html = `<div class="win">${frogSvg(64, me.level.n, myLook(me.level.n))}<div><b style="font-size:1.2rem">${!warm ? `Pad ${day} reached! 🎉` : day === 0 ? 'First hop done! 🎉' : `${label} done! 🎉`}</b><br>Streak: ${me.streak} 🔥 · ${me.points} 🪷</div></div>` + html;
       celebrate(r.reward, before, me);
     } else toast('Accepted');
   }
@@ -415,7 +423,7 @@ function celebrate(reward, before, after) {
   const up = after.level.n > before.level.n;
   // warm-ups: the next unsolved one after this, else any unsolved one
   const ids = warmIds(after), nxt = warm ? ids.find(d => d < day && !after.warmups.includes(d)) ?? ids.find(d => !after.warmups.includes(d)) : null;
-  $('partybody').innerHTML = `<div class="party-top">${frogSvg(110, after.level.n, mySkin(after.level.n))}
+  $('partybody').innerHTML = `<div class="party-top">${frogSvg(110, after.level.n, myLook(after.level.n))}
       <h2 id="party-t">${!warm ? `Pad ${day} reached!` : day === 0 ? 'First hop!' : `${label} done!`}</h2>
       <p>${!warm ? `${esc(P.title)} · ${after.streak} day streak 🔥` : nxt != null ? `Up next on the practice rock: <b>${esc(after.days[nxt]?.title || 'Warm-up ' + (1 - nxt))}</b>` : 'Every warm-up is done. You’re ready for the contest 🐸'}</p></div>
     ${reward && reward.total ? `<div class="gain">${reward.items.map(([k, v]) => `<div><span>${esc(k)}</span><span>+${v} 🪷</span></div>`).join('')}<div><span>Total</span><span>+${reward.total} 🪷</span></div></div>` : ''}

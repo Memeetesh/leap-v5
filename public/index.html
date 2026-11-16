@@ -5,9 +5,9 @@
 <script>/* one address for everyone: old workers.dev links and www. go to leapv5.online */if(/\.workers\.dev$|^www\./.test(location.hostname))location.replace('https://leapv5.online'+location.pathname+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LEAP v5 | Take a Leap | 30 days of DSA with Code for Community</title>
-<meta name="description" content="LEAP v5 is a 30-day DSA challenge by Code for Community. One problem a day, starting 15 November.">
+<meta name="description" content="LEAP v5 is a 30-day DSA challenge by Code for Community: one problem a day, 15 November to 14 December. Watch it live.">
 <meta property="og:title" content="LEAP v5: Take a Leap">
-<meta property="og:description" content="A 30-day DSA challenge by Code for Community. One problem a day, starting 15 November.">
+<meta property="og:description" content="A 30-day DSA challenge by Code for Community. One problem a day, 15 November to 14 December. Watch it live.">
 <meta property="og:image" content="https://leapv5.online/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -226,14 +226,16 @@ footer a{color:#fff;font-weight:600}
         <p class="lede">One DSA problem a day, thirty days in a row. Every problem you solve is one more hop across the pond.</p>
         <div class="when"><span>Day 1 is 15 November</span><span id="togo">Registrations open</span></div>
         <div class="board">
-          <svg id="board" viewBox="0 0 1000 650" role="img" aria-label="Thirty lily pads, one for each day of LEAP v5. The frog hops forward as you fill in the form."></svg>
+          <svg id="board" viewBox="0 0 1000 650" role="img" aria-label="Thirty lily pads, one for each day of LEAP v5. The frog sits on today's pad."></svg>
         </div>
       </div>
 
       <section class="panel" id="panel" aria-labelledby="form-h">
-        <h2 id="form-h">Registrations are closed</h2>
-        <p class="sub">LEAP v5 starts on 15 November at 6:00 AM IST. Already registered? Sign in with the same Google account to enter the pond.</p>
-        <a class="go" href="/pond">Enter the pond →</a>
+        <h2 id="form-h">The pond is live</h2>
+        <p class="sub">Registrations are closed, but anyone can watch. A new problem surfaces every morning at 6:00 AM IST, and the leaderboard moves all day.</p>
+        <p class="assure" id="live" style="margin:0 0 16px" hidden></p>
+        <a class="go" href="/pond?watch">Watch LEAP v5 live →</a>
+        <a class="go ghost" href="/pond?signin" style="margin-top:12px">Registered? Sign in</a>
         <div class="lane" aria-hidden="true" hidden><b id="lane-n">Pad 0</b></div>
         <form id="form" novalidate hidden>
           <div class="f full"><label for="name">Full name</label><input id="name" name="name" required autocomplete="name" placeholder="Your name"></div>
@@ -338,7 +340,8 @@ const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS,
 // days to go
 const days = Math.ceil((START - Date.now()) / 864e5);
 $('togo').textContent = days > 1 ? `${days} days to go` : days === 1 ? 'Starts tomorrow' : 'LEAP v5 is live';
-if (days < 1) $('togo').outerHTML = `<a id="togo" href="/pond" style="display:inline-flex;align-items:center;background:var(--sun);border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;text-decoration:none">Today's problem →</a>`;
+const today = Math.max(0, Math.min(30, Math.floor((Date.now() - START - 6 * 36e5) / 864e5) + 1)); // days unlock at 6:00 AM IST
+if (days < 1) $('togo').outerHTML = `<a id="togo" href="/pond?watch" style="display:inline-flex;align-items:center;background:var(--sun);border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;text-decoration:none">Watch live →</a>`;
 // arriving from the sign-in page with an unregistered Google account: prefill it
 const qp = new URLSearchParams(location.search);
 if (qp.get('email')) $('form').elements.email.value = qp.get('email');
@@ -440,6 +443,14 @@ function hop(){
   })();
   return hopping;
 }
+
+// the contest is on: the frog hops out to today's pad, and the panel shows how the day is going
+if (today) { target = today; setTimeout(hop, 500); }
+fetch('/api/leaderboard').then(r => r.json()).then(b => {
+  if (!b.today) return;
+  $('live').textContent = [`Day ${b.today} of 30`, b.frogs && `${b.frogs} frogs in the pond`, b.pulse && `${b.pulse} solved today`].filter(Boolean).join(' · ');
+  $('live').hidden = false;
+}).catch(() => {});
 
 // form progress moves the frog; pad 30 is saved for a successful registration
 const form = $('form');

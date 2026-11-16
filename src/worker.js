@@ -22,15 +22,18 @@ export default {
         return new Response('{"ok":true}', { headers: h });
       }
       if (route === 'GET /api/leaderboard') return json(await leaderboard(env));
+      if (route === 'GET /api/spectate') return json(spectate(env, await problemIndex(env)));
       if (route === 'POST /api/admin/login') return await adminLogin(req, env);
 
-      const user = await session(req, env);
+      // visitors without an account can read open problems as user -1, who has no submissions, hints or solves
+      const user = await session(req, env) || (/^GET \/api\/day\/-?\d+$/.test(route) ? { id: -1 } : null);
       if (route === 'GET /api/admin/export') return await exportCsv(req, env, url, user);
       if (!user) return json({ error: 'sign in' }, 401);
       user.now = clock(req, env, user); // the admin can view the contest as of any day; everyone else gets the real time
       if (route.startsWith('GET /api/admin/') || route.startsWith('POST /api/admin/')) {
         if (user.id !== ADMIN_ID) return json({ error: 'forbidden' }, 403);
         if (route === 'GET /api/admin/status') return json(await adminStatus(env));
+        if (route === 'GET /api/admin/unsolved') return json(await adminUnsolved(env, +url.searchParams.get('day')));
         if (route === 'POST /api/admin/selftest') return json(await selfTest(env));
         if (route === 'POST /api/admin/reset') return json(await adminReset(env));
         const pm = route.match(/^(GET|POST) \/api\/admin\/(problem|tests)\/(\d+)(\/revert)?$/);
@@ -200,12 +203,15 @@ async function me(env, user) {
     user: { id: user.id, name: user.name, email: user.email, lang: user.lang, level: user.level, league: league(user.level) },
     start: env.START, now: user.now, today,
     ...(user.id === ADMIN_ID && { admin: true, as: viewAs(user) }),
-    // titles only for days that are open (no spoilers for locked days)
-    days: Object.fromEntries(Object.entries(index || {}).filter(([d]) => isOpen(env, +d, user.now))),
+    days: openDays(env, index, user.now),
     solved: days.filter(d => d >= 1), practice: days.some(isWarmup), warmups: days.filter(isWarmup),
     streak: streak(days, today), points: g.points, level: g.level, badges: g.badges, lessons: g.lessons,
   };
 }
+// titles only for days that are open (no spoilers for locked days)
+const openDays = (env, index, now) => Object.fromEntries(Object.entries(index || {}).filter(([d]) => isOpen(env, +d, now)));
+// spectate mode: the contest clock and open titles, nothing about any person
+const spectate = (env, index, now = Date.now()) => ({ start: env.START, now, today: currentDay(env, now), days: openDays(env, index, now) });
 const league = lvl => ({ New: 'beginner', Beginner: 'beginner', Intermediate: 'intermediate', Advanced: 'advanced' }[lvl] || 'beginner');
 
 // The board is rebuilt at most every 10 minutes and shared through KV: this keeps D1 row reads (5M/day free)
@@ -223,16 +229,16 @@ async function leaderboard(env) {
   ]);
   const lessons = new Map(l.results.map(r => [r.user_id, r.n]));
   const by = new Map(u.results.map(r => [r.id, { id: r.id, name: shortName(r.name), year: r.year, branch: r.branch, league: league(r.level), days: [], points: (lessons.get(r.id) || 0) * 5, time: 0 }]));
-  let pulse = 0;
+  const perDay = {};
   for (const r of s.results) {
     const e = by.get(r.user_id); if (!e) continue;
     e.days.push(r.day); e.points += points(env, r).total; e.time += Math.max(0, r.at - unlockAt(env, r.day));
-    if (r.day === today) pulse++;
+    perDay[r.day] = (perDay[r.day] || 0) + 1;
   }
   const rows = [...by.values()].filter(e => e.days.length).map(e => ({ ...e, streak: streak(e.days, today), solved: e.days.length, level: level(e.points).name, time: Math.round(e.time / 6e4) }));
   rows.sort((a, b) => b.points - a.points || b.streak - a.streak || a.time - b.time);
   rows.forEach((r, i) => { r.rank = i + 1; delete r.days; });
-  board = { at: Date.now(), today, pulse, rows };
+  board = { at: Date.now(), today, pulse: perDay[today] || 0, per_day: perDay, frogs: u.results.length, rows };
   boardAt = Date.now();
   await env.PROBLEMS.put('board', JSON.stringify(board));
   return board;
@@ -450,6 +456,16 @@ async function adminStatus(env) {
     solves_per_day: perDay.results, problems_loaded: Object.keys(index || {}).map(Number), edited: Object.keys((await env.PROBLEMS.get('index-admin', 'json')) || {}).map(Number),
     recent: recent.results,
   };
+}
+// who hasn't solved a day yet, with phone numbers to nudge them; "tried" = submitted but no Accepted yet
+async function adminUnsolved(env, day) {
+  if (!(day >= 1 && day <= DAYS)) return { error: 'Pick a day from 1 to 30.' };
+  const [{ results }, all] = await Promise.all([
+    env.DB.prepare(`SELECT name, phone, year, branch, lang, EXISTS (SELECT 1 FROM submissions WHERE user_id = u.id AND day = ? AND kind = 'submit') AS tried
+      FROM users u WHERE id != 0 AND NOT EXISTS (SELECT 1 FROM solves WHERE user_id = u.id AND day = ?) ORDER BY tried DESC, name COLLATE NOCASE`).bind(day, day).all(),
+    env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE id != 0').first(),
+  ]);
+  return { day, total: all.n, rows: results };
 }
 // a known-good program through every judge server: proves gateway + Judge0 + tests are all working on each
 async function selfTest(env) {

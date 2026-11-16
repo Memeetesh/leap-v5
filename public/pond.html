@@ -16,7 +16,7 @@
 body{background:var(--water);padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 body.gated{background:var(--mist);padding-bottom:0}
 .bar{position:sticky;top:0;z-index:20}
-.chip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-weight:700;font-size:14px;color:var(--ink);background:var(--paper);border:2.5px solid var(--ink);border-radius:999px;padding:3px 11px;white-space:nowrap;box-shadow:2px 2px 0 var(--ink);font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:14px;color:var(--ink);background:var(--paper);border:2.5px solid var(--ink);border-radius:999px;padding:4px 12px;white-space:nowrap;box-shadow:2px 2px 0 var(--ink);font-variant-numeric:tabular-nums}
 .chip.hot{background:var(--sun)}
 button.chip{cursor:pointer}
 @media (hover:hover){button.chip:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}}
@@ -48,7 +48,7 @@ button.chip{cursor:pointer}
 .pad.island .sand{position:absolute;inset:-12px;border-radius:50%;background:#F3E3B5;border:2.5px solid #14295A;box-shadow:4px 5px 0 #14295A;z-index:-2;pointer-events:none}
 .pad.locked.island .sand{background:#EEF2E6;border-color:#93BDB2;box-shadow:4px 5px 0 #A9CEC3}
 /* one ribbon on the bottom edge of the ring: "Today", "Week 2", or both */
-.pad .ribbon{position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);background:#14295A;color:#fff;font-weight:700;font-size:12.5px;line-height:1;padding:5px 11px;border-radius:999px;white-space:nowrap;pointer-events:none;z-index:3;border:2px solid #fff}
+.pad .ribbon{position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);background:#14295A;color:#fff;font-weight:700;font-size:12px;line-height:1;padding:4px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;z-index:3;border:2px solid #fff}
 .pad.locked .ribbon{background:#E3EFEB;color:#56807A;border-color:#A9CEC3}
 .pad .flag{position:absolute;left:4%;bottom:62%;width:40px;height:60px;pointer-events:none;overflow:visible}
 .pad:focus-visible{outline:none}
@@ -63,23 +63,21 @@ button.chip{cursor:pointer}
 .frog svg{display:block}
 
 /* countdown bubble: placed beside its pad wherever it doesn't cover anything, with a tail pointing at the pad */
-.bubble{position:absolute;background:#fff;border:2.5px solid #14295A;border-radius:16px;padding:7px 14px 8px;text-align:center;box-shadow:4px 4px 0 #14295A;z-index:5;white-space:nowrap;visibility:hidden}
+.bubble{position:absolute;background:#fff;border:2.5px solid #14295A;border-radius:16px;padding:8px 16px;text-align:center;box-shadow:4px 4px 0 #14295A;z-index:5;white-space:nowrap;visibility:hidden}
 .bubble.placed{visibility:visible}
-.bubble small{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);line-height:1.3}
+.bubble small{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);line-height:1.3}
 .bubble b{display:block;font-family:'Bagel Fat One',sans-serif;font-weight:400;font-size:1.25rem;line-height:1.15;color:#14295A;min-width:9.6ch}
 .bubble::after{content:'';position:absolute;top:var(--ty,50%);width:13px;height:13px;background:#fff;border:2.5px solid #14295A;transform:translateY(-50%) rotate(45deg)}
 .bubble[data-side=right]::after{left:-9px;border-top:0;border-right:0}
 .bubble[data-side=left]::after{right:-9px;border-bottom:0;border-left:0}
 
 @media (prefers-reduced-motion:no-preference){
-  .pad.open:not(.solved) > svg,.pad.open:not(.solved) .num{animation:bob 3.4s ease-in-out infinite}
   .pad.today .sun{animation:pulse 2.4s ease-in-out infinite}
-  .pad.rise{animation:rise 1s cubic-bezier(.3,1.5,.5,1) both}
+  .pad.rise{animation:rise .7s cubic-bezier(.22,1,.36,1) both}
   .splash{position:absolute;width:96px;height:96px;border-radius:50%;border:3px solid #14295A;transform:translate(-50%,-50%);animation:splash .9s ease-out .35s both;pointer-events:none}
 }
 .splash{display:none}
 @media (prefers-reduced-motion:no-preference){.splash{display:block}}
-@keyframes bob{50%{translate:0 -4px}}
 @keyframes pulse{50%{transform:scale(1.05)}}
 @keyframes rise{0%{transform:translate(-50%,-30%) scale(.6) rotate(-12deg);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
 @keyframes splash{0%{transform:translate(-50%,-50%) scale(.6);opacity:.6}100%{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
@@ -98,37 +96,38 @@ button.chip{cursor:pointer}
 }
 
 /* panels */
-.panel{background:var(--paper);border:2.5px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);padding:18px}
+.panel{background:var(--paper);border:2.5px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);padding:20px}
 .panel h2{font-family:'Bagel Fat One',sans-serif;font-weight:400;font-size:1.45rem;line-height:1.1;margin-bottom:8px}
-.panel .sub{color:var(--ink-soft);font-size:13.5px;margin-bottom:10px}
+.panel .sub{color:var(--ink-soft);font-size:14px;margin-bottom:12px}
 .panel .btn{width:100%}
 #badgesbox .lvl{margin:6px 0 14px}
 /* skin picker: 4 across, locked ones faded with the level that unlocks them */
 .skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
-.skin{font:inherit;font-weight:700;font-size:12.5px;line-height:1.15;color:var(--ink);background:var(--paper);border:2.5px solid var(--edge);border-radius:14px;padding:10px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0}
+.skin{font:inherit;font-weight:700;font-size:12px;line-height:1.15;color:var(--ink);background:var(--paper);border:2.5px solid var(--edge);border-radius:14px;padding:12px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0}
 .skin svg{flex:none}
-.skin small{font-size:11px;font-weight:600;color:var(--ink-soft)}
+.skin small{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--ink-soft)}
+.skin small svg{width:10px;height:10px}
 .skin.on{border-color:var(--ink);background:#EAF6EC;box-shadow:3px 3px 0 var(--ink)}
 .skin:disabled{cursor:default;color:var(--ink-soft)}
 .skin:disabled svg{opacity:.4}
 .skin:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (hover:hover){.skin:not(:disabled):not(.on):hover{border-color:var(--ink)}}
 #badgesbox h2 .count{font-family:'Familjen Grotesk',sans-serif;font-size:15px;color:var(--ink-soft)}
-.pulse{font-weight:700;background:#EAF6EC;border:2px solid #CDE8D2;border-radius:12px;padding:8px 12px;margin:2px 0 12px;font-size:14.5px}
-.seg{display:flex;gap:6px;margin:4px 0 8px}
+.pulse{font-weight:600;background:#EAF6EC;border:2px solid #CDE8D2;border-radius:12px;padding:8px 12px;margin:4px 0 12px;font-size:14px}
+.seg{display:flex;gap:8px;margin:4px 0 8px}
 .seg button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:8px 6px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg button[aria-selected=true]{background:var(--ink);color:#fff}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-size:12.5px;color:var(--ink-soft);font-weight:700;padding:6px;border-bottom:2px solid var(--edge)}
-td{padding:9px 6px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{text-align:left;font-size:12px;color:var(--ink-soft);font-weight:600;padding:8px 6px;border-bottom:2px solid var(--edge)}
+td{padding:8px 6px;border-bottom:1px solid var(--edge);vertical-align:top}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.rank{width:2.2em;font-weight:700;color:var(--ink-soft)}
 tr.mine td{background:#FFF3CF;font-weight:700}
 .who{word-break:break-word}
-.who small{color:var(--ink-soft);font-size:12.5px;display:block;font-weight:500}
+.who small{color:var(--ink-soft);font-size:12px;display:block;font-weight:500}
 .empty{color:var(--ink-soft);padding:8px 0 2px}
 .today-t{font-weight:700;margin:2px 0 6px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
-.miss{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px;align-items:center;font-size:13.5px;color:var(--ink-soft);font-weight:600}
+.miss{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;align-items:center;font-size:13px;color:var(--ink-soft);font-weight:600}
 .miss a{font-weight:700;font-size:13px;text-decoration:none;color:var(--ink);background:#FFF7DE;border:2px solid var(--sun);border-radius:999px;padding:2px 9px}
 .miss a:hover{border-color:var(--ink)}
 .cd-line{margin-top:12px;font-size:14px;color:var(--ink-soft);font-weight:600}
@@ -139,7 +138,7 @@ tr.mine td{background:#FFF3CF;font-weight:700}
 .legend{display:grid;gap:10px;margin:6px 0 2px}
 .legend li{display:flex;align-items:center;gap:12px;list-style:none;font-size:15px;line-height:1.35}
 .legend li b{display:block}
-.legend li span{color:var(--ink-soft);font-size:13.5px}
+.legend li span{color:var(--ink-soft);font-size:13px}
 .legend svg{flex:none}
 .rules{margin:14px 0 4px;padding:12px 14px;background:var(--mist);border-radius:14px;font-size:14px;line-height:1.5}
 .rules p+p{margin-top:6px}
@@ -149,7 +148,7 @@ tr.mine td{background:#FFF3CF;font-weight:700}
 /* the pad sheet */
 dialog.sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:88vh;overflow:auto;border:0;border-top:3px solid var(--ink);border-radius:24px 24px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));background:var(--paper);color:var(--ink)}
 dialog.sheet::backdrop{background:#14295A66}
-@media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:up .28s cubic-bezier(.3,1.2,.5,1)}}
+@media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:up .32s cubic-bezier(.22,1,.36,1)}}
 @keyframes up{from{transform:translateY(100%)}}
 @keyframes pop{from{transform:scale(.94);opacity:0}}
 .grab{width:44px;height:5px;border-radius:3px;background:var(--edge);margin:0 auto 10px}
@@ -173,20 +172,23 @@ dialog.sheet::backdrop{background:#14295A66}
 @media (min-width:900px){
   dialog.sheet{margin:auto;max-width:480px;border:3px solid var(--ink);border-radius:24px;box-shadow:8px 8px 0 var(--ink);padding:16px 22px 22px}
   dialog.sheet .grab{display:none}
-  @media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:pop .22s cubic-bezier(.3,1.3,.5,1)}}
+  @media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:pop .2s cubic-bezier(.22,1,.36,1)}}
   body{padding-bottom:0}
   .cta{display:none!important}
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;max-width:1240px;margin:0 auto;padding:22px 28px 40px;align-items:start}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;max-width:1240px;margin:0 auto;padding:24px 28px 40px;align-items:start}
   .path{width:100%;max-width:none;border-radius:28px;border:2.5px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
   .side{display:block}
-  #rail{position:sticky;top:94px;max-height:calc(100vh - 110px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:20px;padding:0 8px 8px 0;scrollbar-width:thin;scrollbar-color:#93BDB2 transparent}
+  #rail{position:sticky;top:94px;max-height:calc(100vh - 134px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:20px;padding:0 8px 8px 0;scrollbar-width:thin;scrollbar-color:#93BDB2 transparent}
   #leftcol{display:flex;flex-direction:column;gap:20px}
   #badgesbox .badges{grid-template-columns:repeat(2,1fr)}
 }
+/* watch mode (visitors): no frog, badges, videos or league switch */
+body.spectate #badgesbox,body.spectate #tabs [data-t=badges],body.spectate #tabs [data-t=videos],body.spectate #seg{display:none}
+body.spectate .btabs{grid-template-columns:repeat(2,1fr)}
 @media (min-width:1200px){
   .layout{grid-template-columns:minmax(260px,300px) minmax(0,1fr) minmax(290px,330px)}
   #rail{display:contents}
-  #leftcol,#leaders{position:sticky;top:94px;max-height:calc(100vh - 110px);overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px 0;scrollbar-width:thin;scrollbar-color:#93BDB2 transparent}
+  #leftcol,#leaders{position:sticky;top:94px;max-height:calc(100vh - 134px);overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px 0;scrollbar-width:thin;scrollbar-color:#93BDB2 transparent}
   #leftcol{grid-column:1;grid-row:1}
   .path{grid-column:2;grid-row:1}
   #leaders{grid-column:3;grid-row:1}
@@ -199,13 +201,13 @@ dialog.sheet::backdrop{background:#14295A66}
 <div class="layout" id="app" hidden>
   <main class="path" id="path" aria-label="Your pond: 30 lily pads, Day 1 at the bottom"></main>
   <div id="rail">
-    <div class="side" id="leftcol"><aside id="todaybox"></aside><aside id="videobox" class="panel" hidden></aside><aside id="badgesbox" class="panel"></aside><p class="thanks">🙏 A special thank you to <b>Mr Prachet Sinha</b> for sponsoring <b>leapv5.online</b>.</p></div>
+    <div class="side" id="leftcol"><aside id="todaybox"></aside><aside id="videobox" class="panel" hidden></aside><aside id="badgesbox" class="panel"></aside><p class="thanks">A special thank you to <b>Mr Prachet Sinha</b> for sponsoring <b>leapv5.online</b>.</p></div>
     <aside class="side" id="leaders">
       <section class="panel">
         <h2>Leaderboard</h2>
         <p class="pulse" id="pulse" hidden></p>
         <div class="seg" role="tablist" id="seg"><button role="tab" data-l="mine" aria-selected="true">My league</button><button role="tab" data-l="all" aria-selected="false">Everyone</button></div>
-        <p class="sub">Ranked by lotus points 🪷, then streak. Updates every 10 minutes.</p>
+        <p class="sub">Ranked by lotus points, then streak. Updates every 10 minutes.</p>
         <div id="lb"><span class="ripple"></span></div>
       </section>
     </aside>
@@ -233,16 +235,19 @@ const when = t => dateIST(t, { weekday: 'short', day: 'numeric', month: 'short' 
 
 (async () => {
   me = await api('/me');
+  if (me.status === 401 && watching()) me = await spectatorMe();
   if (me.status === 401) { document.body.classList.add('gated'); return showGate($('gate')); }
   if (me.status !== 200) { $('gate').hidden = false; $('gate').innerHTML = `<div class="card gate">${frogSvg(80)}<h1 class="display">Hmm, the pond is foggy</h1><p>${esc(me.error || 'Something went wrong while loading your pond.')}</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
   offset = Date.now() - me.now;
   fillBar(me);
   // the pond page shows stats in the bar instead of navigation links
   const nav = document.querySelector('.bar nav');
-  nav.querySelectorAll('a').forEach(a => a.remove());
-  nav.insertAdjacentHTML('afterbegin', `<span class="chip hot" title="Day streak" aria-label="${me.streak} day streak">🔥 ${me.streak}</span><button class="chip" id="ptschip" title="Lotus points: see your frog and badges" aria-label="${me.points} lotus points, see your frog and badges">🪷 ${me.points}</button>`);
-  $('ptschip').onclick = () => phone() ? selectTab('badges') : $('badgesbox').scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' });
-  drawBadges();
+  if (!me.spectator) {
+    nav.querySelectorAll('a').forEach(a => a.remove());
+    nav.insertAdjacentHTML('afterbegin', `<span class="chip hot" title="Day streak" aria-label="${me.streak} day streak">${flameIcon(18)}${me.streak}</span><button class="chip" id="ptschip" title="Lotus points: see your frog and badges" aria-label="${me.points} lotus points, see your frog and badges">${lotusIcon(18)}${me.points}</button>`);
+    $('ptschip').onclick = () => phone() ? selectTab('badges') : $('badgesbox').scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' });
+    drawBadges();
+  } else view = 'all';
   $('app').hidden = false; $('tabs').hidden = false;
   drawPond();
   let w = innerWidth;
@@ -255,7 +260,7 @@ const when = t => dateIST(t, { weekday: 'short', day: 'numeric', month: 'short' 
   loadBoard();
   setInterval(() => document.visibilityState === 'visible' && loadBoard(), 120e3);
   if (!want) scrollToFocus();
-  if (!want && !store.get('leap:welcome')) setTimeout(welcome, 700); // a tab picked from the videos page wins over the tour
+  if (!want && !me.spectator && !store.get('leap:welcome')) setTimeout(welcome, 700); // a tab picked from the videos page wins over the tour
 })();
 
 // first visit: a short guided tour of the pond (once per device; the admin dashboard can replay it)
@@ -263,17 +268,17 @@ function welcome() {
   const first = me.user.name.split(/\s+/)[0], pre = me.today === 0, ph = phone();
   selectTab('pond');
   runTour([
-    { center: true, title: `Welcome to the pond, ${esc(first)}! 🐸`, body: 'LEAP v5 is 30 days of DSA: one lily pad, one problem, every day. Here’s a quick look around. It takes about 20 seconds.', primary: ['Show me around', null] },
+    { center: true, title: `Welcome to the pond, ${esc(first)}`, body: 'LEAP v5 is 30 days of DSA: one lily pad, one problem, every day. Here’s a quick look around. It takes about 20 seconds.', primary: ['Show me around', null] },
     pre ? { sel: '.bubble', title: 'The pond wakes up soon', body: `All 30 pads are underwater for now. The first one surfaces at <b>${esc(when(unlockAt(1)))}</b> IST, and one more comes up every morning after that.` }
         : { sel: '.pad.today', title: 'Today’s pad', body: 'A new pad surfaces at 6:00 AM every day. Solve its problem to hop onto it and make a lotus bloom.' },
     { sel: '[data-day="1"]', title: 'Tap any pad', body: pre ? 'It tells you what’s coming and exactly when it surfaces. Missed a day later on? Late solves still count toward your streak.' : 'Open its problem, or see when it surfaces. Late solves still count toward your streak.' },
     { sel: '.rock', title: 'Warm up on the practice rock', body: `${warmIds(me).length} short warm-ups for beginners, always open and never scored. Start here to learn the editor, <b>Run</b> and <b>Submit</b>.` },
     { sel: ph ? '#tabs [data-t=videos]' : '#videobox', title: 'Warm-up videos, picked for you', body: 'Short YouTube lessons in the language you code in, in English or Hindi, in the order that suits your level.' },
-    { sel: () => document.querySelector('.bar nav'), title: 'Streak and lotus points', body: '🔥 counts the days you’ve solved in a row. 🪷 points grow with every solve, with extra for solving the same day, on your first try, or without hints.' },
+    { sel: () => document.querySelector('.bar nav'), title: 'Streak and lotus points', body: `${flameIcon(15)} counts the days you’ve solved in a row. ${lotusIcon(15)} lotus points grow with every solve, with extra for solving the same day, on your first try, or without hints.` },
     { sel: ph ? '#tabs [data-t=badges]' : '#badgesbox', title: 'Level up your frog', body: 'Points take your frog from Tadpole to Pond Legend (it gets a new outfit at every level), and you collect badges along the way.' },
     { sel: ph ? '#tabs [data-t=leaders]' : '#leaders', title: 'Race your league', body: 'The leaderboard puts you with frogs at your level, so beginners race beginners.' },
     { sel: ph ? '#help' : '#help-d', title: 'Forget something?', body: 'This button explains what every pad means, when they surface and how points work. You can replay this tour from there too.' },
-    { center: true, lvl: 2, title: 'You’re all set!', body: pre ? 'Come back when the first pad surfaces. Until then, the warm-ups on the practice rock are waiting for you.' : 'Today’s pad is waiting. Good luck, and have fun!',
+    { center: true, lvl: 2, title: 'You’re all set', body: pre ? 'Come back when the first pad surfaces. Until then, the warm-ups on the practice rock are waiting for you.' : 'Today’s pad is waiting. Good luck, and have fun.',
       primary: pre ? ['Start the warm-ups →', () => location.href = '/day?n=' + nextWarm(me)] : ['Solve today’s problem →', () => location.href = '/day?n=' + me.today], secondary: 'Explore the pond' },
   ], { key: 'leap:welcome', done: scrollToFocus });
 }
@@ -323,13 +328,13 @@ function drawPond() {
   const wt = warmIds(me).length, wd = me.warmups.length;
   html += `<button class="rock" style="left:${pts[0].x}px;top:${pts[0].y}px" data-day="0" aria-label="Practice rock: ${wt} warm-ups, ${wd} solved, always open">
     <svg viewBox="-46 -34 92 68" aria-hidden="true"><path transform="translate(4 5)" d="M-40 6C-42-14-24-30 0-30S42-16 40 4 24 30 0 30-38 24-40 6z" fill="#14295A"/><path d="M-40 6C-42-14-24-30 0-30S42-16 40 4 24 30 0 30-38 24-40 6z" fill="#E7EDE9" stroke="#14295A" stroke-width="3"/><path d="M-22-12q10-8 22-6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
-    <span class="lbl">${wd && wd >= wt ? 'Warm-ups ✓' : `Warm-ups ${wd}/${wt}`}</span></button>`;
+    <span class="lbl">${me.spectator ? 'Warm-ups' : wd && wd >= wt ? 'Warm-ups ✓' : `Warm-ups ${wd}/${wt}`}</span></button>`;
   for (let d = 1; d <= DAYS; d++) {
     const p = pts[d], st = state(d), island = d % 7 === 0, last = d === DAYS, s = padSize(d);
     const rise = st !== 'locked' && d > seen;
     const cls = ['pad', st === 'locked' ? 'locked' : 'open', st, (island || last) && 'island', rise && 'rise'].filter(Boolean).join(' ');
     const title = me.days[d]?.title;
-    const label = `Day ${d}${title ? ': ' + title : ''}, ${st === 'locked' ? 'underwater, surfaces ' + when(unlockAt(d)) : st === 'solved' ? 'solved' : st === 'today' ? "today's problem" : 'open, not solved yet'}`;
+    const label = `Day ${d}${title ? ': ' + title : ''}, ${st === 'locked' ? 'underwater, surfaces ' + when(unlockAt(d)) : st === 'solved' ? 'solved' : st === 'today' ? "today's problem" : me.spectator ? 'open' : 'open, not solved yet'}`;
     const ribbon = [st === 'today' && 'Today', island && `Week ${d / 7}`, last && st !== 'today' && 'Finish'].filter(Boolean).join(' · ');
     const rot = (d * 67) % 360, leaf = padPath(46);
     html += `<button class="${cls}" style="left:${p.x}px;top:${p.y}px;--s:${s}px" data-day="${d}" aria-label="${esc(label)}">
@@ -339,15 +344,15 @@ function drawPond() {
       <span class="num" aria-hidden="true">${d}</span>
       ${st === 'solved' ? lotusSvg(d) : ''}
       ${st === 'locked' ? `<span class="badge lock" aria-hidden="true">${lockSvg}</span>` : ''}
-      ${st === 'open' ? '<span class="badge warn" aria-hidden="true">!</span>' : ''}
+      ${st === 'open' && !me.spectator ? '<span class="badge warn" aria-hidden="true">!</span>' : ''}
       ${last ? `<svg class="flag" viewBox="0 0 40 60" aria-hidden="true"><path d="M5 58V5" stroke="#14295A" stroke-width="4.5" stroke-linecap="round"/><path d="M7 5h28l-7 11 7 11H7z" fill="#E8452A" stroke="#14295A" stroke-width="3" stroke-linejoin="round"/></svg>` : ''}
       ${ribbon ? `<span class="ribbon" aria-hidden="true">${ribbon}</span>` : ''}
     </button>`;
     if (rise) html += `<span class="splash" style="left:${p.x}px;top:${p.y}px" aria-hidden="true"></span>`;
   }
   // the frog sits on the rim of the furthest solved pad, or on the practice rock
-  const far = Math.max(0, ...solvedOpen()), f = pts[far], fs = far ? padSize(far) : 0, frogPx = Math.round(Math.min(58, Math.max(48, W * .13)));
-  html += `<div class="frog" data-on="${far}" style="left:${f.x - fs * .32}px;top:${f.y - fs * .26}px" aria-hidden="true">${frogSvg(frogPx, me.level.n, mySkin(me.level.n))}</div>`;
+  const far = me.spectator ? me.today : Math.max(0, ...solvedOpen()), f = pts[far], fs = far ? padSize(far) : 0, frogPx = Math.round(Math.min(58, Math.max(48, W * .13)));
+  html += `<div class="frog" data-on="${far}" style="left:${f.x - fs * .32}px;top:${f.y - fs * .26}px" aria-hidden="true">${frogSvg(frogPx, me.level.n, myLook(me.level.n))}</div>`;
   // countdown bubble beside the next pad to surface
   const next = me.today + 1;
   if (next <= DAYS) {
@@ -400,7 +405,7 @@ function openSheet(d) {
     body.innerHTML = `<div class="k">Practice rock · always open</div><h2 id="sh-t">Warm-ups</h2>
       <p>Short problems that teach the basics, one idea each. They never count toward points or streaks.</p>
       <ol class="warmlist">${ids.map(w => `<li><a href="/day?n=${w}"${me.warmups.includes(w) ? ' class="done"' : ''}><span class="n">${me.warmups.includes(w) ? '✓' : 1 - w}</span><span class="t">${esc(me.days[w]?.title || 'Warm-up ' + (1 - w))}</span></a></li>`).join('')}</ol>
-      <div class="row"><a class="btn" href="/day?n=${nx}">${all ? 'Warm-up 1' : `Warm-up ${1 - nx} →`}</a><a class="btn ghost" href="/learn">Videos</a></div>`;
+      <div class="row"><a class="btn" href="/day?n=${nx}">${all ? 'Warm-up 1' : `Warm-up ${1 - nx} →`}</a>${me.spectator ? '' : '<a class="btn ghost" href="/learn">Videos</a>'}</div>`;
   } else if (state(d) === 'locked') {
     body.innerHTML = `<div class="k">Day ${d}${d % 7 === 0 ? ` · Week ${d / 7} island` : ''}</div><h2 id="sh-t">Still underwater</h2>
       <p>This pad surfaces on <b>${esc(when(unlockAt(d)))}</b> IST.</p>
@@ -410,12 +415,13 @@ function openSheet(d) {
     tick.sheet = true; ticks.push(tick); tick();
   } else {
     const st = state(d);
-    const msg = { solved: 'Solved. Your lotus is blooming here. 🪷', today: `Today’s problem, surfaced at ${esc(dateIST(unlockAt(d), { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase())}. Solve it to hop onto this pad.`, open: 'Not solved yet. Late solves still count toward your streak, so go for it.' }[st];
+    const n = boardData?.per_day?.[d] || 0;
+    const msg = me.spectator ? `${n ? `${n} frog${n === 1 ? ' has' : 's have'} solved it so far.` : 'No one has solved it yet.'}${st === 'today' ? ' A new pad surfaces every morning at 6:00 AM IST.' : ''}` : { solved: 'Solved. Your lotus is blooming here.', today: `Today’s problem, surfaced at ${esc(dateIST(unlockAt(d), { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase())}. Solve it to hop onto this pad.`, open: 'Not solved yet. Late solves still count toward your streak, so go for it.' }[st];
     body.innerHTML = `<div class="k">Day ${d}${d % 7 === 0 ? ` · Week ${d / 7} island` : ''}${d === DAYS ? ' · the finish' : ''}</div>
       <h2 id="sh-t">${esc(info?.title || 'Day ' + d)}</h2>
       <div class="tags">${info ? `<span class="diff ${esc(info.difficulty)}">${esc(info.difficulty)}</span>` : ''}${st === 'solved' ? '<span class="v AC">Solved</span>' : ''}</div>
       <p>${msg}</p>
-      <div class="row"><a class="btn ${st === 'solved' ? 'ghost' : ''}" href="/day?n=${d}">${st === 'solved' ? 'Open problem' : 'Solve Day ' + d + ' →'}</a></div>`;
+      <div class="row"><a class="btn ${st === 'solved' ? 'ghost' : ''}" href="/day?n=${d}">${me.spectator ? 'See the problem →' : st === 'solved' ? 'Open problem' : 'Solve Day ' + d + ' →'}</a></div>`;
   }
   sh.showModal();
 }
@@ -431,26 +437,28 @@ const miniPad = st => {
     ${st === 'open' ? '<circle cx="-16" cy="-16" r="8" fill="#F5B51E" stroke="#14295A" stroke-width="2.2"/><text x="-16" y="-12.5" text-anchor="middle" font-size="11" font-weight="700" fill="#14295A">!</text>' : ''}</svg>`;
 };
 const legendHtml = () => `<ul class="legend">
-  <li>${miniPad('today')}<div><b>Today’s pad</b><span>Surfaced at 6:00 AM IST today.</span></div></li>
-  <li>${miniPad('solved')}<div><b>Solved</b><span>You hopped on, and a lotus bloomed.</span></div></li>
-  <li>${miniPad('open')}<div><b>Not solved yet</b><span>Still open. Late solves count toward your streak.</span></div></li>
-  <li>${miniPad('locked')}<div><b>Underwater</b><span>Surfaces at 6:00 AM IST on its day.</span></div></li></ul>`;
+  <li>${miniPad('today')}<div><b>Today’s pad</b><span>Surfaced at 6:00 AM IST today</span></div></li>
+  <li>${miniPad('solved')}<div><b>Solved</b><span>You hopped on, and a lotus bloomed</span></div></li>
+  <li>${miniPad('open')}<div><b>Not solved yet</b><span>Still open. Late solves count toward your streak</span></div></li>
+  <li>${miniPad('locked')}<div><b>Underwater</b><span>Surfaces at 6:00 AM IST on its day</span></div></li></ul>`;
 function openHelp() {
   ticks = ticks.filter(f => !f.sheet);
   $('sheetbody').innerHTML = `<div class="k">LEAP v5</div><h2 id="sh-t">How the pond works</h2>${legendHtml()}
     <div class="rules"><p><b>One pad a day.</b> Day 1 surfaces ${esc(when(unlockAt(1)))} IST, then one more every morning at 6:00 AM, up to Day 30.</p>
-      <p><b>🪨 Warm-ups:</b> short practice problems on the rock at the bottom. Always open, never scored.</p>
-      <p><b>🎬 Videos:</b> warm-up lessons picked for your language and level, in English or Hindi.</p>
-      <p><b>🔥 Streak:</b> the days you’ve solved in a row. Solving a missed day later fills the gap back in.</p>
-      <p><b>🪷 Lotus points</b> for every day you solve:</p>
+      <p><b>Warm-ups:</b> short practice problems on the rock at the bottom. Always open, never scored.</p>
+      <p><b>Videos:</b> warm-up lessons picked for your language and level, in English or Hindi.</p>
+      <p>${flameIcon(15)} <b>Streak:</b> the days you’ve solved in a row. Solving a missed day later fills the gap back in.</p>
+      <p>${lotusIcon(15)} <b>Lotus points</b> for every day you solve:</p>
       <div class="pts"><span>Solve it</span><span>+100</span><span>Solve it on the same day</span><span>+20</span><span>Accepted on your first try</span><span>+20</span><span>No hints used</span><span>+30</span><span>Read the day’s lesson</span><span>+5</span></div></div>
     <div class="row" style="margin-top:14px"><button class="btn ghost" id="replay">Replay tour</button><button class="btn" onclick="$('sheet').close()">Got it</button></div>`;
   $('replay').onclick = () => { $('sheet').close(); welcome(); };
+  $('replay').hidden = !!me.spectator;
   $('sheet').showModal();
 }
 
 // ---------- today: desktop card, phone floating button ----------
 function drawToday() {
+  if (me.spectator) return drawWatchToday();
   const t = me.today, info = me.days[t], done = me.solved.includes(t);
   const missed = Array.from({ length: Math.max(0, t - 1) }, (_, i) => i + 1).filter(d => !me.solved.includes(d));
   const next = t < DAYS ? t + 1 : null;
@@ -476,6 +484,26 @@ function drawToday() {
   drawVideos();
 }
 
+// visitors: what's live today, and a way in for participants
+function drawWatchToday() {
+  const t = me.today, info = me.days[t], next = t < DAYS ? t + 1 : null;
+  $('todaybox').innerHTML = `<section class="panel">
+    ${t ? `<h2>Today: Day ${t}</h2>${info ? `<div class="today-t">${esc(info.title)} <span class="diff ${esc(info.difficulty)}">${esc(info.difficulty)}</span></div>` : ''}
+      <p class="sub">You’re watching LEAP v5 live. Read any open problem and follow the leaderboard.</p>
+      <a class="btn" href="/day?n=${t}">See today’s problem →</a>`
+    : `<h2>The pond is asleep</h2><p class="sub">Day 1 surfaces <b>${esc(when(unlockAt(1)))}</b> IST.</p><a class="btn" href="/day?n=0">See the warm-ups →</a>`}
+    ${next ? `<p class="cd-line">Day ${next} surfaces in <b id="today-cd"></b></p>` : ''}
+    <p class="cd-line">Registered for LEAP v5? <a href="${swapMode('signin')}">Sign in</a></p>
+    <p class="linkrow"><button class="linkbtn" id="help-d">How the pond works →</button></p>
+  </section>`;
+  $('help-d').onclick = openHelp;
+  if (next) { const tick = () => { const el = $('today-cd'); if (el) el.textContent = countdown(unlockAt(next) - now()); }; ticks.push(tick); tick(); }
+  const cta = $('cta');
+  cta.hidden = false;
+  cta.innerHTML = `<a class="btn" href="/day?n=${t}">${t ? `See today’s problem: Day ${t} →` : 'See the warm-ups →'}</a><button class="btn ghost help" id="help" aria-label="How the pond works" title="How the pond works">?</button>`;
+  $('help').onclick = openHelp;
+}
+
 // desktop: the next warm-up video on this person's path
 async function drawVideos() {
   const box = $('videobox');
@@ -486,7 +514,7 @@ async function drawVideos() {
   box.innerHTML = `<h2>Warm-up videos</h2><p class="sub">Up next for you: <b>${esc(topicTitle(t, code))}</b></p>${videoCard(pickVideo(t, code, med))}
     <p class="linkrow"><a class="linkbtn" href="/learn">Your whole path →</a></p>`;
 }
-addEventListener('leap:watched', () => setTimeout(() => me && drawVideos(), 400));
+addEventListener('leap:watched', () => setTimeout(() => me && !me.spectator && drawVideos(), 400));
 
 // ---------- tabs (phones) ----------
 function selectTab(t) {
@@ -508,7 +536,7 @@ async function loadBoard() {
   if (b.status !== 200) { if (!boardData) $('lb').innerHTML = '<p class="empty">The leaderboard couldn’t load. It will try again in a moment.</p>'; return; }
   boardData = b;
   const pulse = $('pulse');
-  if (b.today && b.pulse) { pulse.hidden = false; pulse.textContent = `🐸 ${b.pulse} frog${b.pulse === 1 ? '' : 's'} solved Day ${b.today} so far${me.solved.includes(b.today) ? ', and you’re one of them' : ''}`; }
+  if (b.today && b.pulse) { pulse.hidden = false; pulse.textContent = `${b.pulse} frog${b.pulse === 1 ? '' : 's'} solved Day ${b.today} so far${me.solved.includes(b.today) ? ', and you’re one of them' : ''}`; }
   else pulse.hidden = true;
   drawBoard();
 }
@@ -516,11 +544,11 @@ function drawBoard() {
   const b = boardData; if (!b) return;
   $('seg').querySelector('[data-l=mine]').textContent = (LEAGUES[me.user.league] || 'My') + ' league';
   const rows = view === 'mine' ? b.rows.filter(r => r.league === me.user.league).map((r, i) => ({ ...r, rank: i + 1 })) : b.rows;
-  if (!rows.length) { $('lb').innerHTML = `<p class="empty">${view === 'mine' ? 'No one in your league has solved a problem yet.' : 'No one has solved a problem yet.'} Be the first frog on the board. 🐸</p>`; return; }
+  if (!rows.length) { $('lb').innerHTML = `<p class="empty">${view === 'mine' ? 'No one in your league has solved a problem yet.' : 'No one has solved a problem yet.'} Be the first frog on the board.</p>`; return; }
   const mine = rows.find(r => r.id === me.user.id);
   const top = rows.slice(0, 100);
   if (mine && mine.rank > 100) top.push(mine);
-  $('lb').innerHTML = `<table><thead><tr><th>#</th><th>Name</th><th class="n" title="Lotus points">🪷</th><th class="n" title="Day streak">🔥</th></tr></thead><tbody>
+  $('lb').innerHTML = `<table><thead><tr><th>#</th><th>Name</th><th class="n">Points</th><th class="n">Streak</th></tr></thead><tbody>
     ${top.map(r => `<tr class="${r.id === me.user.id ? 'mine' : ''}"><td class="rank">${r.rank}</td><td class="who">${esc(r.name)}${r.id === me.user.id ? ' (you)' : ''}<small>${esc(r.year)} · ${esc(r.branch)} · ${esc(r.level)}</small></td><td class="n">${r.points}</td><td class="n">${r.streak}</td></tr>`).join('')}
   </tbody></table>`;
 }
@@ -531,19 +559,26 @@ document.querySelectorAll('#seg button').forEach(btn => btn.onclick = () => {
 });
 
 function drawBadges() {
-  const got = new Set(me.badges), skin = mySkin(me.level.n);
+  const got = new Set(me.badges), lvl = me.level.n, look = myLook(lvl);
+  const slot = (k, title) => `<h2 style="margin-top:16px">${title}</h2>
+    <div class="skins" role="radiogroup" aria-label="Frog ${title.toLowerCase()}">${lookList(k).map(([id, name, lv]) => { const on = id === look[k], open = lvl >= lv;
+      return `<button class="skin${on ? ' on' : ''}" role="radio" aria-checked="${on}" data-k="${k}" data-v="${id}"${open ? '' : ` disabled title="Unlocks at ${LEVEL_NAMES[lv - 1]}"`}>${frogSvg(40, lvl, { ...look, [k]: id })}<span>${name}</span>${open ? '' : `<small>${lockSvg}Lvl ${lv}</small>`}</button>`; }).join('')}</div>`;
   $('badgesbox').innerHTML = `<h2>Your frog</h2>${levelCard(me)}
-    <p class="sub">Your frog gets a new look at every level. Earn 🪷 by solving: +100 a day, more for solving the same day, on your first try or without hints.</p>
-    <h2 style="margin-top:16px">Skin</h2>
-    <div class="skins" role="radiogroup" aria-label="Frog skin">${SKINS.map(([id, name, lv]) => { const on = id === skin, open = me.level.n >= lv;
-      return `<button class="skin${on ? ' on' : ''}" role="radio" aria-checked="${on}" data-skin="${id}"${open ? '' : ` disabled title="Unlocks at ${LEVEL_NAMES[lv - 1]}"`}>${frogSvg(40, me.level.n, id)}<span>${name}</span>${open ? '' : `<small>🔒 Lvl ${lv}</small>`}</button>`; }).join('')}</div>
+    <p class="sub">Dress your frog up. Level up to unlock more: earn lotus points by solving, +100 a day, more for solving the same day, on your first try or without hints.</p>
+    <button class="btn ghost" id="surprise" style="width:auto;font-size:15px;padding:8px 16px">Surprise me</button>
+    ${slot('skin', 'Skin')}${slot('hat', 'Hat')}${slot('eyes', 'Eyes')}${slot('extra', 'Extra')}
     <h2 style="margin-top:16px">Badges <span class="count">${got.size}/${BADGES.length}</span></h2>
     <div class="badges">${BADGES.map(([id, e, name, desc]) => `<div class="badge ${got.has(id) ? '' : 'off'}" title="${esc(desc)}"><span class="e" aria-hidden="true">${e}</span><b>${esc(name)}</b><small>${got.has(id) ? 'Earned!' : esc(desc)}</small></div>`).join('')}</div>`;
-  $('badgesbox').querySelectorAll('.skin:not(:disabled)').forEach(b => b.onclick = () => {
-    ls.set('leap:skin', b.dataset.skin);
+  const save = (changes, focus) => {
+    ls.set('leap:look', JSON.stringify({ ...look, ...changes }));
     drawBadges(); drawPond();
-    $('badgesbox').querySelector(`[data-skin=${b.dataset.skin}]`).focus();
-  });
+    $('badgesbox').querySelector(focus)?.focus();
+  };
+  $('badgesbox').querySelectorAll('.skin:not(:disabled)').forEach(b => b.onclick = () => save({ [b.dataset.k]: b.dataset.v }, `[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`));
+  $('surprise').onclick = () => {
+    const pick = k => { const open = lookList(k).filter(x => lvl >= x[2]); return open[Math.floor(Math.random() * open.length)][0]; };
+    save(Object.fromEntries(Object.keys(look).map(k => [k, pick(k)])), '#surprise');
+  };
 }
 </script>
 </body>

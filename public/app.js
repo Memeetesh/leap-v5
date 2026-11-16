@@ -49,28 +49,73 @@ const FROG = `<g stroke="#14295A" stroke-width="2.6" stroke-linejoin="round">
 <circle cx="-10" cy="-15" r="8.5" fill="#8BD346"/><circle cx="10" cy="-15" r="8.5" fill="#8BD346"/><circle cx="-10" cy="-16" r="5" fill="#fff" stroke-width="1.6"/><circle cx="10" cy="-16" r="5" fill="#fff" stroke-width="1.6"/>
 <circle cx="-9" cy="-17" r="2.4" fill="#14295A" stroke="none"/><circle cx="11" cy="-17" r="2.4" fill="#14295A" stroke="none"/><path d="M-6 -4 Q0 1 6 -4" fill="none" stroke-width="2.2" stroke-linecap="round"/>
 <circle cx="-12" cy="-4" r="2.6" fill="#F59CB8" stroke="none"/><circle cx="12" cy="-4" r="2.6" fill="#F59CB8" stroke="none"/></g>`;
-// the frog dresses up as it levels: 2 bow, 3 shades, 4 shades + cape, 5 shades + cape + crown
-const OUTFIT_BACK = { 4: '<path d="M-11 -10 Q-30 -2 -38 26 Q-26 20 -18 26 Q0 16 18 26 Q26 20 38 26 Q30 -2 11 -10 Z" fill="#E8452A" stroke="#14295A" stroke-width="2.4" stroke-linejoin="round"/>' };
-OUTFIT_BACK[5] = OUTFIT_BACK[4];
-const SHADES = '<g stroke="#14295A" stroke-width="1.6"><rect x="-17" y="-20" width="14" height="8" rx="3" fill="#14295A"/><rect x="3" y="-20" width="14" height="8" rx="3" fill="#14295A"/><path d="M-3 -17h6" stroke-width="2"/></g><path d="M-14 -18l4 0M6 -18l4 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>';
-const OUTFIT_FRONT = {
-  2: '<g stroke="#14295A" stroke-width="1.8" stroke-linejoin="round"><path d="M0 -26 L-11 -33 L-11 -19 Z" fill="#E6197F"/><path d="M0 -26 L11 -33 L11 -19 Z" fill="#E6197F"/><circle cx="0" cy="-26" r="3" fill="#F59CB8"/></g>',
-  3: SHADES, 4: SHADES,
-  5: SHADES + '<path d="M-13 -24 L-15 -36 L-7 -30 L0 -39 L7 -30 L15 -36 L13 -24 Z" fill="#F5B51E" stroke="#14295A" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-34" r="1.8" fill="#E8452A"/>',
-};
-// skins recolour the frog (body, legs + spots, cheeks); the outfit still comes from the level. Four are free, the rest unlock by level.
+// skins recolour the frog (body, legs + spots, cheeks). [id, name, level that unlocks it, body, dark, cheeks]
 const SKINS = [
   ['classic', 'Classic', 1, '#8BD346', '#5FAE2E', '#F59CB8'], ['lagoon', 'Lagoon', 1, '#7CCDF2', '#3A93C9', '#F59CB8'],
   ['berry', 'Berry', 1, '#F9AECF', '#E06D9F', '#E6197F'], ['peach', 'Peach', 1, '#FFC08F', '#E68A4F', '#E8452A'],
-  ['tomato', 'Tomato', 2, '#F47A5C', '#BF4129', '#FFD1C2'], ['grape', 'Grape', 3, '#B998F5', '#7E57CF', '#F59CB8'],
-  ['night', 'Night', 4, '#5A6FB0', '#34457E', '#F59CB8'], ['gold', 'Gold', 5, '#F7CB45', '#C98F1E', '#E8452A'],
+  ['mint', 'Mint', 1, '#A6E8CC', '#4FB58C', '#F59CB8'], ['tomato', 'Tomato', 2, '#F47A5C', '#BF4129', '#FFD1C2'],
+  ['sand', 'Sand', 2, '#EBD6A4', '#BF9F5A', '#F59CB8'], ['grape', 'Grape', 3, '#B998F5', '#7E57CF', '#F59CB8'],
+  ['ghost', 'Ghost', 3, '#EEF2F8', '#AEB9CC', '#F59CB8'], ['night', 'Night', 4, '#5A6FB0', '#34457E', '#F59CB8'],
+  ['ruby', 'Ruby', 4, '#E2506A', '#A3253D', '#FFC2CF'], ['gold', 'Gold', 5, '#F7CB45', '#C98F1E', '#E8452A'],
 ];
-// ponytail: the pick lives in this browser only; add a users.skin column if people want it on every device
-const mySkin = lvl => { const s = SKINS.find(k => k[0] === ls.get('leap:skin')); return s && lvl >= s[2] ? s[0] : 'classic'; };
-const frogSvg = (size, lvl = 1, skin = 'classic') => {
-  const [, , , b, d, c] = SKINS.find(k => k[0] === skin) || SKINS[0];
-  return `<svg viewBox="-40 -40 80 80" width="${size}" height="${size}" aria-hidden="true" style="overflow:visible">${OUTFIT_BACK[lvl] || ''}${FROG.replaceAll('#8BD346', b).replaceAll('#5FAE2E', d).replaceAll('#F59CB8', c)}${OUTFIT_FRONT[lvl] || ''}</svg>`;
+// wearables, drawn over the frog (or behind it when the 5th field is true). [id, name, level that unlocks it, svg, behind]
+// BODY in an svg becomes the skin's body colour (the sleepy eyelids).
+const INK = '#14295A', G = (w, inner) => `<g stroke="${INK}" stroke-width="${w}" stroke-linejoin="round">${inner}</g>`;
+const star = (x, y, R) => 'M' + Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? R * .45 : R, a = Math.PI / 5 * i - Math.PI / 2; return `${(x + r * Math.cos(a)).toFixed(1)} ${(y + r * Math.sin(a)).toFixed(1)}`; }).join('L') + 'Z';
+const heart = x => `M${x} -11 C${x - 7} -16 ${x - 6} -22 ${x} -19 C${x + 6} -22 ${x + 7} -16 ${x} -11Z`;
+const SHADES = G(1.6, `<rect x="-17" y="-20" width="14" height="8" rx="3" fill="${INK}"/><rect x="3" y="-20" width="14" height="8" rx="3" fill="${INK}"/><path d="M-3 -17h6" stroke-width="2"/>`) + '<path d="M-14 -18l4 0M6 -18l4 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>';
+const LOOKS = {
+  hat: [
+    ['none', 'None', 1, ''],
+    ['bow', 'Bow', 1, G(1.8, '<path d="M0 -26 L-11 -33 L-11 -19 Z" fill="#E6197F"/><path d="M0 -26 L11 -33 L11 -19 Z" fill="#E6197F"/><circle cx="0" cy="-26" r="3" fill="#F7A8C4"/>')],
+    ['lotus', 'Lotus', 1, G(1.6, '<ellipse cx="-6" cy="-29" rx="3.5" ry="6.5" transform="rotate(-35 -6 -29)" fill="#F7A8C4"/><ellipse cx="6" cy="-29" rx="3.5" ry="6.5" transform="rotate(35 6 -29)" fill="#F7A8C4"/><ellipse cx="0" cy="-31" rx="3.8" ry="7.5" fill="#E6197F"/>')],
+    ['phones', 'Headset', 2, `<path d="M-19 -15 Q-19 -36 0 -36 Q19 -36 19 -15" fill="none" stroke="${INK}" stroke-width="3.2"/>` + G(1.8, '<rect x="-24" y="-21" width="8" height="13" rx="3.5" fill="#E8452A"/><rect x="16" y="-21" width="8" height="13" rx="3.5" fill="#E8452A"/>')],
+    ['cap', 'Cap', 2, G(1.8, '<path d="M-13 -22 Q-13 -37 0 -37 Q13 -37 13 -22 Z" fill="#1C4FAA"/><path d="M3 -23 Q14 -27 21 -22 Q13 -19 3 -21 Z" fill="#17388A"/>') + '<circle cx="0" cy="-37" r="1.8" fill="#F5B51E"/>'],
+    ['party', 'Party hat', 3, G(1.8, '<path d="M-8 -23 L0 -43 L8 -23 Z" fill="#17B5AB"/>') + `<path d="M-4 -31 L4 -33M-6 -26 L6 -28" stroke="#fff" stroke-width="2"/><circle cx="0" cy="-43" r="2.8" fill="#E8452A" stroke="${INK}" stroke-width="1.4"/>`],
+    ['halo', 'Halo', 3, '<ellipse cx="0" cy="-33" rx="12" ry="3.6" fill="none" stroke="#F5B51E" stroke-width="3.2"/>'],
+    ['wizard', 'Wizard', 4, G(1.8, '<path d="M-9 -25 L3 -47 L9 -25 Z" fill="#9B74E6"/><ellipse cx="0" cy="-24" rx="14" ry="3.6" fill="#7E57CF"/>') + `<path d="${star(1, -34, 3.4)}" fill="#F5B51E"/>`],
+    ['crown', 'Crown', 5, G(2, '<path d="M-13 -24 L-15 -36 L-7 -30 L0 -39 L7 -30 L15 -36 L13 -24 Z" fill="#F5B51E"/>') + '<circle cx="0" cy="-34" r="1.8" fill="#E8452A"/>'],
+  ],
+  eyes: [
+    ['none', 'None', 1, ''],
+    ['specs', 'Specs', 1, G(1.8, '<circle cx="-10" cy="-16" r="6.5" fill="#fff" fill-opacity=".25"/><circle cx="10" cy="-16" r="6.5" fill="#fff" fill-opacity=".25"/><path d="M-3.5 -16h7"/>')],
+    ['hearts', 'Heart eyes', 1, G(1.4, `<path d="${heart(-10)}" fill="#E6197F"/><path d="${heart(10)}" fill="#E6197F"/>`)],
+    ['sleepy', 'Sleepy', 2, G(1.6, '<path d="M-15.2 -16 A5.2 5.2 0 0 1 -4.8 -16 Z" fill="BODY"/><path d="M4.8 -16 A5.2 5.2 0 0 1 15.2 -16 Z" fill="BODY"/>')],
+    ['3d', '3D glasses', 3, G(1.6, '<rect x="-17" y="-20" width="14" height="8" rx="2" fill="#E8452A" fill-opacity=".85"/><rect x="3" y="-20" width="14" height="8" rx="2" fill="#1C4FAA" fill-opacity=".85"/><path d="M-3 -17h6" stroke-width="2"/>')],
+    ['shades', 'Shades', 3, SHADES],
+    ['stars', 'Star eyes', 4, G(1.3, `<path d="${star(-10, -16, 6.5)}" fill="#F5B51E"/><path d="${star(10, -16, 6.5)}" fill="#F5B51E"/>`)],
+  ],
+  extra: [
+    ['none', 'None', 1, ''],
+    ['bowtie', 'Bow tie', 1, G(1.6, '<path d="M0 5 L-7 1 L-7 9 Z" fill="#E8452A"/><path d="M0 5 L7 1 L7 9 Z" fill="#E8452A"/><circle cx="0" cy="5" r="2" fill="#B8301C"/>')],
+    ['scarf', 'Scarf', 2, G(1.6, '<path d="M5 6 L10 19 L3 19 L1 8 Z" fill="#139A91"/><path d="M-16 0 Q0 8 16 0 L16 6 Q0 14 -16 6 Z" fill="#17B5AB"/>')],
+    ['laptop', 'Laptop', 2, G(1.8, '<rect x="-13" y="11" width="26" height="15" rx="2" fill="#C7D3E6"/><path d="M-16 26 H16 L14 31 H-14 Z" fill="#9AA9C2"/>') + `<text x="0" y="22" font-size="7.5" font-family="monospace" font-weight="700" fill="${INK}" text-anchor="middle">&lt;/&gt;</text>`],
+    ['medal', 'Medal', 3, G(1.6, '<path d="M-6 0 L0 10 L6 0" fill="none" stroke="#E8452A" stroke-width="2.6"/><circle cx="0" cy="13" r="4.8" fill="#F5B51E"/>') + `<path d="${star(0, 13, 2.4)}" fill="#fff"/>`],
+    ['cape', 'Cape', 4, G(2.4, '<path d="M-11 -10 Q-30 -2 -38 26 Q-26 20 -18 26 Q0 16 18 26 Q26 20 38 26 Q30 -2 11 -10 Z" fill="#E8452A"/>'), true],
+  ],
 };
+// the look a level gets for free: 2 bow, 3 shades, 4 shades + cape, 5 shades + cape + crown
+const levelLook = lvl => ({ skin: 'classic', hat: lvl >= 5 ? 'crown' : lvl >= 2 ? 'bow' : 'none', eyes: lvl >= 3 ? 'shades' : 'none', extra: lvl >= 4 ? 'cape' : 'none' });
+const lookList = k => k === 'skin' ? SKINS : LOOKS[k];
+// ponytail: the picks live in this browser only; add a users.look column if people want them on every device
+const myLook = lvl => {
+  let saved = {};
+  try { saved = JSON.parse(ls.get('leap:look') || '{}'); } catch {}
+  saved.skin ??= ls.get('leap:skin'); // picks made before hats existed
+  const look = levelLook(lvl);
+  for (const k in look) { const it = lookList(k).find(x => x[0] === saved[k]); if (it && lvl >= it[2]) look[k] = it[0]; }
+  return look;
+};
+const frogSvg = (size, lvl = 1, look = levelLook(lvl)) => {
+  const [, , , b, d, c] = SKINS.find(k => k[0] === look.skin) || SKINS[0];
+  const wear = ['extra', 'hat', 'eyes'].map(k => LOOKS[k].find(x => x[0] === look[k]) || LOOKS[k][0]);
+  const part = behind => wear.filter(w => !!w[4] === behind).map(w => w[3]).join('').replaceAll('BODY', b);
+  return `<svg viewBox="-40 -40 80 80" width="${size}" height="${size}" aria-hidden="true" style="overflow:visible">${part(true)}${FROG.replaceAll('#8BD346', b).replaceAll('#5FAE2E', d).replaceAll('#F59CB8', c)}${part(false)}</svg>`;
+};
+
+// the pond's own lotus and a drawn flame, small: they stand for lotus points and the day streak wherever those appear
+const lotusIcon = (s = 16) => `<svg class="ico" width="${s}" height="${s}" viewBox="-20 -20 40 40" aria-hidden="true">${[0, 60, 120, 180, 240, 300].map(r => `<ellipse rx="5.5" ry="11" cy="-8" transform="rotate(${r})" fill="#E6197F" stroke="#14295A" stroke-width="2.6"/>`).join('')}<circle r="5.5" fill="#FFE17A" stroke="#14295A" stroke-width="2.6"/></svg>`;
+const flameIcon = (s = 16) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 7 6.5 7 12.5a7 7 0 0 1-14 0c0-3.5 2-5.5 3.5-7 .5 2 1.5 3 2.5 3.5-.5-3.5 0-6 1-9z" fill="#E8452A" stroke="#14295A" stroke-width="2" stroke-linejoin="round"/><path d="M12 21.5a3.4 3.4 0 0 1-3.4-3.4c0-2.1 1.8-3.3 3.4-5.5 1.6 2.2 3.4 3.4 3.4 5.5a3.4 3.4 0 0 1-3.4 3.4z" fill="#FFE17A"/></svg>`;
 
 // badges: ids come from the API; looks live here
 const BADGES = [
@@ -92,9 +137,9 @@ const BADGES = [
 const LEVEL_NAMES = ['Tadpole', 'Froglet', 'Hopper', 'Leaper', 'Pond Legend'];
 function levelCard(me) {
   const L = me.level, pct = L.next ? Math.round((me.points - L.min) / (L.next - L.min) * 100) : 100;
-  return `<div class="lvl">${frogSvg(64, L.n, mySkin(L.n))}<div class="lvl-t"><div class="lvl-k">Level ${L.n} · <b>${esc(L.name)}</b></div>
+  return `<div class="lvl">${frogSvg(64, L.n, myLook(L.n))}<div class="lvl-t"><div class="lvl-k">Level ${L.n} · <b>${esc(L.name)}</b></div>
     <div class="lvl-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-    <div class="lvl-s">${me.points} 🪷${L.next ? ` · ${L.next - me.points} to ${esc(L.nextName)}` : ' · max level!'}</div></div></div>`;
+    <div class="lvl-s">${me.points} ${lotusIcon(14)}${L.next ? ` · ${L.next - me.points} to ${esc(L.nextName)}` : ' · max level!'}</div></div></div>`;
 }
 
 // lotus-petal confetti over the whole screen (skipped with reduced motion)
@@ -114,7 +159,7 @@ function confetti(n = 60) {
 async function shareCard({ day, title, streak, level, points, name }) {
   await Promise.all(["100px 'Bagel Fat One'", "700 40px 'Familjen Grotesk'"].map(f => document.fonts.load(f)));
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  const frog = await img('data:image/svg+xml,' + encodeURIComponent(frogSvg(420, level.n, mySkin(level.n)).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
+  const frog = await img('data:image/svg+xml,' + encodeURIComponent(frogSvg(420, level.n, myLook(level.n)).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
   const logo = await img('logo.png');
   const W = 1080, H = 1350, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d');
   const font = (w, sz, bagel) => x.font = `${w} ${sz}px ${bagel ? "'Bagel Fat One'" : "'Familjen Grotesk'"}`;
@@ -141,10 +186,36 @@ async function shareImage(url, text) {
   const a = Object.assign(document.createElement('a'), { href: url, download: 'leap-hop.png' }); a.click();
 }
 
+// ---------- watch mode: visitors without an account see the live contest read-only ----------
+// ?watch turns it on for this browser session (cookie), ?signin turns it off so the sign-in gate shows
+function watching() {
+  const q = new URLSearchParams(location.search);
+  if (q.has('watch')) document.cookie = 'watch=1; Path=/; SameSite=Lax';
+  if (q.has('signin')) document.cookie = 'watch=; Path=/; Max-Age=0';
+  return /(?:^|;\s*)watch=1/.test(document.cookie);
+}
+// this page, swapping ?watch for ?signin (or the reverse), so signing in lands back on the same problem
+function swapMode(to) {
+  const q = new URLSearchParams(location.search), here = /^\/(pond|day)/.test(location.pathname);
+  q.delete('watch'); q.delete('signin'); q.set(to, '');
+  return (here ? location.pathname : '/pond') + '?' + q;
+}
+// a stand-in for /api/me: the contest clock and open days, no person
+async function spectatorMe() {
+  const s = await api('/spectate');
+  if (s.status !== 200) return s;
+  document.body.classList.add('spectate');
+  return { ...s, spectator: true, user: { id: -1, name: '', email: '', lang: '', level: '' }, solved: [], warmups: [], streak: 0, points: 0, level: { n: 1 }, badges: [], lessons: 0 };
+}
+
 // top bar: links + who is signed in
 function fillBar(me) {
   const nav = document.querySelector('.bar nav');
   if (!me) { nav.innerHTML = ''; return; }
+  if (me.spectator) {
+    nav.innerHTML = `<span class="live wide">Watching live</span><a class="pill sun" href="${swapMode('signin')}">Sign in</a>`;
+    return;
+  }
   if (me.admin) adminBar(me);
   const today = me.today || 0;
   nav.innerHTML = `<a class="pill ghost" href="/pond">Pond</a>
@@ -233,7 +304,7 @@ function showGate(box, reason) {
     <p>${reason || 'Sign in with the Google account you registered with to see your pond and solve problems.'}</p>
     <div class="gbtn" id="gbtn"><span class="ripple"></span></div>
     <p class="note" id="gnote" role="alert"></p>
-    <p class="note">Registrations for LEAP v5 are closed.</p></div>`;
+    <p class="note">Registrations for LEAP v5 are closed. Just curious? <a href="${swapMode('watch')}">Watch the contest live →</a></p></div>`;
   const s = document.createElement('script');
   s.src = 'https://accounts.google.com/gsi/client';
   s.onload = () => {

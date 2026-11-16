@@ -44,6 +44,8 @@ td{padding:7px 6px;border-bottom:1px solid var(--edge)}
 .scroll{overflow-x:auto}
 .days{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .days b{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:12px;border:2px solid var(--ink);background:var(--pad);color:#fff}
+.search{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:8px 12px;flex:1 1 200px;min-width:0}
+.tall{max-height:480px;overflow-y:auto}.tall th{position:sticky;top:0;background:var(--paper)}
 .days b.miss{background:#fff;color:var(--red);border-color:var(--red)}
 </style>
 </head>
@@ -76,6 +78,30 @@ function loginForm() {
     if (r.ok) return location.reload();
     $('err').textContent = r.error || 'Login failed.';
   };
+}
+
+let unsDay = null, unsData = null, unsQ = '';
+// "Not solved yet": each number opens a WhatsApp chat (10-digit numbers get India's 91)
+const digits = s => String(s || '').replace(/\D/g, '');
+const wa = p => { const d = digits(p); return d.length === 10 ? '91' + d : d; };
+// the phone search matches any part of a number; a pasted +91 number is cut to its last 10 digits
+const unsQuery = () => { const q = digits(unsQ); return q.length > 10 ? q.slice(-10) : q; };
+const unsShown = () => (unsData?.rows || []).filter(u => digits(u.phone).includes(unsQuery()));
+async function loadUnsolved() {
+  const r = await api('/admin/unsolved?day=' + unsDay), box = $('uns');
+  if (!box) return;
+  if (r.status !== 200 || r.error) { box.innerHTML = `<p class="bad">${esc(r.error || 'Could not load the list.')}</p>`; return; }
+  unsData = r; drawUnsolved();
+}
+function drawUnsolved() {
+  const r = unsData, box = $('uns'), q = unsQuery();
+  if (!r || !box) return;
+  const rows = unsShown(), tried = r.rows.filter(u => u.tried).length;
+  box.innerHTML = `<p class="muted">${r.rows.length} of ${r.total} registered haven’t solved Day ${r.day}${tried ? `, ${tried} of them tried and haven’t got it Accepted yet` : ''}.${q ? ` <b>${rows.length} ${rows.length === 1 ? 'number contains' : 'numbers contain'} ${esc(q)}.</b>` : ''}</p>
+    ${!rows.length && q ? `<p class="muted" style="margin-top:8px">No one on this list has a number containing ${esc(q)}. They may have solved Day ${r.day} already, or registered with another number.</p>` : ''}
+    ${rows.length ? `<div class="scroll tall" style="margin-top:8px"><table><thead><tr><th>Name</th><th>Phone (WhatsApp)</th><th>Year · Branch</th><th>Lang</th><th>Day ${r.day}</th></tr></thead><tbody>
+    ${rows.map(u => `<tr><td>${esc(u.name)}</td><td><a href="https://wa.me/${wa(u.phone)}" target="_blank" rel="noopener">${esc(u.phone)}</a></td><td>${esc(u.year)} · ${esc(u.branch)}</td><td>${esc(u.lang)}</td><td>${u.tried ? '<span class="amber">Tried</span>' : '<span class="muted">No submission</span>'}</td></tr>`).join('')}
+    </tbody></table></div>` : ''}`;
 }
 
 const fmt = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -116,6 +142,11 @@ async function dashboard() {
       <div class="stat ${judgeErr ? 'warn' : ''}"><div class="big">${judgeErr}</div><span>Judge errors (24 h)</span></div>
       <div class="stat ${S.stuck_pending ? 'warn' : ''}"><div class="big">${S.stuck_pending}</div><span>Stuck in judging</span></div>
     </div>
+    <section class="card" style="margin-top:16px"><h2>Not solved yet</h2>
+      ${S.today ? `<div class="row"><select id="unsday" aria-label="Day">${Array.from({ length: S.today }, (_, i) => S.today - i).map(d => `<option value="${d}">Day ${d}${d === S.today ? ' (today)' : ''}</option>`).join('')}</select>
+        <input class="search" type="search" id="unsq" inputmode="numeric" autocomplete="off" placeholder="Search by phone number" aria-label="Search by phone number">
+        <button class="btn ghost" id="unscopy">Copy numbers</button></div><div id="uns" style="margin-top:10px"><span class="ripple"></span></div>`
+      : '<p class="muted">The contest hasn’t started yet.</p>'}</section>
     <div class="grid">
       <section class="card"><h2>Test it as a participant</h2>
         <p class="muted">Pick a moment in the contest. The pond, problems, hints, solutions and countdowns behave as they would then, and your submissions go through the real judge. Your admin account never shows on the leaderboard.</p>
@@ -134,6 +165,20 @@ async function dashboard() {
       <tbody>${S.recent.map(r => `<tr><td>${fmt(r.at)}</td><td>${esc(r.name)}</td><td>${r.day >= 1 ? r.day : 'W' + (1 - r.day)}</td><td>${esc(r.kind)}</td><td>${esc(r.lang)}</td><td><span class="v ${esc(r.verdict)}">${esc(r.verdict)}</span></td><td>${r.total ? r.passed + '/' + r.total : ''}</td><td>${r.time_ms ?? ''}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">Nothing yet.</td></tr>'}</tbody></table></div></section>`;
 
   if (S.next_unlock) { const off = Date.now() - S.now, tick = () => { const el = $('cd'); if (el) el.textContent = countdown(S.next_unlock - (Date.now() - off)); }; tick(); clearInterval(window._cd); window._cd = setInterval(tick, 1000); }
+  if (S.today) {
+    unsDay = unsDay && unsDay <= S.today ? unsDay : S.today;
+    $('unsday').value = unsDay;
+    $('unsday').onchange = e => { unsDay = +e.target.value; $('uns').innerHTML = '<span class="ripple"></span>'; loadUnsolved(); };
+    $('unsq').value = unsQ;
+    $('unsq').oninput = e => { unsQ = e.target.value; drawUnsolved(); };
+    $('unscopy').onclick = async () => {
+      const rows = unsShown(); // copies only the people shown, so a search narrows the copy too
+      try { await navigator.clipboard.writeText(rows.map(u => u.phone).join('\n')); $('unscopy').textContent = `Copied ${rows.length} number${rows.length === 1 ? '' : 's'}`; }
+      catch { $('unscopy').textContent = 'Copy failed'; }
+      setTimeout(() => $('unscopy') && ($('unscopy').textContent = 'Copy numbers'), 2000);
+    };
+    loadUnsolved();
+  }
   $('as2').onchange = e => { document.cookie = `as=${e.target.value}; Path=/; SameSite=Lax; Max-Age=43200`; location.reload(); };
   $('selftest').onclick = async () => {
     $('selftest').disabled = true; $('st-out').textContent = 'Submitting a known-good solution to warm-up 1…';
@@ -147,7 +192,7 @@ async function dashboard() {
     const r = await api('/admin/reset', {}); $('ad-out').textContent = r.ok ? 'Your admin progress is cleared.' : 'Could not reset.';
   };
 }
-setInterval(() => me?.admin && document.visibilityState === 'visible' && !document.activeElement?.matches('select') && dashboard(), 60e3);
+setInterval(() => me?.admin && document.visibilityState === 'visible' && !document.activeElement?.matches('select, input') && dashboard(), 60e3);
 </script>
 </body>
 </html>

@@ -1,0 +1,1 @@
+INSERT OR REPLACE INTO users (id,email,name,phone,roll,year,branch,lang,level,handle,created_at) VALUES (101,'demo101@example.com','Player One','','DEMO101','1st','CSE','python','Beginner','',1793061000000);
