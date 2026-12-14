@@ -1,0 +1,121 @@
+:root{--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:18px 0 12px}
+.head h1{font-size:clamp(1.6rem,3.6vw,2.3rem);line-height:1.05}
+.head .day{font-weight:700;color:var(--ink-soft)}
+.head .lim{font-size:14px;color:var(--ink-soft);font-weight:600}
+.head .nav{margin-left:auto;display:flex;gap:8px}
+
+/* one tab bar: Learn / Problem / Solution (+ Code on phones) */
+.tabs{display:flex;gap:8px;position:sticky;top:0;z-index:5;background:var(--mist);padding:8px 0 12px}
+.tabs button{flex:1;font:inherit;font-weight:700;font-size:15px;padding:9px 6px;border:2.5px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.tabs .dot{width:9px;height:9px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+.tabs button[aria-selected=true] .dot{border-color:#fff}
+.tabs [data-t=code]{display:none}
+.left > .tabs{position:static;padding:0 0 14px;margin:-4px 0 16px;background:none;border-bottom:2px solid var(--edge);gap:6px}
+.left > .tabs button{font-size:14px;padding:7px 6px;border-width:2px}
+
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start;padding-bottom:40px}
+.pane{display:none}
+.left[data-show=learn] .p-learn,.left[data-show=problem] .p-problem,.left[data-show=solution] .p-solution{display:block}
+.md{line-height:1.6}
+.md h2{font-family:'Bagel Fat One',sans-serif;font-weight:400;font-size:1.6rem;line-height:1.15;margin:0 0 10px}
+.md h3{font-size:1.1rem;margin:20px 0 6px}
+.md p,.md ul,.md ol{margin:0 0 10px}
+.md ul,.md ol{padding-left:22px}
+.md blockquote{background:var(--mist);border-left:4px solid var(--sun);border-radius:8px;padding:8px 12px;margin:12px 0;color:var(--ink-soft)}
+.md code{font-family:var(--mono);font-size:.88em;background:var(--mist);border:1px solid var(--edge);border-radius:5px;padding:0 4px}
+.md pre code{border:0;background:none;padding:0;font-size:inherit}
+.md pre{max-width:100%}
+pre[data-label]{position:relative;padding-top:28px!important}
+pre[data-label]::before{content:attr(data-label);position:absolute;top:7px;left:12px;font:700 11.5px 'Familjen Grotesk',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.watch{margin:22px 0 4px}.watch h3{margin:0 0 10px}
+.watch-row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:8px 0 0;font-size:14.5px;font-weight:700}.watch-row a{color:var(--blue)}
+.left{min-width:0;overflow-wrap:anywhere}
+.next{margin-top:18px}
+.sample{margin-top:16px}
+.sample h3{margin:0 0 8px;font-size:1.05rem}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.io div{min-width:0}
+.io b{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-soft);margin-bottom:4px}
+.io button{font:inherit;font-size:12px;font-weight:700;background:none;border:none;color:var(--blue);cursor:pointer;padding:2px 4px}
+pre{font-family:var(--mono);font-size:13.5px;background:var(--mist);border:2px solid var(--edge);border-radius:10px;padding:10px 12px;overflow:auto;max-height:300px;white-space:pre}
+pre mark{background:#FFD9D1;color:inherit;border-radius:3px}
+
+/* hints */
+.hints{margin-top:22px;border:2.5px dashed var(--ink-soft);border-radius:16px;padding:14px 16px;background:#FBFDFC}
+.hints h3{margin:0 0 4px;font-size:1.05rem}
+.hints .note{font-size:14px;color:var(--ink-soft);margin-bottom:10px}
+.hint{background:#FFF7DE;border:2px solid var(--sun);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.hint .n{font-weight:700;font-size:13px;color:#8a6200;margin-bottom:4px}
+.hint p:last-child,.hint pre:last-child{margin-bottom:0}
+.locked-sol{text-align:center;padding:20px 6px}
+.locked-sol .cd{font-family:'Bagel Fat One',sans-serif;font-size:1.7rem;margin:6px 0 12px}
+
+.editor{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.tools{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:2px solid var(--edge);flex-wrap:wrap}
+.tools .sp{flex:1}
+.starter-note{font-size:13px;color:var(--ink-soft);padding:8px 14px 0}
+.CodeMirror{height:430px;font-family:var(--mono);font-size:14px;line-height:1.55}
+.CodeMirror-gutters{background:var(--mist);border-right:1px solid var(--edge)}
+.custom{border-top:2px solid var(--edge);padding:10px 14px}
+.custom summary{font-weight:700;font-size:14px;cursor:pointer}
+.custom textarea{width:100%;margin-top:8px;font-family:var(--mono);font-size:13.5px;border:2px solid var(--edge);border-radius:10px;padding:8px 10px;min-height:90px;resize:vertical;color:var(--ink);background:var(--mist)}
+.actions{display:flex;gap:12px;padding:12px 14px;border-top:2px solid var(--edge)}
+.actions .btn{flex:1}
+.result{border-top:2px solid var(--edge);padding:14px;min-height:64px}
+.result .line{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-weight:600}
+.result .v{font-size:16px;padding:5px 14px}
+.result pre{margin-top:10px}
+.say{margin-top:10px;background:var(--mist);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.say svg{flex:none}
+.say b{display:block;font-size:1.05rem}
+.say p{color:var(--ink-soft);font-size:15px;margin-top:2px}
+.case{margin-top:12px;border-top:1px dashed var(--edge);padding-top:10px}
+.case .io{grid-template-columns:1fr 1fr 1fr}
+.win{display:flex;align-items:center;gap:12px}
+@media (prefers-reduced-motion:no-preference){.win svg{animation:hop .7s cubic-bezier(.3,1.6,.5,1)}}
+@keyframes hop{0%{transform:translateY(20px) scale(.6)}50%{transform:translateY(-14px) scale(1.15)}100%{transform:none}}
+.subs{padding:6px 14px 14px;border-top:2px solid var(--edge)}
+.subs summary{font-weight:700;font-size:14px;cursor:pointer;padding:6px 0}
+.subs table{width:100%;font-size:14px;border-collapse:collapse}
+.subs td{padding:6px 4px;border-bottom:1px solid var(--edge)}
+/* watch mode (visitors): read and type, but no judge, hints or history */
+body.spectate .hints,body.spectate .subs,body.spectate .custom,body.spectate #run,body.spectate #submit,.spectate-only{display:none}
+body.spectate .spectate-only{display:inline-flex}
+.lockedday{max-width:520px;margin:48px auto;text-align:center}
+.lockedday h1{font-size:2rem;line-height:1.1;margin:8px 0}
+.lockedday .cd{font-family:'Bagel Fat One',sans-serif;font-size:2.4rem;margin:8px 0 18px}
+
+/* first-solve celebration */
+dialog.sheet{margin:auto auto 0;width:100%;max-width:520px;border:0;border-top:3px solid var(--ink);border-radius:24px 24px 0 0;padding:18px 20px calc(22px + env(safe-area-inset-bottom));background:var(--paper);color:var(--ink);max-height:92vh;overflow:auto}
+dialog.sheet::backdrop{background:#14295A88}
+@media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:up .32s cubic-bezier(.3,1.3,.5,1)}}
+@keyframes up{from{transform:translateY(100%)}}
+.party-top{text-align:center}
+.party-top h2{font-family:'Bagel Fat One',sans-serif;font-weight:400;font-size:2rem;line-height:1.05;margin:4px 0 2px}
+.party-top p{color:var(--ink-soft)}
+.gain{margin:14px 0;border:2.5px solid var(--ink);border-radius:16px;overflow:hidden}
+.gain div{display:flex;justify-content:space-between;padding:8px 14px;font-weight:600;border-bottom:1px solid var(--edge)}
+.gain div:last-child{border-bottom:0;background:var(--sun);font-weight:700;font-size:1.1rem}
+.lvlup{background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;text-align:center;font-weight:700;margin:10px 0}
+.newb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.newb span{border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:700;background:#FFF7DE}
+.party-row{display:flex;gap:10px;margin-top:14px}
+.party-row .btn{flex:1;white-space:nowrap}
+@media (max-width:400px){.party-row{flex-direction:column}}
+
+
+@media (max-width:900px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .tabs [data-t=code]{display:flex}
+  .cols[data-tab=code] .left,.cols:not([data-tab=code]) .editor{display:none}
+  .CodeMirror{height:58vh}
+  .case .io{grid-template-columns:1fr}
+}
+@media (max-width:540px){.io{grid-template-columns:1fr}.head .nav{margin-left:0}.tabs button{font-size:14px}}
+/* the question can't be selected or copied; a faint watermark with the reader's email makes any screenshot traceable,
+   and the question blurs while the window isn't focused (snipping tools, screen recorders taking focus) */
+.p-problem{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.p-problem .wm{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.13}
+body.away .p-problem>:not(.wm){filter:blur(9px)}

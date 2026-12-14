@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>/* one address for everyone: old workers.dev links and www. go to leapv5.online */if(/\.workers\.dev$|^www\./.test(location.hostname))location.replace('https://leapv5.online'+location.pathname+location.search+location.hash)</script>
+<script src="/canonical-host.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LEAP v5 | Take a Leap | 30 days of DSA with Code for Community</title>
 <meta name="description" content="LEAP v5 is a 30-day DSA challenge by Code for Community: one problem a day, 15 November to 14 December. Watch it live.">
@@ -18,166 +18,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --water:#BFE5DB; --mist:#F3F9F6; --paper:#FFFFFF;
-  --pad:#3F9A4A; --pad-dark:#2E7A38;
-  --ink:#14295A; --ink-soft:#4A5B82; --edge:#C7DCD4;
-  --sun:#F5B51E; --red:#E8452A; --blue:#1C4FAA;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Familjen Grotesk',system-ui,sans-serif;font-size:17px;line-height:1.5;color:var(--ink);background:var(--mist);-webkit-font-smoothing:antialiased;overflow-x:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.display{font-family:'Bagel Fat One',system-ui,sans-serif;font-weight:400;letter-spacing:.01em}
-
-/* ---------- hero: the pond ---------- */
-.pond{background:var(--water);position:relative;overflow:hidden}
-.pond::before{content:'';position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(60% 40% at 15% 100%,#ffffff40,transparent 70%),radial-gradient(40% 50% at 90% 0%,#ffffff35,transparent 70%)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 28px;position:relative}
-.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0 0}
-.top img{height:46px;display:block}
-.logos{display:flex;align-items:center;gap:14px}
-.logos i{width:2px;height:36px;background:var(--ink);opacity:.25;border-radius:2px}
-.top img.college{height:64px;width:64px;border-radius:50%;box-shadow:0 0 0 2.5px var(--ink),3px 3px 0 2.5px var(--ink)}
-.li{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;text-decoration:none;padding:9px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s}
-.li svg{width:16px;height:16px}
-.li.signin{background:var(--sun)}
-.socials{display:flex;gap:10px}
-.flinks{display:flex;gap:22px}
-
-.hero{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:44px;align-items:start;padding:20px 0 56px}
-.intro h1{font-size:clamp(5.2rem,11.5vw,10.5rem);line-height:.82;color:var(--ink);text-shadow:7px 7px 0 var(--sun);margin:0 0 18px}
-.intro h1 small{font-size:.42em;vertical-align:.95em;margin-left:.12em;text-shadow:4px 4px 0 var(--sun)}
-.slogan{font-size:clamp(1.9rem,3.4vw,2.6rem);line-height:1;margin:-4px 0 14px}
-.intro p.lede{font-size:clamp(1.12rem,1.6vw,1.3rem);line-height:1.45;max-width:34ch;font-weight:500}
-.when{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.when span{display:inline-flex;align-items:center;background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px}
-.when span:last-child{background:var(--sun)}
-.board{margin-top:22px;margin-left:-14px}
-.board svg{width:100%;height:auto;display:block;overflow:visible}
-
-/* svg bits */
-.route{fill:none;stroke:#fff;stroke-linecap:round;opacity:.85}
-.padnum{font:600 19px 'Familjen Grotesk',sans-serif;fill:#E9F7D9;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.bloom{transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
-.bloom.on{transform:scale(1)}
-#frog{filter:drop-shadow(0 5px 2px #0e3b3a40)}
-.label{font:600 15px 'Familjen Grotesk',sans-serif;fill:var(--ink);text-anchor:middle}
-
-/* ---------- form panel ---------- */
-.panel{background:var(--paper);border:2.5px solid var(--ink);border-radius:24px;box-shadow:9px 9px 0 var(--ink);padding:28px 28px 26px;scroll-margin-top:16px}
-.panel h2,.done h2{font-family:'Bagel Fat One',sans-serif;font-weight:400;font-size:2rem;line-height:1.05}
-.panel .sub{color:var(--ink-soft);margin:6px 0 20px;font-size:16px}
-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.f{display:flex;flex-direction:column;gap:6px;min-width:0}
-.full{grid-column:1/-1}
-.f > label,.lbl-row label,.legend{font-weight:600;font-size:15px}
-.opt{color:var(--ink-soft);font-weight:400}
-.lbl-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px 12px;flex-wrap:wrap}
-.mini{font-size:15px;font-weight:700;color:var(--blue);text-underline-offset:3px;padding:4px 0}
-.hint{font-size:14px;line-height:1.4;color:var(--ink-soft)}
-input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--mist);border:2px solid var(--edge);border-radius:12px;padding:11px 13px;width:100%;transition:border-color .15s,background .15s}
-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2314295A' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
-input::placeholder{color:#8A97B3}
-input:focus,select:focus{outline:none;border-color:var(--ink);background:#fff}
-input:user-invalid{border-color:var(--red)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips label{position:relative;cursor:pointer}
-.chips input{position:absolute;opacity:0;inset:0;cursor:pointer}
-.chips span{display:block;padding:8px 15px;border:2px solid var(--edge);border-radius:999px;font-weight:600;font-size:15px;background:var(--mist);transition:background .15s,border-color .15s,color .15s}
-.chips input:checked + span{background:var(--pad);border-color:var(--pad-dark);color:#fff}
-.chips input:focus-visible + span{outline:3px solid var(--blue);outline-offset:2px}
-.hp{position:absolute;left:-9999px;width:1px;height:1px}
-.err{grid-column:1/-1;color:var(--red);font-weight:600;font-size:15px}
-.assure{grid-column:1/-1;text-align:center;font-size:14px;font-weight:600;color:var(--pad-dark);background:#EAF6EC;border-radius:10px;padding:8px 10px}
-.err:empty{display:none}
-.go{grid-column:1/-1;font:inherit;font-weight:700;font-size:18px;color:var(--ink);background:var(--sun);border:2.5px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:14px;cursor:pointer;display:flex;justify-content:center;align-items:center;text-decoration:none;transition:transform .12s,box-shadow .12s}
-@media (hover:hover){
-  .li:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-  .chips label:hover span{border-color:var(--ink-soft)}
-  .go:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
-}
-.go:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
-.go[disabled]{opacity:.75;cursor:progress}
-.go.ghost{background:var(--paper)}
-
-/* mini progress lane: phones only, where the pond scrolls out of view */
-.panel [hidden]{display:none!important} /* registration closed: form and progress strip stay hidden at every width */
-.lane{display:none;align-items:center;gap:4px;margin:-6px 0 18px;padding:8px 12px;background:var(--water);border-radius:999px}
-.lane i{flex:1;height:8px;border-radius:4px;background:#ffffffaa;transition:background .2s}
-.lane i.on{background:var(--pad)}
-.lane b{font-size:14px;font-weight:700;white-space:nowrap;margin-left:6px}
-
-.done{display:none;text-align:center}
-.panel.ok form,.panel.ok > h2,.panel.ok > .sub,.panel.ok .lane{display:none}
-.panel.ok .done{display:block;animation:land .5s cubic-bezier(.3,1.5,.5,1)}
-@keyframes land{from{transform:scale(.92);opacity:0}}
-.done p{color:var(--ink-soft);margin:6px 0 16px}
-.done img{width:100%;max-width:330px;border-radius:14px;border:2.5px solid var(--ink);display:block;margin:0 auto 18px}
-.done .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.done .go{grid-column:auto;font-size:16px;padding:12px}
-
-/* ---------- below the pond ---------- */
-.shore svg{display:block;width:100%;height:40px;margin-top:-1px}
-.how{padding:30px 0 64px}
-.how h2,.faq h2{font-family:'Bagel Fat One',sans-serif;font-weight:400;font-size:clamp(2rem,4vw,2.8rem);line-height:1;margin-bottom:28px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;list-style:none}
-.steps li{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start}
-.steps svg{width:64px;height:64px}
-.steps h3{font-size:1.2rem;font-weight:700;margin:6px 0 4px}
-.steps p{color:var(--ink-soft)}
-.faq{padding:0 0 72px}
-.qa{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
-details{border-top:2px solid var(--edge);padding:16px 0}
-summary{cursor:pointer;font-weight:700;font-size:1.08rem;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:'';flex:none;width:22px;height:22px;border-radius:50%;background:var(--pad) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M5 0v10M0 5h10' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center no-repeat;transition:transform .2s}
-details[open] summary::after{transform:rotate(45deg)}
-details p{color:var(--ink-soft);margin-top:8px;max-width:52ch}
-.thanks{padding:0 0 64px}
-.thx{display:flex;align-items:center;gap:18px;max-width:760px;background:var(--paper);border:2.5px solid var(--ink);border-radius:22px;box-shadow:7px 7px 0 var(--sun);padding:20px 24px}
-.thx-e{font-size:40px;line-height:1;flex:none}
-.thx-h{display:block;font-family:'Bagel Fat One',sans-serif;font-weight:400;font-size:1.5rem;line-height:1.1;margin-bottom:4px}
-.thx p{font-size:17px;color:var(--ink-soft)}.thx p b{color:var(--ink)}
-@media (max-width:540px){.thanks{padding-bottom:48px}.thx{padding:16px 18px;gap:14px}.thx-e{font-size:32px}.thx-h{font-size:1.25rem}.thx p{font-size:16px}}
-footer{background:var(--ink);color:#DDE6F7;font-size:15px}
-footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:22px;padding-bottom:calc(22px + env(safe-area-inset-bottom));flex-wrap:wrap}
-footer a{color:#fff;font-weight:600}
-
-@media (max-width:980px){
-  .hero{grid-template-columns:1fr;gap:28px;padding-bottom:40px}
-  .board{margin-left:0}
-  .lane{display:flex}
-  .steps{grid-template-columns:1fr;gap:22px}
-  .qa{grid-template-columns:1fr}
-}
-@media (max-width:540px){
-  .wrap{padding:0 16px}
-  .top img{height:36px}
-  .top img.college{height:50px;width:50px}
-  .logos{gap:10px}
-  .logos i{height:28px}
-  .li span{display:none}
-  .socials .li:not(.signin){display:none} /* Instagram and LinkedIn are in the footer; the top bar keeps Sign in */
-  .li.signin span{display:inline}
-  .panel{padding:22px 18px;box-shadow:6px 6px 0 var(--ink);border-radius:20px}
-  form{grid-template-columns:1fr}
-  .intro h1{text-shadow:5px 5px 0 var(--sun)}
-  .done .row{grid-template-columns:1fr}
-  .chips span{padding:11px 16px}
-  .go{padding:16px}
-  .hero{padding-top:14px}
-  .intro h1{margin-bottom:14px}
-  .board{margin-top:18px}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
+<link rel="stylesheet" href="/index.css">
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg width="0" height="0" class="svg-definitions" aria-hidden="true">
   <defs>
     <!-- top-down frog, facing up, centred on 0,0 -->
     <g id="frogArt" stroke="#14295A" stroke-width="2.6" stroke-linejoin="round">
@@ -233,9 +78,9 @@ footer a{color:#fff;font-weight:600}
       <section class="panel" id="panel" aria-labelledby="form-h">
         <h2 id="form-h">The pond is live</h2>
         <p class="sub">Registrations are closed, but anyone can watch. A new problem surfaces every morning at 6:00 AM IST, and the leaderboard moves all day.</p>
-        <p class="assure" id="live" style="margin:0 0 16px" hidden></p>
+        <p class="assure" id="live" hidden></p>
         <a class="go" href="/pond?watch">Watch LEAP v5 live →</a>
-        <a class="go ghost" href="/pond?signin" style="margin-top:12px">Registered? Sign in</a>
+        <a class="go ghost" href="/pond?signin">Registered? Sign in</a>
         <div class="lane" aria-hidden="true" hidden><b id="lane-n">Pad 0</b></div>
         <form id="form" novalidate hidden>
           <div class="f full"><label for="name">Full name</label><input id="name" name="name" required autocomplete="name" placeholder="Your name"></div>
@@ -277,8 +122,8 @@ footer a{color:#fff;font-weight:600}
             <a class="go" id="dl" download="LEAPv5-pass.png">Download pass</a>
             <a class="go ghost" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a>
           </div>
-          <a class="go" href="/pond" style="margin-top:12px;background:var(--pad);color:#fff">Enter the pond →</a>
-          <p class="hint" style="margin-top:8px">Sign in with this same Google account. Before Day 1, try the 9 warm-ups on the practice rock and the warm-up videos picked for you.</p>
+          <a class="go enter-pond" href="/pond">Enter the pond →</a>
+          <p class="hint">Sign in with this same Google account. Before Day 1, try the 9 warm-ups on the practice rock and the warm-up videos picked for you.</p>
         </div>
       </section>
     </main>
@@ -290,11 +135,11 @@ footer a{color:#fff;font-weight:600}
 <section class="how"><div class="wrap">
   <h2>How it works</h2>
   <ol class="steps">
-    <li><svg viewBox="-34 -34 68 68" aria-hidden="true"><use href="#padIcon"/><text class="padnum" style="font-size:20px">1</text></svg>
+    <li><svg viewBox="-34 -34 68 68" aria-hidden="true"><use href="#padIcon"/><text class="padnum">1</text></svg>
       <div><h3>Sign in</h3><p>Registered? Sign in with the Google account you registered with. Registrations are now closed.</p></div></li>
-    <li><svg viewBox="-34 -34 68 68" aria-hidden="true"><use href="#padIcon"/><text class="padnum" style="font-size:20px">2</text></svg>
+    <li><svg viewBox="-34 -34 68 68" aria-hidden="true"><use href="#padIcon"/><text class="padnum">2</text></svg>
       <div><h3>Solve the day's problem</h3><p>A new problem goes up here at 6:00 AM every day. Write your code right on the site and submit. They start easy and get harder each week.</p></div></li>
-    <li><svg viewBox="-34 -34 68 68" aria-hidden="true"><use href="#padIcon"/><text class="padnum" style="font-size:20px">3</text></svg>
+    <li><svg viewBox="-34 -34 68 68" aria-hidden="true"><use href="#padIcon"/><text class="padnum">3</text></svg>
       <div><h3>Reach pad 30</h3><p>Submit every day to keep your streak. The longest streaks get a shout-out from the club.</p></div></li>
   </ol>
 </div></section>
@@ -324,239 +169,6 @@ footer a{color:#fff;font-weight:600}
   <span class="flinks"><a href="https://www.instagram.com/codeforcommunity/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/company/72491641/" target="_blank" rel="noopener">LinkedIn</a></span>
 </div></footer>
 
-<script>
-if (/(?:^|;\s*)in=1/.test(document.cookie) && !location.hash && !location.search) location.replace('/pond');
-// ===== CONFIG =====
-const SCRIPT_URL = '/api/register'; // the site's API (it mirrors each row to the Google Sheet). Empty = demo mode, nothing saved
-const START = new Date('2026-11-15T00:00:00+05:30'); // Day 1
-// ==================
-
-const NS = 'http://www.w3.org/2000/svg';
-const LOTUS = ['#E8452A','#E6197F','#F5B51E','#17B5AB','#1C4FAA'];
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const $ = id => document.getElementById(id);
-const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.appendChild(n); return n; };
-
-// days to go
-const days = Math.ceil((START - Date.now()) / 864e5);
-$('togo').textContent = days > 1 ? `${days} days to go` : days === 1 ? 'Starts tomorrow' : 'LEAP v5 is live';
-const today = Math.max(0, Math.min(30, Math.floor((Date.now() - START - 6 * 36e5) / 864e5) + 1)); // days unlock at 6:00 AM IST
-if (days < 1) $('togo').outerHTML = `<a id="togo" href="/pond?watch" style="display:inline-flex;align-items:center;background:var(--sun);border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;text-decoration:none">Watch live →</a>`;
-// arriving from the sign-in page with an unregistered Google account: prefill it
-const qp = new URLSearchParams(location.search);
-if (qp.get('email')) $('form').elements.email.value = qp.get('email');
-if (qp.get('name')) $('form').elements.name.value = qp.get('name');
-
-// lily pad: a circle with a notch cut out
-function padPath(r){
-  const a = 0.32;
-  return `M0 0L${r*Math.cos(a)} ${r*Math.sin(a)}A${r} ${r} 0 1 1 ${r*Math.cos(-a)} ${r*Math.sin(-a)}Z`;
-}
-function drawPad(g, r, rot){
-  const p = el('g', {transform:`rotate(${rot})`}, g);
-  el('path', {d:padPath(r), fill:'#3F9A4A', stroke:'#2E7A38', 'stroke-width':3, 'stroke-linejoin':'round'}, p);
-  for (const a of [-2.2,-1.1,0.9,2.0,3.0]) el('path', {d:`M0 0L${r*.78*Math.cos(a)} ${r*.78*Math.sin(a)}`, stroke:'#58B65F', 'stroke-width':2, 'stroke-linecap':'round'}, p);
-}
-drawPad(el('g', {id:'padIcon'}, document.querySelector('defs')), 30, -25); // used by the steps list
-
-// ---- the pond: start rock + 30 pads in a serpentine (10x3 on wide screens, 6x5 on phones) ----
-const board = $('board');
-const phone = matchMedia('(max-width:600px)');
-let pads, blooms, frog, S = 1;
-let pos = 0, target = 0, facing = 90, hopping = null;
-const put = () => frog.style.transform = `translate(${pads[pos].x}px,${pads[pos].y}px) rotate(${facing}deg)`;
-
-function buildBoard(){
-  const narrow = phone.matches;
-  S = narrow ? 1.55 : 1;
-  const cols = narrow ? 6 : 10, x0 = narrow ? 215 : 150, dx = narrow ? 140 : 84, y0 = narrow ? 100 : 96, dy = narrow ? 195 : 224;
-  board.setAttribute('viewBox', `0 0 1000 ${narrow ? 1010 : 650}`);
-  board.replaceChildren();
-  pads = [{x: narrow ? 78 : 52, y: y0, r: 32*S}];
-  for (let i = 0; i < 30; i++){
-    const row = Math.floor(i/cols), col = i%cols, t = row % 2 ? cols-1-col : col;
-    pads.push({x: x0 + t*dx + Math.sin(i*1.9)*12, y: y0 + row*dy + Math.cos(i*2.7)*(narrow ? 18 : 22), r: (i === 29 ? 50 : 35 + (i*7)%5*1.5) * S});
-  }
-  let route = `M${pads[0].x} ${pads[0].y}`;
-  for (let i = 1; i < pads.length; i++){ const a = pads[i-1], b = pads[i]; route += `Q${(a.x+b.x)/2 + (b.y-a.y)*.18} ${(a.y+b.y)/2 - (b.x-a.x)*.18} ${b.x} ${b.y}`; }
-  el('path', {d:route, class:'route', 'stroke-width':4*S, 'stroke-dasharray':`1 ${16*S}`}, board);
-
-  const rock = el('g', {transform:`translate(${pads[0].x} ${pads[0].y}) scale(${S})`}, board);
-  el('path', {d:'M-38 6C-40-14-22-30 0-30S40-16 38 4 22 30 0 30-36 24-38 6z', fill:'#E7EDE9', stroke:'#14295A', 'stroke-width':2.5}, rock);
-  el('text', {class:'label', y:64}, rock).textContent = 'Start';
-
-  blooms = [null];
-  pads.forEach((p, i) => {
-    if (!i) return;
-    const g = el('g', {transform:`translate(${p.x} ${p.y})`}, board);
-    drawPad(g, p.r, (i*67) % 360);
-    el('text', {class:'padnum', style:`font-size:${19*S}px`}, g).textContent = i;
-    const b = el('g', {class:'bloom'}, el('g', {transform:`translate(${p.r*.62} ${-p.r*.62}) scale(${S})`}, g)); // lotus opens when the frog lands
-    for (let k = 0; k < 6; k++) el('ellipse', {rx:5, ry:11, cy:-8, transform:`rotate(${k*60})`, fill:LOTUS[(i-1)%5], stroke:'#14295A', 'stroke-width':1.6}, b);
-    el('circle', {r:4.5, fill:'#FFE17A', stroke:'#14295A', 'stroke-width':1.6}, b);
-    blooms.push(b);
-    if (i === 30){
-      const f = el('g', {transform:`translate(${-p.r*.8} ${p.r*.15}) scale(${S})`}, g);
-      el('path', {d:'M0 0V-66', stroke:'#14295A', 'stroke-width':4, 'stroke-linecap':'round'}, f);
-      el('path', {d:'M2-66h34l-8 12 8 12H2z', fill:'#E8452A', stroke:'#14295A', 'stroke-width':2.5, 'stroke-linejoin':'round'}, f);
-      el('text', {class:'label', y:p.r+24*S, style:`font-size:${15*S}px`}, g).textContent = 'Day 30';
-    }
-  });
-  frog = el('g', {id:'frog'}, board);
-  el('use', {href:'#frogArt', transform:`scale(${1.5*S})`}, frog);
-  put(); sync();
-}
-
-function ripple(p){
-  if (reduce) return;
-  const c = el('circle', {cx:p.x, cy:p.y, r:p.r + 4, fill:'none', stroke:'#fff', 'stroke-width':3});
-  board.insertBefore(c, board.children[1]);
-  c.style.transformOrigin = `${p.x}px ${p.y}px`;
-  c.animate([{transform:'scale(.9)', opacity:.9},{transform:'scale(1.7)', opacity:0}], {duration:600, easing:'ease-out'}).finished.then(() => c.remove());
-}
-
-const lane = document.querySelector('.lane');
-const laneCells = Array.from({length:30}, () => lane.insertBefore(document.createElement('i'), $('lane-n')));
-function sync(){
-  blooms.forEach((b, i) => b && b.classList.toggle('on', i <= pos));
-  laneCells.forEach((c, i) => c.classList.toggle('on', i < pos));
-  $('lane-n').textContent = `Pad ${pos}`;
-}
-buildBoard();
-phone.addEventListener('change', buildBoard);
-
-// hop one pad at a time until pos reaches target (target may change mid-run)
-function hop(){
-  hopping ||= (async () => {
-    await null;
-    while (pos !== target){
-      const a = pads[pos], next = pos + Math.sign(target - pos), b = pads[next];
-      const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 90;
-      if (!reduce) await frog.animate([
-        {transform:`translate(${a.x}px,${a.y}px) rotate(${facing}deg) scale(1)`},
-        {transform:`translate(${(a.x+b.x)/2}px,${(a.y+b.y)/2 - 16*S}px) rotate(${ang}deg) scale(1.4)`, offset:.5},
-        {transform:`translate(${b.x}px,${b.y}px) rotate(${ang}deg) scale(1)`}
-      ], {duration: Math.abs(target - pos) > 3 ? 110 : 240, easing:'ease-in-out'}).finished;
-      pos = next; facing = ang; put(); ripple(b); sync();
-    }
-    hopping = null;
-  })();
-  return hopping;
-}
-
-// the contest is on: the frog hops out to today's pad, and the panel shows how the day is going
-if (today) { target = today; setTimeout(hop, 500); }
-fetch('/api/leaderboard').then(r => r.json()).then(b => {
-  if (!b.today) return;
-  $('live').textContent = [`Day ${b.today} of 30`, b.frogs && `${b.frogs} frogs in the pond`, b.pulse && `${b.pulse} solved today`].filter(Boolean).join(' · ');
-  $('live').hidden = false;
-}).catch(() => {});
-
-// form progress moves the frog; pad 30 is saved for a successful registration
-const form = $('form');
-const required = ['name','email','phone','roll','year','branch','lang','level'];
-function progress(){
-  const n = required.filter(k => { const f = form.elements[k]; return f instanceof RadioNodeList ? f.value : f.value.trim() && f.checkValidity(); }).length;
-  target = Math.round(n / required.length * 29);
-  hop();
-}
-form.addEventListener('input', progress);
-form.addEventListener('change', progress);
-
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  $('err').textContent = '';
-  if (!form.checkValidity()){
-    const bad = form.querySelector(':invalid');
-    $('err').textContent =
-      bad.name === 'phone' ? 'Enter your 10-digit WhatsApp number.' :
-      bad.name === 'email' ? 'Enter a valid email address.' :
-      bad.name === 'lang'  ? 'Choose the language you’ll solve in.' :
-      bad.name === 'level' ? 'Choose where you are with DSA.' :
-      'Fill in every field to register.';
-    bad.focus(); return;
-  }
-  const data = Object.fromEntries(new FormData(form));
-  data.name = data.name.trim(); data.email = data.email.trim().toLowerCase();
-  $('go').disabled = true; $('go').textContent = 'Registering…';
-  try {
-    let res;
-    if (SCRIPT_URL){
-      res = await (await fetch(SCRIPT_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(data)})).json();
-      if (!res.ok) throw new Error(res.error || 'rejected');
-    } else {
-      res = {ok:true, id: 1 + Math.floor(Math.random()*150)}; // demo mode
-    }
-    target = 30; await hop();
-    await showPass(data, res);
-  } catch (err){
-    console.error(err);
-    $('err').textContent = 'Registration didn’t go through. Check your connection and press Register again.';
-    $('go').disabled = false; $('go').textContent = 'Register for LEAP v5';
-  }
-});
-
-async function showPass(d, res){
-  const id = 'LEAP-' + String(res.id).padStart(3, '0');
-  $('done-h').textContent = `You're registered, ${d.name.split(/\s+/)[0]}`;
-  if (res.duplicate) $('done-p').textContent = 'You had already registered with this email, so here is your pass again.';
-  else if (d.lang === 'Not sure yet') $('done-p').textContent = "Here's your LEAP v5 pass. Not sure which language? Start with Python. It's the easiest to learn, and we'll help you in the group.";
-  const url = await drawPass(d, id);
-  $('pass').src = url; $('dl').href = url; $('dl').download = 'LEAPv5-' + id.slice(5) + '.png';
-  const msg = `I just registered for LEAP v5, a 30-day DSA challenge by Code for Community. Take a Leap! I'm ${id}. Register here: ${location.href.split('#')[0]}`;
-  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
-  // phones: share the actual image through the system share sheet (Instagram, WhatsApp status…)
-  const file = new File([await (await fetch(url)).blob()], id + '.png', {type:'image/png'});
-  if (navigator.canShare?.({files:[file]})){
-    $('wa').textContent = 'Share pass';
-    $('wa').onclick = e => { e.preventDefault(); navigator.share({files:[file], text:msg}).catch(() => {}); };
-  }
-  $('panel').classList.add('ok');
-  $('panel').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: phone.matches ? 'start' : 'nearest'});
-}
-
-// ---- shareable pass, 1080x1350 (Instagram portrait) ----
-const LEVEL = {New:'Never coded', Beginner:'New to DSA', Intermediate:'Solved a few', Advanced:'Solves regularly'};
-function loadImg(src){ const i = new Image(); i.src = src; return i.decode().then(() => i, () => null); }
-async function drawPass(d, id){
-  await Promise.all(["100px 'Bagel Fat One'", "700 40px 'Familjen Grotesk'", "600 40px 'Familjen Grotesk'", "500 40px 'Familjen Grotesk'"].map(f => document.fonts.load(f)));
-  const frogSvg = `<svg xmlns="${NS}" viewBox="-40 -40 80 80" width="320" height="320">${$('frogArt').outerHTML.replace('id="frogArt"', '')}</svg>`;
-  const [frogImg, logo, college] = await Promise.all([loadImg('data:image/svg+xml,' + encodeURIComponent(frogSvg)), loadImg('logo.png'), loadImg('cgitr.webp')]);
-
-  const W = 1080, H = 1350, c = Object.assign(document.createElement('canvas'), {width:W, height:H}), x = c.getContext('2d');
-  const font = (w, s, bagel) => x.font = `${w} ${s}px ${bagel ? "'Bagel Fat One'" : "'Familjen Grotesk'"}`;
-  const box = (X, Y, w, h, r, fill, stroke, lw) => { x.beginPath(); x.roundRect(X, Y, w, h, r); x.fillStyle = fill; x.fill(); if (stroke){ x.lineWidth = lw; x.strokeStyle = stroke; x.stroke(); } };
-  const pad = (cx, cy, r, rot) => { x.save(); x.translate(cx, cy); x.rotate(rot); x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, r, 0.32, Math.PI*2 - 0.32); x.closePath(); x.fillStyle = '#3F9A4A'; x.fill(); x.lineWidth = 5; x.strokeStyle = '#2E7A38'; x.stroke(); x.restore(); };
-  const lotus = (cx, cy, s, col) => { x.save(); x.translate(cx, cy); x.lineWidth = 3; x.strokeStyle = '#14295A';
-    for (let k = 0; k < 6; k++){ x.save(); x.rotate(k*Math.PI/3); x.beginPath(); x.ellipse(0, -s*.75, s*.45, s, 0, 0, Math.PI*2); x.fillStyle = col; x.fill(); x.stroke(); x.restore(); }
-    x.beginPath(); x.arc(0, 0, s*.42, 0, Math.PI*2); x.fillStyle = '#FFE17A'; x.fill(); x.stroke(); x.restore(); };
-
-  x.fillStyle = '#BFE5DB'; x.fillRect(0, 0, W, H);
-  font(400, 250, 1); x.fillStyle = '#F5B51E'; x.fillText('LEAP', 82, 318); x.fillStyle = '#14295A'; x.fillText('LEAP', 70, 306);
-  const vx = 70 + x.measureText('LEAP').width + 18; font(400, 120, 1); x.fillStyle = '#F5B51E'; x.fillText('v5', vx + 8, 196); x.fillStyle = '#14295A'; x.fillText('v5', vx, 188);
-  font(500, 42); x.fillText('Take a Leap. 30 days of DSA with Code for Community', 76, 382);
-  [[150,520,58],[330,560,52],[505,515,56],[680,555,54],[880,510,78]].forEach(([px, py, r], i) => { pad(px, py, r, i*1.3 + .4); if (i < 4) lotus(px + r*.55, py - r*.55, 18, LOTUS[i]); });
-  if (frogImg) x.drawImage(frogImg, 760, 380, 240, 240);
-  box(74, 690, W - 148, 520, 40, '#14295A');
-  box(60, 676, W - 148, 520, 40, '#FFFFFF', '#14295A', 6);
-  x.fillStyle = '#4A5B82'; font(600, 34); x.fillText('Participant', 120, 760);
-  x.fillStyle = '#14295A'; let s = 86; font(700, s); while (x.measureText(d.name).width > 840 && s > 44) font(700, --s); x.fillText(d.name, 118, 850);
-  font(400, 68, 1); x.fillStyle = '#3F9A4A'; x.fillText(id, 118, 940);
-  x.strokeStyle = '#C7DCD4'; x.lineWidth = 4; x.setLineDash([16, 14]); x.beginPath(); x.moveTo(120, 985); x.lineTo(W - 148, 985); x.stroke(); x.setLineDash([]);
-  [['Language', d.lang, 120], ['Level', LEVEL[d.level] || d.level, 400], ['Year', d.year, 790]].forEach(([k, v, X]) => {
-    x.fillStyle = '#4A5B82'; font(600, 30); x.fillText(k, X, 1050);
-    x.fillStyle = '#14295A'; font(700, 44); x.fillText(v, X, 1108);
-  });
-  x.fillStyle = '#4A5B82'; font(500, 32); x.fillText('Day 1: ' + START.toLocaleDateString('en-IN', {day:'numeric', month:'long', year:'numeric'}), 120, 1162);
-  if (logo) x.drawImage(logo, 76, 1238, 248, 248 * logo.height / logo.width);
-  if (college){ // round college badge beside the club logo
-    x.fillStyle = 'rgba(20,41,90,.25)'; x.fillRect(352, 1240, 3, 88);
-    x.save(); x.beginPath(); x.arc(442, 1284, 56, 0, Math.PI*2); x.closePath(); x.fillStyle = '#fff'; x.fill(); x.clip(); x.drawImage(college, 386, 1228, 112, 112); x.restore();
-    x.beginPath(); x.arc(442, 1284, 56, 0, Math.PI*2); x.lineWidth = 5; x.strokeStyle = '#14295A'; x.stroke();
-  }
-  x.fillStyle = '#14295A'; font(600, 32); x.textAlign = 'right'; x.fillText('See you on pad 1', W - 76, 1290);
-  return c.toDataURL('image/png');
-}
-</script>
+<script src="/index.js"></script>
 </body>
 </html>
