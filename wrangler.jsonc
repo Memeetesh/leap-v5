@@ -27,8 +27,7 @@
     "GOOGLE_CLIENT_ID": "462994089015-28hidkmv3766l9u48rahub11g12invea.apps.googleusercontent.com",
     "REG_CLOSED": "1",
     "JUDGE_URL": "https://54-253-85-194.sslip.io",
-    "ADMIN_USER": "admin",
-    "SHEET_URL": "https://script.google.com/macros/s/AKfycbzBXi9MW46Pt5xpQGa6T-MGnrLAjjCFobR5PaEMyzrmND9kOnpQdGpNnTAq63Y4-sC3/exec"
+    "ADMIN_USER": "admin"
   }
   // secrets (wrangler secret put): JUDGE_TOKEN, SESSION_SECRET, ADMIN_KEY, ADMIN_PASSWORD
 }

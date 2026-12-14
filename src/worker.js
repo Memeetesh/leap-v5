@@ -140,7 +140,10 @@ async function register(req, env, ctx) {
   const row = await env.DB.prepare(
     'INSERT INTO users (email, name, phone, roll, year, branch, lang, level, handle, created_at) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id'
   ).bind(u.email, u.name, u.phone, u.roll, u.year, u.branch, u.lang, u.level, u.handle, Date.now()).first();
-  if (env.SHEET_URL) ctx.waitUntil(fetch(env.SHEET_URL, { method: 'POST', body: JSON.stringify({ ...u, id: row.id }) }).catch(() => {}));
+  if (env.SHEET_URL && env.SHEET_MIRROR_TOKEN) {
+    const body = JSON.stringify({ ...u, id: row.id, token: env.SHEET_MIRROR_TOKEN });
+    ctx.waitUntil(fetch(env.SHEET_URL, { method: 'POST', body }).catch(() => {}));
+  }
   return json({ ok: true, id: row.id });
 }
 

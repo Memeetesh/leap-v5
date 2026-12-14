@@ -48,8 +48,7 @@ the First Hop badge only. Levels: Tadpole 0, Froglet 300, Hopper 900, Leaper 180
 14 badges and the league leaderboard (by registration level) are computed from the `solves` and `events` tables in `src/worker.js`.
 
 ## First deploy (in this order)
-1. Apps Script (makes HackerRank optional, accepts the site's pass numbers), from `sheet/`:
-   `npx @google/clasp push && npx @google/clasp update-deployment AKfycbzBXi9MW46Pt5xpQGa6T-MGnrLAjjCFobR5PaEMyzrmND9kOnpQdGpNnTAq63Y4-sC3`
+1. The optional registration mirror stays disabled while registrations are closed. To enable it for a future event, generate a random secret and set the same value in Apps Script's Script Properties and a Wrangler secret named `SHEET_MIRROR_TOKEN`. Set the Worker secret `SHEET_URL` to the intended deployment URL. From `sheet/`, run `npx @google/clasp push` and update the existing deployment to the new version. Check for older web app deployments and retire any that still accept anonymous writes.
 2. Database: `npx wrangler d1 execute leap-db --remote --file schema.sql`
 3. Existing registrations: Sheet → File → Download → CSV, then
    `python3 sheet/import.py <file.csv> > sheet/import.sql && npx wrangler d1 execute leap-db --remote --file sheet/import.sql`

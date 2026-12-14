@@ -3,10 +3,19 @@ const FIELDS = ['name', 'email', 'phone', 'roll', 'year', 'branch', 'lang', 'lev
 const HEADERS = ['Timestamp', 'ID', 'Name', 'Email', 'Phone', 'Roll', 'Year', 'Branch', 'Language', 'Level', 'Handle', 'HackerRank'];
 
 function doPost(e) {
+  const token = PropertiesService.getScriptProperties().getProperty('SHEET_MIRROR_TOKEN');
+  if (!token) return json({ ok: false, error: 'mirror disabled' });
+  let d;
+  try {
+    d = JSON.parse(e.postData.contents);
+  } catch {
+    return json({ ok: false, error: 'invalid input' });
+  }
+  if (!d || d.token !== token) return json({ ok: false, error: 'unauthorized' });
+
   const lock = LockService.getScriptLock();
   lock.waitLock(10000); // serialize writes so IDs never collide
   try {
-    const d = JSON.parse(e.postData.contents);
     if (d.website) return json({ ok: true, id: 0 }); // honeypot: bots fill hidden field
     const email = String(d.email || '').trim().toLowerCase();
     const hr = String(d.hackerrank || '').trim();
@@ -40,11 +49,11 @@ function doPost(e) {
     const id = Number(d.id) > 0 ? Number(d.id) : rows.length;
     // leading ' stops Sheets from treating values as formulas / numbers
     const vals = FIELDS.map(k => "'" + String(d[k] || '').trim().slice(0, 200));
-    vals[1] = email;
+    vals[1] = "'" + email;
     sheet.appendRow([new Date(), id, ...vals]);
     return json({ ok: true, id });
-  } catch (err) {
-    return json({ ok: false, error: String(err) });
+  } catch {
+    return json({ ok: false, error: 'registration mirror unavailable' });
   } finally {
     lock.releaseLock();
   }
