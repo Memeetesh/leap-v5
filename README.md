@@ -1,67 +1,34 @@
-# LEAP v5
+# LEAP v5 · Take a Leap
 
-**A 30-day DSA challenge with its own online judge, built for Code for Community.**
-One original problem unlocks every morning at 6:00 AM IST from 15 November to 14 December 2026. Each solve moves your frog one lily pad further across the pond.
+**A 30-day coding event by Code for Community, built around a pond with 30 lily pads.** From 15 November to 14 December 2026, a new data structures and algorithms problem unlocked each morning at 6 AM IST. Each day a participant solved moved their frog one pad farther across the pond.
 
-**Live:** [leapv5.online](https://leapv5.online). Registrations are closed, but anyone can watch the contest.
+[Watch the pond and leaderboard without signing in](https://leapv5.online/pond?watch) · [Explore the event site](https://leapv5.online)
 
-![LEAP v5 landing page](public/og.jpg)
+![LEAP v5 event artwork](public/og.jpg)
 
-## Why we built it
+## Try Day 1 in a minute
 
-Earlier editions of LEAP ran on HackerRank. v5 runs on its own platform, so every problem can come with a lesson, hints and starter code, and progress can work like a game. It runs on Cloudflare's free plan and AWS free-tier credit.
+In *Lotus Count*, five lily pads hold `3 7 2 7 1` lotuses. How many lotuses are there, and which pad is the first to hold the most? The answer is `20 2`. That tie between pads 2 and 4 is the detail your code has to get right.
 
-## Features
+This was the rhythm of the event. Read the problem, open a hint if you need one, then try your code in the browser. Each problem comes with a short lesson and an editorial. You can explore the first day right here on GitHub.
 
-**For participants**
-- Google sign-in, with a pass number for each registration (LEAP-001, LEAP-002 …)
-- An in-browser editor (CodeMirror) for C++, C, Java, Python and JavaScript. **Run** tests your code on your own input; **Submit** judges it against the hidden tests.
-- Every day has a short lesson, three hints that open one at a time, and starter code that already reads the input. The solution is published after the next day unlocks.
-- The game layer: lotus points, five levels where the frog's outfit changes, 14 badges, streaks, unlockable frog skins, and a league leaderboard for each experience level.
-- Warm-up problems and a "learn" page of hand-picked YouTube lessons for each topic, in C++, Java or Python and English or Hindi.
-- A read-only watch mode, so anyone can follow the pond and the leaderboard without an account.
-- The site is built phone-first, because most participants use phones.
+[Read the Day 1 problem](problems/day01/statement.md) · [Open the hints](problems/day01/hints.md) · [Walk through the solution](problems/day01/lesson.md)
 
-**For organisers**
-- An admin dashboard showing judge health (with a one-click test submission), errors and stuck submissions, solves per day, and who hasn't solved yet. You can search that list by phone number. Data exports as CSV.
-- A question editor. When you change a problem, the real judge reruns the reference solution to recompute the expected outputs. If the reference fails or is too slow, the change isn't saved.
-- **View as:** see the contest as it was on any day, and submit through the real judge before that day goes live.
+## Why build a platform for one event?
 
-**The judge**
-- [Judge0 CE](https://github.com/judge0/judge0) runs on AWS EC2. A small Python gateway in front of it compiles each submission once and runs all the tests as one Judge0 job.
-- Hidden tests never reach Cloudflare or the browser. The sandbox only gets hashes of the expected outputs, and the test files are hidden while your code compiles. Every process is killed after each test.
-- The Worker spreads submissions across the judge VMs and retries on another judge if one fails. A cron guard on each VM restarts hung services and cleans up Judge0's storage, so the disk can't fill.
+Earlier editions ran on HackerRank. For v5, the organisers wanted to teach inside each problem and give participants a way to see one another’s progress. The mobile-friendly editor supports C, C++, Java, JavaScript and Python. Participants can run their own input, submit against hidden tests and follow their streaks and league standings. Spectators can follow the pond without an account.
 
-## Architecture
+Organisers can preview an upcoming day and submit through the same judge participants use. Editing a test case reruns the reference solution before the change is saved.
 
-```
-browser ── Cloudflare Worker (src/worker.js, static pages in public/)
-              ├─ D1 (SQLite): users, submissions, solves, events
-              ├─ KV: problem statements + samples, cached leaderboard
-              ├─ Google Sheet mirror of registrations (sheet/)
-              └─ judge VM(s) on EC2: Caddy (HTTPS) ─ gateway (judge/gateway.py, hidden tests) ─ Judge0
-```
+## What happens when someone submits?
 
-| Layer | Tech |
-|---|---|
-| Frontend | Plain HTML, CSS and JS, CodeMirror 5, marked |
-| Backend | Cloudflare Workers, D1, KV; Google ID tokens checked with WebCrypto (no auth library) |
-| Judge | Judge0 CE in Docker on EC2 (ap-southeast-2), Python gateway, Caddy |
-| Problems | Python: a generator, a reference solution and a brute force for every problem, cross-checked before tests are built |
+| Step | Implementation |
+| --- | --- |
+| **1. Write and submit** | The [browser interface](public/) uses CodeMirror for editing. A [Cloudflare Worker](src/worker.js) handles sign-in and receives submissions. |
+| **2. Judge the code** | A [Python gateway](judge/gateway.py) on AWS EC2 sends the submission to Judge0 CE. The runner compiles it once and checks it against the problem’s hidden tests. |
+| **3. Update the pond** | The Worker records submissions and solves in [Cloudflare D1](schema.sql). Workers KV serves the problem content and caches leaderboard data. |
 
-## Repository layout
-
-```
-src/worker.js       API: auth, judging, points/badges/leaderboard, admin
-public/             site pages (landing, pond, problem, learn, admin, editor)
-schema.sql          D1 schema
-problems/           one folder per problem + build.py (cross-check, build tests, verify on the real judge)
-judge/              gateway, sandbox runner, self-healing guard, deploy-to-VM script
-sheet/              Apps Script registration mirror + CSV importer
-docs/OPERATIONS.md  deploy steps and contest-day runbook
-```
-
-Each `problems/dayNN/` folder holds `statement.md`, `meta.json`, `gen.py`, `sol.py`, `brute.py`, `lesson.md`, `hints.md`, `solution.md` and starter code in Python, C++ and Java.
+The [problem builder](problems/build.py) cross-checks reference solutions against brute-force implementations before building the tests. The [Day 1 source folder](problems/day01/) includes both implementations, the generator and starter code.
 
 ## Running locally
 
